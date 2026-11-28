@@ -47,6 +47,7 @@ vm.runInContext(testSourceSelector ? script.replace('const allowSourceSelection 
 const selectedIds = testSourceSelector ? ['fixture-one'] : ['fixture-one', 'fixture-two'];
 context.fetch = async (_, request) => {
     const data = JSON.parse(request.body); requests.push(data);
+    if (data.action === 'preview' || data.action === 'create') assert(!el('webMatchLoading').classList.contains('hidden'), 'Loading overlay remains visible during odds/create requests');
     return { json: async () => {
         if (data.action === 'leagues') return {ok:true,leagues:[{id:"soccer_epl",name:"Premier League"},{id:"soccer_spain_la_liga",name:"La Liga"}]};
         if (data.action === 'listResults') return {ok:true,matches:[
@@ -106,6 +107,7 @@ context.fetch = async (_, request) => {
     assert.equal(requests.length,2,'Search must not request odds/create');
     assert(el('webMatchList').children[0].children[0].children[1].textContent.includes('31/12/2026'),'Show date as well as time');
     await el('webMatchCreate').onclick();
+    assert(el('webMatchLoading').classList.contains('hidden'), 'Loading overlay closes after response');
     let createIndex = 2;
     if (!testSourceSelector) {
         assert.equal(requests[2].action,'preview');
@@ -188,5 +190,13 @@ context.fetch = async (_, request) => {
     assert(el('webMatchScoreImport').disabled);
     el('webMatchScoreBack').onclick();
     assert(!el('webMatchMode').classList.contains('hidden'));
+    context.fetch = async () => {
+        assert(!el('webMatchLoading').classList.contains('hidden'), 'Show loading while failed odds request is pending');
+        return { json: async () => ({ok:false, message:'API-Football đã hết lượt gọi trong ngày.'}) };
+    };
+    await el('webMatchCreate').onclick();
+    assert(el('webMatchLoading').classList.contains('hidden'), 'Loading overlay closes on API error');
+    assert(el('webMatchResultsMessage').textContent.includes('hết lượt gọi trong ngày'), 'Display specific API error after loading');
+    assert(dialogHtml.includes('animate-spin') && dialogHtml.includes('id="webMatchLoading"'), 'Loading overlay includes animated spinner');
     console.log('Multiple day selection and list-first flow checks passed.');
 })().catch(error => {console.error(error);process.exitCode=1;});

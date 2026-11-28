@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     'use strict';
     const el = id => document.getElementById(id);
     const allowSourceSelection = false;
@@ -117,8 +117,11 @@
         el('webMatchSelectAll').checked = n > 0 && n === checks.length;
         el('webMatchSelectAll').indeterminate = n > 0 && n < checks.length;
     }
-    function lock(value) {
+    function lock(value, message = 'Đang tải dữ liệu… Vui lòng chờ.') {
         busy = value;
+        if (value) el('webMatchLoadingText').textContent = message;
+        el('webMatchLoading').classList.toggle('hidden', !value);
+        el('webMatchLoading').setAttribute('aria-hidden', String(!value));
         ['webMatchPreviewBack', 'webMatchPreviewCreate', 'webMatchSourceOdds', 'webMatchSourceFootball', 'webMatchSourceClose', 'webMatchChangeSource', 'webMatchSearch', 'webMatchFilterClose', 'webMatchBack', 'webMatchResultsClose', 'webMatchSelectAll', 'webMatchTeamsBack', 'webMatchTeamsCreate'].forEach(id => { el(id).disabled = value; });
         el('webMatchPreviewList').querySelectorAll('input,button').forEach(x => { x.disabled = value; });
         el('webMatchTeamList').querySelectorAll('select,input,button').forEach(x => { x.disabled = value; });
@@ -272,7 +275,7 @@
                 const row = document.createElement('div'); row.className = 'p-3 border-b';
                 const label = document.createElement('label'); label.className = 'flex gap-3 items-start cursor-pointer';
                 const check = document.createElement('input'); check.type = 'checkbox'; check.value = m.Id; check.onchange = update;
-                const text = document.createElement('span'); text.className = 'font-semibold'; text.textContent = m.Time + ' | ' + m.Home + ' – ' + m.Away;
+                const text = document.createElement('span'); text.className = 'font-semibold'; text.textContent = m.Time + (m.League ? ' | ' + m.League : '') + ' | ' + m.Home + ' – ' + m.Away;
                 label.append(check, text); row.appendChild(label);
                 el('webMatchList').appendChild(row);
             });
@@ -342,7 +345,7 @@
         el('webMatchTeamsMessage').textContent = ''; show('webMatchTeams');
     }
     async function createMatches(messageId) {
-        lock(true); el(messageId).textContent = (source === 'api-football' ? 'Đang tạo các kèo đã xem trước…' : 'Đang lấy kèo cho trận đã chọn và tạo trận đấu…');
+        lock(true, source === 'api-football' ? 'Đang tạo trận đấu…' : 'Đang tải kèo và tạo trận đấu…'); el(messageId).textContent = (source === 'api-football' ? 'Đang tạo các kèo đã xem trước…' : 'Đang lấy kèo cho trận đã chọn và tạo trận đấu…');
         try {
             const data = await api({ action: 'create', ids: pendingIds, snapshot, previewToken, edits: source === 'api-football' ? collectPreviewEdits() : undefined, teamChoices, newTeamCodes });
             if (data.needsTeams) { el(messageId).textContent = ''; renderTeamChoices(data); return; }
@@ -367,7 +370,7 @@
             const draft = previewDrafts[m.Id] || {};
             previewDrafts[m.Id] = draft;
             const section = document.createElement('section'); section.className = 'border rounded-xl mb-4 overflow-hidden';
-            const title = document.createElement('h4'); title.className = 'font-bold p-3 bg-blue-600 text-white'; title.textContent = m.Time + ' | ' + m.Home + ' – ' + m.Away;
+            const title = document.createElement('h4'); title.className = 'font-bold p-3 bg-blue-600 text-white'; title.textContent = m.Time + (m.League ? ' | ' + m.League : '') + ' | ' + m.Home + ' – ' + m.Away;
             section.appendChild(title);
             const table = document.createElement('table'); table.className = 'w-full table-fixed border-collapse text-xs';
             const head = document.createElement('tr');
@@ -423,7 +426,7 @@
         });
     }
     async function previewMatches() {
-        lock(true); previewToken = ''; el('webMatchResultsMessage').textContent = 'Đang lấy kèo để xem trước… Vui lòng chờ theo giới hạn lượt gọi API.';
+        lock(true, 'Đang tải kèo… Vui lòng chờ.'); previewToken = ''; el('webMatchResultsMessage').textContent = 'Đang lấy kèo để xem trước… Vui lòng chờ theo giới hạn lượt gọi API.';
         try {
             const data = await api({ action: 'preview', ids: pendingIds, snapshot });
             previewToken = data.previewToken; renderPreview(data.matches);

@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" EnableSessionState="ReadOnly" %>
+<%@ Page Language="C#" EnableSessionState="ReadOnly" %>
 <%@ Import Namespace="System.Data" %>
 <%@ Import Namespace="System.Data.SqlClient" %>
 <%@ Import Namespace="System.Configuration" %>
@@ -328,7 +328,7 @@
         importState.Values["WebMatchPreviewIds"] = ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();
         Reply(new { ok = true, previewToken = token, matches = ids.Select(id => {
             var f = results[id];
-            return new { f.Id, f.Home, f.Away, f.Time, Markets = f.Markets.Where(m => m.Code != "71").Concat(new[] {
+            return new { f.Id, f.Home, f.Away, f.Time, f.League, Markets = f.Markets.Where(m => m.Code != "71").Concat(new[] {
                 new WebMatchImport.Market { Code = "71", Name = "Giao bóng hiệp 1", Line = 0m, Home = 1m, Away = 1m, Bookmaker = "Mặc định hệ thống" }
             }).OrderBy(m => m.Code).ToList() };
         }).ToList() });

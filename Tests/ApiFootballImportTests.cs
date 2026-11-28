@@ -74,6 +74,14 @@ public static class ApiFootballImportTests
         var kosovoBooks = WebMatchImport.Rows(Json(kosovoQuotes)).ToList();
         Check(ApiFootballImport.SelectMarkets(kosovoBooks, "Kosovo", "Israel").Single().Line == -.5m, "Kosovo -0.5 is currently the balanced-price suggestion among available lines");
         Check(ApiFootballImport.ValidateResponse(Json("{'errors':[],'response':[]}")) != null, "Empty success");
+        Check(ApiFootballImport.DescribeError(Json("{'requests':'You have reached the request limit for the day'}"), 0, null).Contains("07:00"), "Daily limit explains local reset time");
+        Check(ApiFootballImport.DescribeError(Json("{'rateLimit':'Too many requests per minute'}"), 429, null).Contains("60 giây"), "Minute limit explains retry delay");
+        Check(ApiFootballImport.DescribeError(Json("{'plan':'Season not available'}"), 0, null).Contains("mùa giải"), "Plan restriction is distinct from quota");
+        Check(ApiFootballImport.DescribeError(null, 401, null).Contains("API key"), "Authentication error");
+        Check(ApiFootballImport.DescribeError(null, 429, null).Contains("chưa xác định"), "Unknown quota does not guess day or minute");
+        var headers = new System.Net.WebHeaderCollection(); headers["x-ratelimit-requests-remaining"] = "0";
+        Check(ApiFootballImport.DescribeError(null, 429, headers).Contains("trong ngày"), "Daily quota headers distinguish HTTP 429");
+        Check(ApiFootballImport.DescribeError(Json("{'plan':'restricted'}"), 0, null).Contains("restricted"), "Retain provider error details");
         foreach (string errorJson in new[] { "{'errors':{'plan':'restricted'},'response':[]}", "{'errors':['quota'],'response':[]}", "{'errors':[]}" })
         {
             bool rejected = false;

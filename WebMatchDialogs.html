@@ -70,3 +70,10 @@
     <div class="flex justify-end gap-2"><button id="webMatchBack" type="button" class="px-4 py-2 border rounded-lg">Lọc lại</button><button id="webMatchResultsClose" type="button" class="px-4 py-2 border rounded-lg">Đóng</button><button id="webMatchCreate" type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg" disabled>Lấy kèo và tạo</button></div>
   </div>
 </div>
+
+<div id="webMatchLoading" class="hidden fixed inset-0 z-[110] bg-black/50 flex items-center justify-center p-4" aria-hidden="true">
+  <div class="bg-white rounded-2xl shadow-xl p-6 flex items-center gap-3" role="status" aria-live="polite">
+    <svg class="animate-spin h-7 w-7 text-blue-600" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+    <span id="webMatchLoadingText">Đang tải dữ liệu… Vui lòng chờ.</span>
+  </div>
+</div>

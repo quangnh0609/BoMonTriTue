@@ -21,15 +21,34 @@ public static class ApiFootballImport
             Int64.TryParse(headers["x-ratelimit-requests-limit"], out total) && remaining >= 0 && total >= remaining)
             System.Web.HttpRuntime.Cache.Insert("ApiFootballQuota:" + Scope, new WebMatchImport.Quota { Remaining = remaining, Total = total }, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
     }
-    public static Dictionary<string, object> ValidateResponse(object response)
+    public static Dictionary<string, object> ValidateResponse(object response, WebHeaderCollection headers = null)
     {
         var data = WebMatchImport.Obj(response);
         object errors;
         if (data.TryGetValue("errors", out errors) && errors is ICollection && ((ICollection)errors).Count > 0)
-            throw new InvalidOperationException("API-Football từ chối yêu cầu. Kiểm tra API key, hạn mức và quyền truy cập mùa giải/gói dịch vụ trong dashboard API-Football.");
+            throw new InvalidOperationException(DescribeError(errors, 0, headers));
         if (!data.ContainsKey("response") || !(data["response"] is IList))
             throw new InvalidOperationException("API-Football trả dữ liệu không hợp lệ. Vui lòng thử lại.");
         return data;
+    }
+    public static string DescribeError(object errors, int status, WebHeaderCollection headers)
+    {
+        string detail = errors == null ? "" : new JavaScriptSerializer().Serialize(errors);
+        string lower = detail.ToLowerInvariant();
+        string message;
+        if ((headers != null && headers["x-ratelimit-requests-remaining"] == "0") || lower.Contains("request limit for the day") || lower.Contains("daily limit") || lower.Contains("daily quota"))
+            message = "API-Football đã hết lượt gọi trong ngày. Hạn mức reset lúc 07:00 sáng giờ Việt Nam; thử lại sau thời điểm này hoặc nâng gói dịch vụ.";
+        else if (lower.Contains("per minute") || lower.Contains("rate limit") || lower.Contains("ratelimit"))
+            message = "API-Football đã vượt giới hạn lượt gọi mỗi phút. Vui lòng chờ ít nhất 60 giây rồi thử lại.";
+        else if (lower.Contains("plan") || lower.Contains("subscription") || lower.Contains("season"))
+            message = "Gói API-Football hiện tại không cho phép truy cập dữ liệu/mùa giải này. Kiểm tra quyền truy cập trong dashboard API-Football.";
+        else if (status == 401 || lower.Contains("token") || lower.Contains("api key"))
+            message = "API-Football từ chối API key. Kiểm tra khóa và trạng thái tài khoản trên máy chủ.";
+        else if (status == 429)
+            message = "API-Football giới hạn lượt gọi (HTTP 429), chưa xác định là hạn mức ngày hay phút. Chờ ít nhất 60 giây và kiểm tra hạn mức trong dashboard API-Football.";
+        else
+            message = "API-Football từ chối yêu cầu" + (status > 0 ? " (HTTP " + status + ")" : "") + ".";
+        return message + (detail == "" ? "" : " Chi tiết API: " + detail);
     }
     public static Dictionary<string, object> Get(string path, int seconds)
     {
@@ -61,7 +80,7 @@ public static class ApiFootballImport
                     int providerLimit;
                     if (Int32.TryParse(response.Headers["X-RateLimit-Limit"], out providerLimit) && providerLimit > 0)
                         requestsPerMinute = Math.Min(providerLimit, 900);
-                    cached = ValidateResponse(new JavaScriptSerializer { MaxJsonLength = 10000000 }.DeserializeObject(reader.ReadToEnd()));
+                    cached = ValidateResponse(new JavaScriptSerializer { MaxJsonLength = 10000000 }.DeserializeObject(reader.ReadToEnd()), response.Headers);
                 }
             }
             catch (WebException ex)
@@ -69,8 +88,20 @@ public static class ApiFootballImport
                 using (var response = ex.Response as HttpWebResponse)
                 {
                     if (response != null) CaptureQuota(response.Headers);
-                    if (response != null && (int)response.StatusCode == 429)
-                        throw new InvalidOperationException("API-Football đã chạm giới hạn lượt gọi. Vui lòng chờ hoặc kiểm tra hạn mức ngày.");
+                    if (response != null)
+                    {
+                        object errors = null;
+                        try
+                        {
+                            using (var reader = new System.IO.StreamReader(response.GetResponseStream()))
+                            {
+                                var body = WebMatchImport.Obj(new JavaScriptSerializer().DeserializeObject(reader.ReadToEnd()));
+                                body.TryGetValue("errors", out errors);
+                            }
+                        }
+                        catch (Exception) { /* A provider/proxy may return a non-JSON error page. */ }
+                        throw new InvalidOperationException(DescribeError(errors, (int)response.StatusCode, response.Headers));
+                    }
                 }
                 throw new InvalidOperationException("Không truy cập được API-Football. Kiểm tra kết nối, API key trực tiếp và gói dịch vụ.");
             }
