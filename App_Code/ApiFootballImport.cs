@@ -131,6 +131,7 @@ public static class ApiFootballImport
             { "soccer_efl_champ", "England|Championship" },
             { "soccer_england_efl_cup", "England|League Cup" },
             { "soccer_spain_copa_del_rey", "Spain|Copa del Rey" },
+            { "soccer_italy_coppa_italia", "Italy|Coppa Italia" },
             { "soccer_uefa_nations_league", "World|UEFA Nations League" },
             { "soccer_uefa_european_championship", "World|Euro Championship" },
             { "soccer_fifa_world_cup", "World|World Cup" },
