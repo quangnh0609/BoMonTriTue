@@ -20,7 +20,7 @@ Xem `migration/VERIFICATION.json` và `migration/SQL-MAPPING.md`. Dữ liệu, h
 
 Đăng nhập tài khoản hiện tại, đổi mật khẩu; danh sách/tạo/sửa/xóa bóng đá, esports và chung cuộc; nhập vé có kiểm tra quyền; xem vé cá nhân, thanh toán/xóa vé; bảng tổng hợp; chép bài; phép thuật; quản lý đội/mùa giải cho admin. Mọi yêu cầu lấy danh tính từ cookie HttpOnly đã ký và kiểm tra quyền trong DB, không tin user ID/admin do trình duyệt tự khai báo.
 
-Chưa chuyển màn hình import tự động API-Football/WebMatches, cấu hình tài khoản nâng cao, mẫu in vé cũ, khai báo lịch sử mốc theo dõi và thao tác thanh toán hàng loạt. Chức năng tự kết thúc game/BO x của màn hình esports cũ chưa có nút tương ứng; hiện nhập kết quả trực tiếp. Cần nghiệm thu các luồng này trước khi tắt server cũ. Giao diện mới không sao chép nguyên từng màn hình Web Forms.
+Chưa chuyển màn hình import tự động API-Football/WebMatches, cấu hình tài khoản nâng cao, mẫu in vé cũ, khai báo lịch sử mốc theo dõi và thao tác thanh toán hàng loạt. Chức năng tự kết thúc game/BO x của màn hình esports cũ chưa có nút tương ứng; hiện nhập kết quả trực tiếp. Cần nghiệm thu các luồng này trước khi tắt server cũ. Giao diện cloud đã được đưa về bố cục IIS gốc: thanh đầu trang 64px, menu 256px, menu trượt mobile, trang chủ ba khung, thẻ trận với bảng kèo ba cột, bộ lọc thu gọn, bảng vé, chép bài trực tiếp, danh mục đội/mùa giải và cửa sổ nhập liệu. Đã đối chiếu trực tiếp trang chủ, danh sách trận và cửa sổ thêm trận của bản IIS. Những luồng chưa chuyển ở trên vẫn là giới hạn khi nghiệm thu toàn bộ giao diện; chưa xác nhận khớp từng pixel của mọi màn hình.
 
 Một số hành vi được làm chặt hơn: không hủy nhóm chung cuộc đã có vé; không cho ghi kết quả vào ID thuộc nhóm khác; không nhận mã kèo không tồn tại; sửa kèo giữ kết quả đã nhập. Các thay đổi này không sửa kết quả tiền của dữ liệu lịch sử.
 
@@ -104,3 +104,9 @@ npm run build
 ```
 
 `tests/postgres-business.test.ts` dựng toàn bộ schema/hàm PostgreSQL trong PGlite, dùng dữ liệu giả và không cần secret hoặc database cloud. `scripts/smoke-test.mjs` kiểm tra API/UI local bằng Edge headless; phần chọn danh tính kiểm thử dùng SQL Server chỉ đọc. Các script SQL Server còn lại phục vụ đọc/xuất nguồn; website không dùng SQL Server khi vận hành.
+
+## Kiểm tra giao diện theo bản IIS
+
+Sau khi mở ứng dụng local tại `http://127.0.0.1:3000`, chạy `node scripts/ui-smoke-test.mjs`. Script dùng Edge headless, lấy danh tính quản trị từ schema thử nghiệm bằng truy vấn chỉ đọc, và tạo phiên kiểm tra local. Kiểm tra đăng nhập, trang chủ, chín mục menu, bộ lọc ngày, mở/hủy cửa sổ thêm trận, menu mobile và tràn ngang. Ảnh đối chiếu nằm trong `test-results/iis-parity-*.png` (không commit). Script không lưu trận, vé hoặc thay đổi mật khẩu.
+
+Ô “Lưu mật khẩu” trên cloud sử dụng cơ chế autocomplete của trình duyệt; cloud không sao chép cách lưu mật khẩu dạng rõ vào localStorage của trang IIS cũ. Trang Cài đặt hiện hỗ trợ đổi mật khẩu tài khoản đang đăng nhập; quản trị tài khoản khác và mốc theo dõi vẫn thuộc phần chưa chuyển.

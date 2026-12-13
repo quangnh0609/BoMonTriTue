@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import pg from 'pg';
-import {chromium} from '@playwright/test';
+import {chromium,expect} from '@playwright/test';
 import {signSession} from '../lib/session-token.ts';
 const require=createRequire(import.meta.url);
 require('@next/env').loadEnvConfig(process.cwd());
@@ -49,13 +49,15 @@ try{
    await page.getByRole('dialog').waitFor();
    assert.equal(await page.getByRole('dialog').locator('input[name=ft_goal_over_under]').count(),1);
    await page.screenshot({path:'test-results/iis-parity-match-editor.png'});
-   await page.getByRole('button',{name:'Đóng',exact:true}).click();
+   await page.getByRole('button',{name:'Hủy bỏ',exact:true}).click();
   }
  }
  await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:'Mở menu',exact:true}).click();
  await page.locator('aside').getByRole('button',{name:'Trận đấu',exact:true}).click();
- assert.equal(await page.locator('aside').evaluate(el=>el.getBoundingClientRect().right<=0),true);
+ await expect.poll(()=>page.locator('aside').evaluate(el=>el.getBoundingClientRect().right<=0.5)).toBe(true);
+ await page.locator('main.content[aria-busy=false]').waitFor();
+ await page.locator('.match-card').first().waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal page overflow on mobile');
  await page.screenshot({path:'test-results/iis-parity-matches-mobile.png'});
  await page.getByRole('button',{name:'Mở menu',exact:true}).click();
