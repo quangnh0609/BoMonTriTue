@@ -1,0 +1,24 @@
+# Đối chiếu giao diện IIS
+
+Các màn hình đã chuyển: đăng nhập, Trang chủ, Trận đấu, Esport, Kèo chung cuộc, Vé cược, Chép bài, Phép thuật, Đội, Mùa giải và Cài đặt. Điều hướng giữ các URL `.aspx`, tải lại trang và nút quay lại của trình duyệt.
+
+`app/workspace.tsx` dựng bố cục, bảng kèo, bộ lọc và cửa sổ thao tác. `app/legacy-panels.tsx` dựng sổ vé, thanh toán và cài đặt. `app/legacy-editors.tsx` dựng nhập vé, kết quả bóng đá, các tab Game/BO x và kèo chung cuộc. `app/web-import-dialog.tsx` dựng quy trình lấy trận, đối chiếu danh mục, xem trước kèo và nhập kết quả từ nhà cung cấp.
+
+Đội/giải/Home/Way có tìm kiếm mã và tên. Bộ chọn kèo có 801 mức từ -100 đến 100, bước 0.25, bảy dòng và hỗ trợ bàn phím. Ô số kiểm tra ký tự, khoảng và bước; số tiền thanh toán giữ đúng đơn vị khi sửa. Mobile dùng chữ nhập liệu tối thiểu 16px và viewport ngăn zoom khi focus.
+
+## Kiểm chứng
+
+- `npm test`: nghiệp vụ PostgreSQL trên PGlite, Game/BO x giữ số game, tự hoàn tất kết quả và chuyển đổi dữ liệu nhà cung cấp.
+- `npm run typecheck` và `npm run build`.
+- `node scripts/full-parity-smoke.mjs`: API giả, mười màn hình desktop/mobile; nhập vé, in, nhập web, kết quả, copy Game 1, thanh toán, danh mục, quản trị mật khẩu, tải lại URL và quay lại. Ảnh tại `test-results/parity/`.
+- `node scripts/input-controls-smoke.mjs`: tìm kiếm, chọn kèo, nhập số và mobile; API giả.
+- `UI_TEST_ORIGIN` chọn URL cho các bài kiểm tra giao diện. `scripts/ui-smoke-test.mjs` dùng phiên local và truy vấn Neon chỉ đọc; không lưu dữ liệu nghiệp vụ.
+
+Các bài giả lập không gọi nhà cung cấp thật. Chưa xác nhận pixel tuyệt đối của mọi trạng thái trên IIS, hoặc kiểm tra trực tiếp việc tiêu thụ quota API bên ngoài. Chưa triển khai bản sửa lên máy chủ cloud.
+
+## Hai migration chờ phê duyệt
+
+1. `migration/neon/070-explicit-game-numbers.sql`: thay hàm lưu Esport để giữ số Game/BO x khi chỉ nhập một số tab.
+2. `migration/neon/071-web-import-receipts.sql`: thêm bảng biên nhận để chống tạo trùng trận từ web.
+
+Bộ duyệt tự động đã từ chối áp dụng vào Neon schema `bmt` vì phạm vi cập nhật database chưa được người dùng phê duyệt rõ. Hai file chưa được áp dụng trong công việc đối chiếu UI này. Ứng dụng trả thông báo chờ kích hoạt cho thao tác cần các migration, tránh lưu sai số game hoặc nhập trùng trận. Các migration đã được kiểm tra trong database giả lập; không sửa vé hay kết quả hiện có.

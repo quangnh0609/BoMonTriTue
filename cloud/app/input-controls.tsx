@@ -52,13 +52,14 @@ export function SearchSelect({name,title,options,value,defaultValue='',onChange,
   </div>;
 }
 
-export function LinePicker({name,defaultValue='',...props}:InputProps){
-  const [value,setValue]=useState(String(defaultValue??'')),[open,setOpen]=useState(false),[cursor,setCursor]=useState(0);
+export function LinePicker({name,defaultValue='',value:controlled,onValueChange,...props}:InputProps&{onValueChange?:(value:string)=>void}){
+  const [local,setValue]=useState(String(defaultValue??'')),[open,setOpen]=useState(false),[cursor,setCursor]=useState(0);
+  const value=String(controlled??local);
   const input=useRef<HTMLInputElement>(null),popup=useRef<HTMLDivElement>(null),list=useRef<HTMLDivElement>(null),restoring=useRef(false);const id=useId();
   const close=()=>setOpen(false);const position=usePopup(open,close,input,popup);
   function show(){if(restoring.current||props.disabled)return;const number=Number(value.replace(',','.'));setCursor(Math.max(-400,Math.min(400,Math.round((Number.isFinite(number)?number:0)*4))));setOpen(true);}
   useLayoutEffect(()=>{if(open&&position&&list.current)list.current.scrollTop=(cursor+400)*32;},[open,position,cursor]);
-  function choose(next:string){setValue(next);setOpen(false);restoring.current=true;input.current?.focus({preventScroll:true});restoring.current=false;}
+  function choose(next:string){setValue(next);onValueChange?.(next);setOpen(false);restoring.current=true;input.current?.focus({preventScroll:true});restoring.current=false;}
   return <div className="line-picker"><input {...props} ref={input} name={name} value={value} readOnly inputMode="none" data-line-picker="true" role="combobox" aria-haspopup="listbox" aria-controls={`${id}-list`} aria-expanded={open} aria-activedescendant={open?`${id}-${cursor}`:undefined} onFocus={show} onClick={show}
     onKeyDown={e=>{if(e.key==='Tab'){close();return;}if(e.key==='Escape'){e.preventDefault();close();return;}if(!['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Enter',' '].includes(e.key))return;e.preventDefault();if(!open){show();return;}if(e.key==='Enter'||e.key===' '){choose(String(cursor/4));return;}setCursor(i=>e.key==='Home'?-400:e.key==='End'?400:Math.max(-400,Math.min(400,i+({ArrowDown:1,ArrowUp:-1,PageDown:7,PageUp:-7}[e.key]??0))));}}/><span className="control-chevron" aria-hidden="true">⌄</span>
     {open&&position&&createPortal(<div ref={popup} className="input-popup line-popup" data-bet-line-popup="" style={position} onMouseDown={e=>{if(e.target!==list.current)e.preventDefault();}}><button type="button" className="popup-clear" onClick={()=>choose('')}>Bỏ kèo (để trống)</button><div ref={list} className="line-options" id={`${id}-list`} role="listbox" aria-label={props['aria-label']||'Mốc kèo'}>{Array.from({length:801},(_,i)=>{const tick=i-400;return <div role="option" id={`${id}-${tick}`} aria-selected={cursor===tick} key={tick} onClick={()=>choose(String(tick/4))}>{tick/4}</div>;})}</div></div>,document.body)}

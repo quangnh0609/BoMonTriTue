@@ -38,6 +38,7 @@ try{
  await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/input-controls-mobile.png'});
  await dialog.locator('input[name=ft_goal_over_under]').press('Escape');await dialog.getByRole('button',{name:'Hủy bỏ',exact:true}).click();
  await page.getByRole('button',{name:'Mở menu',exact:true}).click();await page.locator('aside').getByRole('button',{name:'Esport',exact:true}).click();await page.getByRole('button',{name:'Thêm trận Esport',exact:true}).click();
+ await dialog.getByRole('tab',{name:'Game 1',exact:true}).click();
  for(const name of ['ou_line','hc_line','minute_line'])await expect(dialog.locator(`input[name="game:0:${name}"]`)).toHaveAttribute('readonly','');
  const dragon=dialog.locator('input[name="game:0:dragon_ou_line"]');await dragon.fill('text');await expect(dragon).toHaveValue('');await dragon.fill('2.5');await expect(dragon).toHaveValue('2.5');
  assert.deepEqual(errors,[]);console.log('PASS: searchable team/season/Home/Way, 801 centered quarter-step choices, bounds/clear/keyboard, numeric typing/paste/select-all, normalized form data, esports lines and mobile viewport/fonts. All writes intercepted.');

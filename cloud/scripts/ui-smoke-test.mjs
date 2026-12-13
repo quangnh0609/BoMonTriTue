@@ -7,7 +7,7 @@ import {chromium,expect} from '@playwright/test';
 import {signSession} from '../lib/session-token.ts';
 const require=createRequire(import.meta.url);
 require('@next/env').loadEnvConfig(process.cwd());
-const origin='http://127.0.0.1:3000';
+const origin=process.env.UI_TEST_ORIGIN||'http://127.0.0.1:3000';
 const schema=process.env.BMT_SCHEMA||'bmt_trial';
 assert.match(schema,/^bmt(?:_trial|_fixture)?$/);
 const url=new URL(process.env.DATABASE_URL);url.searchParams.set('sslmode','verify-full');

@@ -111,7 +111,7 @@ npm run build
 
 Sau khi mở ứng dụng local tại `http://127.0.0.1:3000`, chạy `node scripts/ui-smoke-test.mjs`. Script dùng Edge headless, lấy danh tính quản trị từ schema thử nghiệm bằng truy vấn chỉ đọc, và tạo phiên kiểm tra local. Kiểm tra đăng nhập, trang chủ, chín mục menu, bộ lọc ngày, mở/hủy cửa sổ thêm trận, menu mobile và tràn ngang. Ảnh đối chiếu nằm trong `test-results/iis-parity-*.png` (không commit). Script không lưu trận, vé hoặc thay đổi mật khẩu.
 
-Ô “Lưu mật khẩu” trên cloud sử dụng cơ chế autocomplete của trình duyệt; cloud không sao chép cách lưu mật khẩu dạng rõ vào localStorage của trang IIS cũ. Trang Cài đặt hiện hỗ trợ đổi mật khẩu tài khoản đang đăng nhập; quản trị tài khoản khác và mốc theo dõi vẫn thuộc phần chưa chuyển.
+Ô “Lưu mật khẩu” trên cloud sử dụng cơ chế autocomplete của trình duyệt. Trang Cài đặt hỗ trợ đổi mật khẩu, quản trị đổi mật khẩu tài khoản khác và lịch sử mốc theo dõi. Chi tiết phạm vi đối chiếu và hai migration đang chờ duyệt nằm trong [UI-PARITY.md](UI-PARITY.md).
 
 ## Kiểm tra các điều khiển nhập liệu
 
