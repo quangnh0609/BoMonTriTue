@@ -15,9 +15,9 @@ export async function currentUser(): Promise<User> {
   if (rows.length !== 1) throw new HttpError(401, 'Tài khoản không hợp lệ.');
   return { ...rows[0], admin: Number(rows[0].admin) === 1 } as User;
 }
-export async function setSession(userId: number) {
+export async function setSession(userId: number, remember = true) {
   const token = await signSession(userId, process.env.SESSION_SECRET);
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 43200 });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', ...(remember ? {maxAge: 43200} : {}) });
 }
 export function requireAdmin(user: User) {
   if (!user.admin) throw new HttpError(403, 'Chỉ quản trị viên được thực hiện thao tác này.');

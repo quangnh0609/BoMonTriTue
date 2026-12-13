@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     // Preserve compatibility with the current SQL login procedure during migration.
     const rows = await procedure('bet_login', { username, password: createHash('md5').update(password, 'utf8').digest('hex') });
     if (!rows.length) throw new HttpError(401, 'Tên đăng nhập hoặc mật khẩu không đúng.');
-    await setSession(Number(rows[0].id));
+    await setSession(Number(rows[0].id), body.remember !== undefined && body.remember !== false);
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (!(e instanceof HttpError)) console.error('Authentication failed', e instanceof Error ? e.name : 'Unknown');
