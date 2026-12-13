@@ -1,5 +1,7 @@
 # Bộ Môn Trí Tuệ
 
+Bản cloud mới dùng **Next.js + Vercel + Neon PostgreSQL** nằm trong [cloud/](cloud/README.md). Source Web Forms bên dưới được giữ làm bản gốc để đối chiếu; chưa chuyển production hoặc tắt server cũ.
+
 ASP.NET Web Site / .NET Framework 4.x, SQL Server. Chạy trên IIS với Application Pool .NET CLR v4.0, Integrated; trang mặc định default.aspx. Không dùng dotnet build, npm hoặc Python.
 
 web.config hiện kết nối QUANGNH\SQL2019, database BoMonTriTue. Tài khoản ứng dụng nằm trong dbo.userinfo2 nội bộ App. Cấu hình chứa mật khẩu kết nối, không xuất lên remote công khai.

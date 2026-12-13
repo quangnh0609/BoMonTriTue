@@ -1,0 +1,83 @@
+{
+  "target": "Neon PostgreSQL / neondb / bmt_trial",
+  "exportedAt": "2026-12-13T14:56:16.420Z",
+  "tables": [
+    {
+      "name": "bet_champion",
+      "rows": 305,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_code",
+      "rows": 25,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_esport_game",
+      "rows": 2210,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_esport_match",
+      "rows": 549,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_host",
+      "rows": 6,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_match",
+      "rows": 14531,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_match_total",
+      "rows": 1431,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_payment",
+      "rows": 90,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_season",
+      "rows": 61,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_team",
+      "rows": 545,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_ticket",
+      "rows": 14404,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_ticket_champion",
+      "rows": 279,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "bet_ticket_esport",
+      "rows": 27829,
+      "completeRowContents": "matched"
+    },
+    {
+      "name": "userinfo2",
+      "rows": 9,
+      "completeRowContents": "matched"
+    }
+  ],
+  "totalRows": 62274,
+  "reportCases": 11,
+  "financialDifferences": 0,
+  "comparisonNormalization": "SQL Server CHAR padding ignored; numeric comparison at the source scale",
+  "mutationTests": "PGlite PostgreSQL with synthetic data",
+  "webTests": "Local Next.js API and desktop/mobile browser, reading actual Neon trial data",
+  "productionCutover": false
+}

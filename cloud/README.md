@@ -1,0 +1,98 @@
+# Bộ Môn Trí Tuệ — Vercel + Neon PostgreSQL
+
+Ứng dụng Next.js / React / TypeScript chạy cả giao diện và API trên Vercel. Database đích là Neon PostgreSQL, project **BoMonTriTue**, database **neondb**, Singapore. Không cần IIS hoặc backend ASP.NET riêng.
+
+Bản chuyển đổi hiện chạy thử với schema **bmt_trial** trên Neon. Database SQL Server đang dùng và schema `public` trên Neon không bị thay đổi. Chưa chuyển người dùng production và chưa deploy lên Vercel.
+
+## Đã thực hiện và kiểm chứng
+
+- Đọc source Web Forms và metadata DB thực tế: 14 bảng, 29 procedure, 4 view, 3 function, 1 trigger.
+- Xuất nhất quán toàn bộ 14 bảng; giữ số thập phân dạng chuỗi chính xác, thời gian theo giờ nghiệp vụ Việt Nam, ID và giá trị identity hiện tại.
+- Chuyển PK/FK/index/default/identity và kiểu dữ liệu sang PostgreSQL. Thêm khóa không phân biệt hoa/thường để giữ tính duy nhất của các mã/tài khoản như collation SQL Server cũ.
+- Import vào `bmt_trial`, đối chiếu số dòng và toàn bộ nội dung từng bảng, không chỉ số dòng.
+- Chuyển tính tiền sang view/hàm PostgreSQL dùng NUMERIC. Đối chiếu 11 trường hợp báo cáo với SQL Server: chi tiết theo tài khoản, tiền thắng/thua, phí, số dư, số vé, tỷ lệ thắng và tổng nhà cái đều khớp, sau khi bỏ khoảng trắng padding của CHAR.
+- Kiểm thử mutation trên PostgreSQL nhúng PGlite với dữ liệu giả: đăng nhập cũ, quyền sở hữu, tạo/sửa trận, vé, kết quả, kèo chung cuộc, giữ kết quả khi sửa kèo và đổi mật khẩu.
+- Kiểm tra API đọc, phân quyền, giao diện desktop/mobile trên ứng dụng kết nối Neon thật. Không thử ghi lên các bản vé thật đã import.
+
+Xem `migration/VERIFICATION.json` và `migration/SQL-MAPPING.md`. Dữ liệu, hash đối chiếu chi tiết và báo cáo có nội dung vé nằm trong `migration/private/`, bị Git bỏ qua.
+
+## Luồng web đã chuyển
+
+Đăng nhập tài khoản hiện tại, đổi mật khẩu; danh sách/tạo/sửa/xóa bóng đá, esports và chung cuộc; nhập vé có kiểm tra quyền; xem vé cá nhân, thanh toán/xóa vé; bảng tổng hợp; chép bài; phép thuật; quản lý đội/mùa giải cho admin. Mọi yêu cầu lấy danh tính từ cookie HttpOnly đã ký và kiểm tra quyền trong DB, không tin user ID/admin do trình duyệt tự khai báo.
+
+Chưa chuyển màn hình import tự động API-Football/WebMatches, cấu hình tài khoản nâng cao, mẫu in vé cũ, khai báo lịch sử mốc theo dõi và thao tác thanh toán hàng loạt. Chức năng tự kết thúc game/BO x của màn hình esports cũ chưa có nút tương ứng; hiện nhập kết quả trực tiếp. Cần nghiệm thu các luồng này trước khi tắt server cũ. Giao diện mới không sao chép nguyên từng màn hình Web Forms.
+
+Một số hành vi được làm chặt hơn: không hủy nhóm chung cuộc đã có vé; không cho ghi kết quả vào ID thuộc nhóm khác; không nhận mã kèo không tồn tại; sửa kèo giữ kết quả đã nhập. Các thay đổi này không sửa kết quả tiền của dữ liệu lịch sử.
+
+## Chạy local
+
+Yêu cầu Node.js **24.x**.
+
+```powershell
+cd Program/cloud
+npm ci
+Copy-Item .env.example .env.local
+# Điền DATABASE_URL, DIRECT_DATABASE_URL, SESSION_SECRET, APP_ORIGIN
+npm run dev -- --hostname 127.0.0.1
+```
+
+Mở `http://127.0.0.1:3000`. APP_ORIGIN phải khớp origin đang truy cập. DATABASE_URL dùng hostname Neon có `-pooler`; DIRECT_DATABASE_URL dùng endpoint trực tiếp cho migration. Driver luôn xác minh SSL. BMT_SCHEMA hiện là `bmt_trial`; không nhận vé production vào schema thử nghiệm này.
+
+File local đã chuẩn bị tại máy này:
+
+- `.env.local`: website dùng Neon pooled connection.
+- `.env.neon.local`: kết nối Neon trực tiếp dùng khi migration.
+- `.env.sqlserver.local`: kết nối SQL Server nguồn để export/đối chiếu.
+
+Các file trên không được commit. Không đặt biến bí mật dưới tiền tố NEXT_PUBLIC_. Next.js nội suy dấu `$` trong file env, nên escape thành `\$` nếu giá trị chứa ký tự này; trên Vercel nhập giá trị gốc trực tiếp vào Environment Variables.
+
+## Migration từ SQL Server
+
+Các file `migration/neon/*.sql` là migration hiện hành. `database/schema.sql` và `migration/sqlserver/` là snapshot tham chiếu của SQL Server, không dùng chạy trực tiếp trên Neon.
+
+```powershell
+# Các lệnh chạy từ thư mục cloud.
+# Export chỉ đọc nguồn, có shared table locks trong thời gian chụp dữ liệu.
+node --env-file=.env.sqlserver.local scripts/export-sqlserver-data.mjs
+node scripts/generate-postgres-schema.mjs
+node scripts/generate-postgres-commands.mjs
+node scripts/generate-postgres-results.mjs
+node scripts/generate-casefold-indexes.mjs
+
+# Mặc định tạo bmt_trial; từ chối nếu schema đã tồn tại.
+node --env-file=.env.neon.local scripts/import-neon.mjs
+
+# Chỉ dùng để cập nhật các định nghĩa nghiệp vụ trên schema đã import.
+node --env-file=.env.neon.local scripts/apply-neon-business.mjs
+
+# Đối chiếu nội dung và báo cáo với nguồn; không ghi dữ liệu vé.
+node --env-file=.env.sqlserver.local --env-file=.env.neon.local scripts/verify-neon.mjs
+```
+
+Import kiểm tra checksum nguồn, dùng một transaction, sắp xếp bảng theo FK, giữ ID, reset sequence theo identity nguồn, rồi tạo trigger sau khi nạp dữ liệu. Không truncate/drop schema hoặc ghi đè bản đã import. Nếu lỗi, transaction rollback. Bảng schema_migration lưu số phiên bản và SHA-256 của từng migration; script từ chối file đã áp dụng nhưng bị sửa nội dung. Những thay đổi tiếp theo phải thêm migration mới.
+
+Các bảng/cột, Unicode, NULL và số tiền được giữ. Kiểu `datetime` chuyển thành timestamp without time zone, vẫn mang ý nghĩa giờ nghiệp vụ Việt Nam. `business_now()` dùng Asia/Ho_Chi_Minh, không cộng thêm 7 giờ vào dữ liệu lịch sử. `bit` chuyển boolean, numeric giữ precision/scale, char/nchar bỏ padding khi xuất; PK văn bản có unique index lower để giữ tính duy nhất không phân biệt hoa/thường.
+
+Khi chuyển chính thức: dừng ghi ở ứng dụng cũ, export lại, import vào một schema mới đã chọn (ví dụ `MIGRATION_SCHEMA=bmt`), đối chiếu lại, cấu hình BMT_SCHEMA tương ứng rồi mới mở người dùng. Bản export hiện tại là ảnh chụp tại thời điểm khảo sát, không tự đồng bộ các thay đổi phát sinh về sau. Không chuyển ngược sang DB cũ sau khi đã nhận vé mới trên Neon nếu chưa đối soát dữ liệu.
+
+## Vercel và GitHub
+
+Import repository GitHub, chọn nhánh bản cloud, **Root Directory = cloud**, framework Next.js, Node.js **24.x**, build `npm run build`. Cấu hình các biến trong `.env.example` cho từng môi trường. APP_ORIGIN là URL deployment/domain chính xác; mỗi preview cần origin riêng và database/schema phù hợp.
+
+Function đặt ở `sin1` để gần Neon Singapore. Website dùng pooled connection, pool tối đa 3 connection mỗi instance. Migration dùng direct connection. SQL không phụ thuộc session state hoặc bảng tạm, phù hợp PgBouncer transaction pooling.
+
+Tạo role database riêng cho web trước production, cấp SELECT và DML/EXECUTE cần dùng, không cấp quyền quản lý role/database/schema. Role owner trong chuỗi migration chỉ dùng quản lý/migration. Giữ bí mật tại Vercel Environment Variables; GitHub chỉ lưu code, schema, migration và cấu hình mẫu. GitHub Actions kiểm tra type, test và build, không truy cập DB production.
+
+Tài khoản hiện tại tiếp tục dùng cách kiểm tra mật khẩu MD5 của hệ thống cũ để tương thích; việc nâng thuật toán lưu mật khẩu là một thay đổi riêng. Vercel Hobby chỉ dành cho mục đích cá nhân/phi thương mại; gói miễn phí vẫn có hạn mức riêng.
+
+Tài liệu: [Neon pooling](https://neon.com/docs/connect/connection-pooling), [Neon branching](https://neon.com/docs/introduction/branching), [Vercel Hobby](https://vercel.com/docs/plans/hobby).
+
+## Kiểm tra
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+```
+
+`tests/postgres-business.test.ts` dựng toàn bộ schema/hàm PostgreSQL trong PGlite, dùng dữ liệu giả và không cần secret hoặc database cloud. `scripts/smoke-test.mjs` kiểm tra API/UI local bằng Edge headless; phần chọn danh tính kiểm thử dùng SQL Server chỉ đọc. Các script SQL Server còn lại phục vụ đọc/xuất nguồn; website không dùng SQL Server khi vận hành.

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+database/private/
+*.tsbuildinfo
+test-results/
+tools/
+migration/private/
+*.env.*
+!.env.example

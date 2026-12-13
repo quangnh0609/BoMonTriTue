@@ -1,0 +1,48 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+test('PostgreSQL migration and business mutations preserve settlement rules',{timeout:60000},async()=>{
+ const db=new PGlite();
+ try{
+  for(const file of (await readdir('migration/neon')).filter(f=>/^\d+.*\.sql$/.test(f)).sort())await db.exec(await readFile('migration/neon/'+file,'utf8'));
+  await db.exec(`INSERT INTO bmt.bet_code(code,name,part) VALUES ('23','Tổng bàn','FT'),('33','Chấp bàn','FT'),('43','Châu Âu','FT'),('71','Giao bóng','');
+   INSERT INTO bmt.bet_team(team,team_name,is_active) VALUES ('HOME','Home',true),('AWAY','Away',true);
+   INSERT INTO bmt.bet_season(season,season_name,is_active) VALUES ('SEASON','Season',true);
+   INSERT INTO bmt.userinfo2(name,comment,password,admin,keys,user_yn) SELECT name,name,h,admin,'x'||right(h,1)||left(h,1)||'xxx',1 FROM (VALUES('ADMIN',1),('MEMBER',0)) v(name,admin) CROSS JOIN (SELECT md5('Fixture!2026') h) pass;`);
+  const ids=(await db.query<{id:number;name:string}>('SELECT id,name FROM bmt.userinfo2')).rows;
+  const admin=ids.find(r=>r.name==='ADMIN')!.id,member=ids.find(r=>r.name==='MEMBER')!.id;
+  const command=async(fn:string,p:unknown,actor=admin)=>(await db.query<Record<string,any>>(`SELECT bmt.${fn}($1::jsonb,$2::integer) data`,[JSON.stringify(p),actor])).rows[0].data;
+  const logged=await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026']);assert.equal(logged.rows.length,1);
+  const base={season:'SEASON',home:'HOME',way:'AWAY',time:'2099-01-01T12:00:00'};
+  const created=await command('save_match',{...base,ft_goal_over_under:'2.75',ft_goal_over_win:'.9',ft_goal_under_win:'.9',ft_euro_home:'2.5',ft_euro_way:'3',ft_euro_draw:'3'});
+  const match=created.match;assert.equal(match,'1');
+  assert.equal((await db.query<Record<string,any>>('SELECT user_host FROM bmt.bet_match_total WHERE match=$1',[match])).rows[0].user_host,admin);
+  await command('save_ticket',{kind:'football',match,details:[{code:'23.O',money:'1000'},{code:'43.H',money:'1000'}]},member);
+  await assert.rejects(()=>db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),member]));
+  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),admin]);
+  const settled=(await db.query<Record<string,any>>('SELECT code,rate_win,money_win,fee FROM bmt.vbet_ticket_settled WHERE user_id=$1',[member])).rows;
+  assert.equal(Number(settled.find(r=>r.code==='23')!.money_win),450);
+  assert.equal(Number(settled.find(r=>r.code==='23')!.fee),50);
+  assert.equal(Number(settled.find(r=>r.code==='43')!.money_win),1500);
+  await command('save_match',{...base,match,edit:true,ft_goal_over_under:'2.75',ft_goal_over_win:'.9',ft_goal_under_win:'.9'});
+  assert.equal(Number((await db.query<Record<string,any>>('SELECT result_home FROM bmt.bet_match WHERE match=$1 AND code=$2',[match,'23'])).rows[0].result_home),2);
+  await assert.rejects(()=>command('save_ticket',{kind:'football',match,details:[{code:'BAD',money:'1000'}]},member));
+  const e=await command('save_esport',{...base,match_time:base.time,games:[{ou_line:'20.5',win_home_win:'2.5',win_way_win:'2.5'}]});
+  await command('save_ticket',{kind:'esport',match:e.match_id,details:[{code:'G1.WIN.H',money:'1000'}]},member);
+  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['esport',JSON.stringify({match:e.match_id,games:[{game_no:1,result_win:'H'}]}),admin]);
+  assert.equal((await db.query<Record<string,any>>('SELECT result_win FROM bmt.bet_esport_game WHERE match_id=$1',[e.match_id])).rows[0].result_win,'home');
+  const profit=(await db.query<Record<string,any>>('SELECT money_win FROM bmt.vbet_ticket_settled WHERE kind=$1 AND user_id=$2',['esport',member])).rows[0];assert.equal(Number(profit.money_win),1500);
+  await command('save_esport',{...base,match:e.match_id,edit:true,match_time:base.time,games:[{ou_line:'21.5',win_home_win:'2.5'}]});
+  assert.equal((await db.query<Record<string,any>>('SELECT result_win FROM bmt.bet_esport_game WHERE match_id=$1',[e.match_id])).rows[0].result_win,'home');
+  const cp={season:'SEASON',time:base.time,time_lock:base.time,name:'Cup',details:[{team:'HOME',rate:'3'},{team:'AWAY',rate:'4'}]};
+  await command('save_champion',cp);
+  const champions=(await db.query<{id:number}>('SELECT id FROM bmt.bet_champion ORDER BY id')).rows;
+  await command('save_ticket',{kind:'champion',season:'SEASON',time:base.time,details:[{code:String(champions[0].id),money:'1000'}]},member);
+  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['champion',JSON.stringify({...cp,details:[{id:champions[0].id,result_win:true}]}),admin]);
+  const champion=(await db.query<Record<string,any>>('SELECT money_win,fee FROM bmt.vbet_ticket_settled WHERE kind=$1',['champion'])).rows[0];assert.equal(Number(champion.money_win),2000);assert.equal(Number(champion.fee),-1000);
+  const reports=await db.query<Record<string,any>>('SELECT * FROM bmt.bet_ticket_result($1::jsonb)',[JSON.stringify({user_id:member,type:'0'})]);assert.ok(reports.rows.length>0);
+  await command('change_password',{currentPass:'Fixture!2026',newPass:'Fixture!2026New'},member);
+  assert.equal((await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026New'])).rows.length,1);
+ }finally{await db.close();}
+});

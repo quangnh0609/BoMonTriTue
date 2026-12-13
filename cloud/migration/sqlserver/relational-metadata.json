@@ -1,0 +1,341 @@
+{
+  "indexes": [
+    {
+      "table_name": "bet_champion",
+      "name": "PK_bet_champion",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_code",
+      "name": "PK_bet_code",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "code",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_esport_game",
+      "name": "PK_bet_esport_game",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_esport_game",
+      "name": "UQ_bet_esport_game",
+      "is_unique": true,
+      "is_primary_key": false,
+      "type_desc": "NONCLUSTERED",
+      "column_name": "match_id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_esport_game",
+      "name": "UQ_bet_esport_game",
+      "is_unique": true,
+      "is_primary_key": false,
+      "type_desc": "NONCLUSTERED",
+      "column_name": "game_no",
+      "key_ordinal": 2,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_esport_match",
+      "name": "PK_bet_esport_match",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "match_id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_host",
+      "name": "PK_bet_host",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "datefrom",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_match",
+      "name": "PK_bet_match",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "match",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_match",
+      "name": "PK_bet_match",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "code",
+      "key_ordinal": 2,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_match_total",
+      "name": "PK_bet_match_total",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "match",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_payment",
+      "name": "PK_bet_payment",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_season",
+      "name": "PK_bet_season",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "season",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_team",
+      "name": "PK_bet_team",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "team",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket",
+      "name": "PK_bet_ticket",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "user_id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket",
+      "name": "PK_bet_ticket",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "match",
+      "key_ordinal": 2,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket",
+      "name": "PK_bet_ticket",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "code",
+      "key_ordinal": 3,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket",
+      "name": "PK_bet_ticket",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "ticket",
+      "key_ordinal": 4,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_champion",
+      "name": "PK_bet_ticket_champion",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_champion",
+      "name": "PK_bet_ticket_champion",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "user_id",
+      "key_ordinal": 2,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_esport",
+      "name": "PK_bet_ticket_esport",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "user_id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_esport",
+      "name": "PK_bet_ticket_esport",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "match_id",
+      "key_ordinal": 2,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_esport",
+      "name": "PK_bet_ticket_esport",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "code",
+      "key_ordinal": 3,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_esport",
+      "name": "IX_bet_ticket_esport_match_code",
+      "is_unique": false,
+      "is_primary_key": false,
+      "type_desc": "NONCLUSTERED",
+      "column_name": "clear",
+      "key_ordinal": 0,
+      "is_descending_key": false,
+      "is_included_column": true
+    },
+    {
+      "table_name": "bet_ticket_esport",
+      "name": "IX_bet_ticket_esport_match_code",
+      "is_unique": false,
+      "is_primary_key": false,
+      "type_desc": "NONCLUSTERED",
+      "column_name": "match_id",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "bet_ticket_esport",
+      "name": "IX_bet_ticket_esport_match_code",
+      "is_unique": false,
+      "is_primary_key": false,
+      "type_desc": "NONCLUSTERED",
+      "column_name": "code",
+      "key_ordinal": 2,
+      "is_descending_key": false,
+      "is_included_column": false
+    },
+    {
+      "table_name": "userinfo2",
+      "name": "PK_userinfo2",
+      "is_unique": true,
+      "is_primary_key": true,
+      "type_desc": "CLUSTERED",
+      "column_name": "name",
+      "key_ordinal": 1,
+      "is_descending_key": false,
+      "is_included_column": false
+    }
+  ],
+  "fks": [
+    {
+      "name": "FK_bet_esport_game_match",
+      "table_name": "bet_esport_game",
+      "column_name": "match_id",
+      "referenced_table": "bet_esport_match",
+      "referenced_column": "match_id",
+      "delete_referential_action_desc": "CASCADE",
+      "update_referential_action_desc": "NO_ACTION"
+    },
+    {
+      "name": "FK_bet_ticket_esport_match",
+      "table_name": "bet_ticket_esport",
+      "column_name": "match_id",
+      "referenced_table": "bet_esport_match",
+      "referenced_column": "match_id",
+      "delete_referential_action_desc": "NO_ACTION",
+      "update_referential_action_desc": "NO_ACTION"
+    }
+  ],
+  "checks": [],
+  "identities": [
+    {
+      "table_name": "userinfo2",
+      "name": "id",
+      "seed_value": "1",
+      "increment_value": "1",
+      "last_value": "1006"
+    },
+    {
+      "table_name": "bet_esport_game",
+      "name": "id",
+      "seed_value": "1",
+      "increment_value": "1",
+      "last_value": "20270"
+    },
+    {
+      "table_name": "bet_champion",
+      "name": "id",
+      "seed_value": "1",
+      "increment_value": "1",
+      "last_value": "9297"
+    },
+    {
+      "table_name": "bet_payment",
+      "name": "id",
+      "seed_value": "1",
+      "increment_value": "1",
+      "last_value": "9051"
+    }
+  ]
+}
