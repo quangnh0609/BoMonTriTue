@@ -2,6 +2,25 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {completeEsportResults} from '../lib/esport-end-game.ts';
 import {firstHalfLine,footballBooks,selectMarkets,marketFields} from '../lib/web-market-adapter.ts';
+import {editPreviewMarkets} from '../lib/web-preview-edits.ts';
+
+test('IIS preview matrix adds missing markets, clears lines and validates all three 1X2 prices',()=>{
+ const original=[{code:'23',name:'FT goals',line:2.75,home:.9,away:.9,bookmaker:'Book'}];
+ const prefix='api-football:42';
+ const changed=editPreviewMarkets(original,{'api-football:42:23':{line:''},'api-football:42:01':{line:'4,25'}},prefix);
+ assert.equal(changed.some(m=>m.code==='23'),false);
+ assert.equal(changed.find(m=>m.code==='01')?.line,4.25);
+ assert.equal(changed.find(m=>m.code==='01')?.home,.9);
+ assert.equal(changed.find(m=>m.code==='71')?.line,0);
+ assert.equal(changed.find(m=>m.code==='71')?.home,1);
+ const handicap=editPreviewMarkets(original,{'api-football:42:31':{line:'-0.5'}},prefix);
+ assert.equal(marketFields(handicap).h1_goal_handicap,'-0.5');
+ assert.throws(()=>editPreviewMarkets(original,{'api-football:42:71':{line:''}},prefix),/Thiếu kèo giao bóng/);
+ assert.throws(()=>editPreviewMarkets(original,{'api-football:42:41':{home:'2'}},prefix),/số hợp lệ/);
+ assert.throws(()=>editPreviewMarkets(original,{'api-football:42:23':{line:'-1'}},prefix),/không được âm/);
+ assert.throws(()=>editPreviewMarkets(original,{'api-football:42:23':{home:'0'}},prefix),/lớn hơn 0/);
+ assert.equal(editPreviewMarkets(original,{'api-football:42:22':{line:1}},prefix).some(m=>m.code==='22'),false);
+});
 test('end-game settles only ticketed fields and preserves entered results',()=>{
  const games=[{game_no:1,ou_line:'20.5',hc_line:'-1.5',dragon_ou_line:'3.5',minute_line:'30.5'},{game_no:2,result_win:'home',result_kill_home:'30',result_kill_way:'10'},{game_no:6,ou_line:'3.5'}];
  const result=completeEsportResults(games,[{game_no:1},{game_no:2},{game_no:6}],['G1.OU.O','G1.HC.H','G1.MIN.O','G1.FIRST.H','G2.OU.O','G6.OU.O']);

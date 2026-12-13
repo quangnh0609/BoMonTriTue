@@ -2,7 +2,7 @@
 
 Các màn hình đã chuyển: đăng nhập, Trang chủ, Trận đấu, Esport, Kèo chung cuộc, Vé cược, Chép bài, Phép thuật, Đội, Mùa giải và Cài đặt. Điều hướng giữ các URL `.aspx`, tải lại trang và nút quay lại của trình duyệt.
 
-`app/workspace.tsx` dựng bố cục, bảng kèo, bộ lọc và cửa sổ thao tác. `app/legacy-panels.tsx` dựng sổ vé, thanh toán và cài đặt. `app/legacy-editors.tsx` dựng nhập vé, kết quả bóng đá, các tab Game/BO x và kèo chung cuộc. `app/web-import-dialog.tsx` dựng quy trình lấy trận, đối chiếu danh mục, xem trước kèo và nhập kết quả từ nhà cung cấp.
+`app/workspace.tsx` dựng bố cục, bảng kèo, bộ lọc và cửa sổ thao tác. `app/legacy-panels.tsx` dựng sổ vé, thanh toán và cài đặt. `app/legacy-editors.tsx` dựng nhập vé, kết quả bóng đá, các tab Game/BO x và kèo chung cuộc. `app/web-import-dialog.tsx` dựng quy trình theo `WebMatchDialogs.html` và `Scripts/web-match-import.js`: Lấy từ web → Kèo đấu / Kết quả. Kèo đấu đi thẳng API-Football (IIS đặt `allowSourceSelection=false`), chọn ngày và giải, chọn trận, xem bảng Hiệp 1/Cả trận có Rate, rồi đối chiếu các tên chưa nhận diện. Đối chiếu có tạo mã mới hoặc tìm/chọn danh mục có sẵn; tên API được ghi lại khi tạo thành công. Kết quả tự tải danh sách và hiển thị phản hồi ngay trên từng trận.
 
 Đội/giải/Home/Way có tìm kiếm mã và tên. Bộ chọn kèo có 801 mức từ -100 đến 100, bước 0.25, bảy dòng và hỗ trợ bàn phím. Ô số kiểm tra ký tự, khoảng và bước; số tiền thanh toán giữ đúng đơn vị khi sửa. Mobile dùng chữ nhập liệu tối thiểu 16px và viewport ngăn zoom khi focus.
 
