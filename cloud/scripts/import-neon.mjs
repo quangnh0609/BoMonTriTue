@@ -2,9 +2,9 @@ import pg from 'pg';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
-// Import into a dedicated trial schema by default. Never truncate/drop a schema.
+// Replacement archives the previous schema inside the same transaction.
 const schema=process.env.MIGRATION_SCHEMA||'bmt_trial';
-if(!['bmt_trial','bmt'].includes(schema))throw new Error('Unexpected migration schema.');
+if(!/^bmt(?:_trial|_refresh_[0-9]{14}_[a-f0-9]{8})?$/.test(schema))throw new Error('Unexpected migration schema.');
 const connection=new URL(process.env.DIRECT_DATABASE_URL||process.env.DATABASE_URL);
 if(connection.hostname.includes('-pooler'))throw new Error('Use a DIRECT Neon URL for migration.');
 connection.searchParams.set('sslmode','verify-full');
@@ -22,9 +22,18 @@ const quote=s=>'"'+s.replaceAll('"','""')+'"';
 let transaction=false;
 try{
  await client.connect();
- const exists=await client.query('SELECT 1 FROM information_schema.schemata WHERE schema_name=$1',[schema]);
- if(exists.rows.length)throw Object.assign(new Error('Target schema already exists; refusing overwrite.'),{code:'TARGET_EXISTS'});
  await client.query('BEGIN');transaction=true;
+ await client.query("SET LOCAL lock_timeout='15s'");
+ await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',['bmt-import:'+schema]);
+ const exists=await client.query('SELECT 1 FROM information_schema.schemata WHERE schema_name=$1',[schema]);
+ let archive=null;
+ if(process.env.REPLACE_SCHEMA===schema){
+   if(!exists.rows.length)throw new Error('Replacement target no longer exists.');
+   const owned=await client.query('SELECT 1 FROM information_schema.tables WHERE table_schema=$1 AND table_name=$2',[schema,'migration_import']);
+   if(!owned.rows.length)throw new Error('Refusing to replace an unmanaged schema.');
+   archive='bmt_archive_'+Date.now()+'_'+createHash('sha256').update(schema+Math.random()).digest('hex').slice(0,8);
+   await client.query(`ALTER SCHEMA ${quote(schema)} RENAME TO ${quote(archive)}`);
+ }else if(exists.rows.length)throw Object.assign(new Error('Target schema already exists; refusing overwrite.'),{code:'TARGET_EXISTS'});
  const schemaSql=await readFile('migration/neon/001-schema.sql','utf8');
  await client.query(schemaSql.replace(/\bbmt\b/g,schema));
  const sqlFiles=(await readdir('migration/neon')).filter(f=>/^\d+.*\.sql$/.test(f)&&f!=='001-schema.sql').sort();
@@ -45,5 +54,6 @@ try{
  for(const file of sqlFiles.filter(f=>!f.endsWith('.schema.sql'))){const content=await readFile('migration/neon/'+file,'utf8');await client.query(content.replace(/\bbmt\b/g,schema));versions.push({file,content});}
  for(const version of versions)await client.query(`INSERT INTO ${schema}.schema_migration(version,sha256) VALUES($1,$2)`,[version.file,createHash('sha256').update(version.content.replace(/\r\n/g,'\n').replace(/^\uFEFF/,'')).digest('hex')]);
  await client.query(`INSERT INTO ${schema}.migration_import(id,manifest) VALUES ($1,$2::jsonb)`,[createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),JSON.stringify(manifest)]);
- await client.query('COMMIT');transaction=false;console.log(`Migration committed into isolated schema ${schema}.`);
+ await client.query('COMMIT');transaction=false;console.log(`Migration committed into schema ${schema}.`);
+ if(archive)console.log(`Previous tables retained in ${archive} (data archive, not an independently runnable website schema).`);
 }catch(e){if(transaction)await client.query('ROLLBACK');console.error('Import failed safely:',e.code||e.name,e.message?.includes('password')?'':e.message);process.exitCode=1;}finally{await client.end();}

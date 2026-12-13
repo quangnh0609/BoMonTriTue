@@ -15,6 +15,18 @@ Các thay đổi này ở migration `060-latest-source-tables.schema.sql` và `0
 
 ## Quy trình cho lần xuất tiếp theo
 
+### Chạy một lệnh PowerShell
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "D:\Project\BoMonTriTue\Program\cloud\scripts\Push-BmtZipToNeon.ps1" -ZipPath "D:\Project\BoMonTriTue\Databases\TEN_FILE_MOI.zip"
+```
+
+Script hỏi **tạo mới** hay **ghi đè**. Tạo mới dùng tên schema tự sinh và không đổi website. Ghi đè liệt kê các schema BMT có lịch sử import trong database của `.env.neon.local`, yêu cầu chọn số và nhập đúng tên đích để xác nhận. Đây là chọn schema bên trong database Neon đã cấu hình, không phải chọn project/database Neon khác.
+
+Trước khi ghi đè, tạm dừng nhập liệu website đến khi hoàn tất. Script nhập vào schema tạm và đối chiếu toàn bộ bảng/báo cáo trước. Sau đó nhập lại vào tên đích trong một transaction: schema cũ được đổi tên thành `bmt_archive_...`, nếu import lỗi thì rollback về schema cũ. Không xóa dữ liệu cũ. Archive giữ bảng dữ liệu để phục hồi/đối soát, không dùng như website độc lập vì hàm SQL có thể tham chiếu tên schema gốc. Sau commit có thêm lượt đối chiếu đích; nếu lượt này lỗi, giữ dừng nhập liệu và kiểm tra thông báo, vì commit đã xảy ra.
+
+Ghi đè đúng schema website đang dùng (hiện là `bmt`) sẽ thay dữ liệu website bằng ZIP. Snapshot tạm và archive cũ vẫn chiếm dung lượng Neon; cần dọn riêng sau nghiệm thu. Chưa có bước tự dọn. Nếu cấu trúc hoặc nghiệp vụ SQL nguồn thay đổi, cần cập nhật migration trước khi dùng lệnh.
+
 1. Chạy `scripts/Export-BmtForNeon.ps1` trên server chứa DB mới nhất. Tạm dừng nhập liệu đến khi export xong để dữ liệu và báo cáo mẫu cùng một thời điểm.
 2. Chép ZIP về máy migration. Giải nén trong `migration/private/`, kiểm tra đường dẫn ZIP, checksum, số dòng, cấu trúc, index/constraint và module SQL thay đổi. Không đưa ZIP hoặc JSONL lên GitHub.
 3. Nếu cấu trúc/nghiệp vụ đổi, thêm migration có số mới và kiểm thử; không tự ghi đè file migration đã chạy.

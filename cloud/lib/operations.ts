@@ -1,4 +1,6 @@
 import 'server-only';
+import {completeEsportResults} from './esport-end-game';
+import {legacyOperation} from './legacy-operations';
 import {query,command,transaction,procedure,type Params} from './db';
 import {requireAdmin,type User} from './auth';
 import {HttpError,id,text,ticketXml} from './validation';
@@ -14,7 +16,7 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
  switch(action){
   case 'catalog':{
    const canChoose=user.admin||(await query('SELECT 1 ok FROM bmt.bet_match_total WHERE user_host=@id UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE created_by=@id LIMIT 1',{id:user.id})).length>0;
-   return {teams:await query('SELECT team,team_name,is_active FROM bmt.bet_team ORDER BY team_name'),seasons:await query('SELECT season,season_name,is_active FROM bmt.bet_season ORDER BY season_name'),users:await query(`SELECT id,name,comment AS "fullName" FROM bmt.userinfo2 WHERE ${canChoose?'user_yn=1':'id=@id'} ORDER BY name`,{id:user.id}),allUsers:await query('SELECT id,name,comment AS "fullName" FROM bmt.userinfo2 WHERE user_yn=1 ORDER BY name')};
+   return {teams:await query('SELECT t.team,t.team_name,t.is_active,(EXISTS(SELECT 1 FROM bmt.bet_match m WHERE m.home=t.team OR m.way=t.team) OR EXISTS(SELECT 1 FROM bmt.bet_esport_match m WHERE m.home=t.team OR m.way=t.team) OR EXISTS(SELECT 1 FROM bmt.bet_champion c WHERE c.team=t.team)) is_used FROM bmt.bet_team t ORDER BY t.team_name'),seasons:await query('SELECT s.season,s.season_name,s.is_active,(EXISTS(SELECT 1 FROM bmt.bet_match m WHERE m.season=s.season) OR EXISTS(SELECT 1 FROM bmt.bet_esport_match m WHERE m.season=s.season) OR EXISTS(SELECT 1 FROM bmt.bet_champion c WHERE c.season=s.season)) is_used FROM bmt.bet_season s ORDER BY s.season_name'),users:await query(`SELECT id,name,comment AS "fullName" FROM bmt.userinfo2 WHERE ${canChoose?'user_yn=1':'id=@id'} ORDER BY name`,{id:user.id}),allUsers:await query('SELECT id,name,comment AS "fullName" FROM bmt.userinfo2 WHERE user_yn=1 ORDER BY name')};
   }
   case 'home':{
    const football=await query('SELECT v.*,s.season_name,coalesce(h.team_name,v.home) AS home,coalesce(w.team_name,v.way) AS way FROM bmt.vbet_match_total v LEFT JOIN bmt.bet_season s ON s.season=v.season LEFT JOIN bmt.bet_team h ON h.team=v.home LEFT JOIN bmt.bet_team w ON w.team=v.way WHERE v.status IN(1,2) ORDER BY v."xKey"');
@@ -31,13 +33,14 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    const kind=str(b,'kind'),match=str(b,'match'),season=str(b,'season');
    const owned=kind==='champion'?await query('SELECT 1 FROM bmt.bet_champion WHERE season=@season AND time=@time::timestamp AND user_host=@actor LIMIT 1',{season,time:checkedDate(b,'time'),actor:user.id}):await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND user_host=@actor UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE match_id=@match AND created_by=@actor',{match,actor:user.id});
    const target=user.admin||owned.length?0:user.id;
-   return procedure('bet_ticket_result',{user_id:target,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
+   return procedure('bet_ticket_result',{user_id:target,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{}),...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
   }
   case 'tickets':{
-   const target=b.user_id==null?user.id:id(b.user_id);if(target!==user.id)requireAdmin(user);
+   const target=b.user_id==null?user.id:['-1','0'].includes(String(b.user_id))?Number(b.user_id):id(b.user_id);if(target!==user.id)requireAdmin(user);
    return procedure('bet_ticket_result',{user_id:target,match:str(b,'match'),season:str(b,'season'),type: str(b,'type')==='1'?'1':'0',clear:/^[012]$/.test(str(b,'clear'))?str(b,'clear'):'2',result:/^[012]$/.test(str(b,'result'))?str(b,'result'):'2',df:date(b,'datefrom'),dt:date(b,'dateto')});
   }
   case 'standings':return(await procedure('bet_ticket_result',{user_id:0,type:'1',clear:'2',result:'2'})).map(r=>({...r,name:r.name,rate_of_win:0})).sort((a,b)=>Number(b.money_win)-Number(a.money_win));
+  case 'report-matches':return query("SELECT match,name,time,season FROM bmt.vbet_match_total UNION ALL SELECT match_id AS match,coalesce(h.team_name,e.home)||' vs '||coalesce(w.team_name,e.way) AS name,match_time AS time,season FROM bmt.bet_esport_match e LEFT JOIN bmt.bet_team h ON h.team=e.home LEFT JOIN bmt.bet_team w ON w.team=e.way ORDER BY time DESC");
   case 'match-detail':return query('SELECT * FROM bmt.bet_match_total WHERE match=@match',{match:required(b,'match')});
   case 'match-scores':{
    const fields:string[]=[];
@@ -55,6 +58,12 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'match-result':case 'esport-result':case 'champion-result':{
    const kind=action==='match-result'?'football':action==='esport-result'?'esport':'champion';
    if(kind==='esport')array(b,'games',10);if(kind==='champion'){array(b,'details',100);required(b,'season');checkedDate(b,'time');}else required(b,'match');
+   if(kind==='esport'&&b.end_game===true)return transaction(async tx=>{
+    await query("SELECT bmt.require_owner('esport',@p::jsonb,@actor::integer)",{p:JSON.stringify(b),actor:user.id},tx);
+    const games=await query('SELECT * FROM bmt.bet_esport_game WHERE match_id=@match ORDER BY game_no FOR UPDATE',{match:required(b,'match')},tx),tickets=await query('SELECT DISTINCT code FROM bmt.bet_ticket_esport WHERE match_id=@match',{match:required(b,'match')},tx);
+    let completed;try{completed=completeEsportResults(games,b.games as Record<string,any>[],tickets.map(t=>t.code));}catch(e){throw new HttpError(400,(e as Error).message);}
+    return (await query('SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data',{kind,p:JSON.stringify({...b,games:completed}),actor:user.id},tx)).map(r=>r.data);
+   });
    return(await query('SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data',{kind,p:JSON.stringify(b),actor:user.id})).map(r=>r.data);
   }
   case 'match-delete':case 'esport-delete':case 'champion-delete':{
@@ -88,6 +97,6 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    const details=array(b,'details');const groups=new Map<string,Body[]>();for(const row of details){const match=required(row,'match');groups.set(match,[...(groups.get(match)||[]),row]);}
    return transaction(async tx=>{for(const [match,items]of groups){ticketXml(items);const isEsport=(await query('SELECT 1 ok FROM bmt.bet_esport_match WHERE match_id=@match',{match},tx)).length>0;await command('save_ticket',{kind:isEsport?'esport':'football',match,user_id:target,details:items},user.id,tx);}return {ok:true};});
   }
-  default:throw new HttpError(404,'Chức năng không tồn tại.');
+  default:return legacyOperation(action,b,user);
  }
 }

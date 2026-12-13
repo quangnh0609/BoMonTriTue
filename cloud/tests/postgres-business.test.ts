@@ -35,6 +35,10 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   const profit=(await db.query<Record<string,any>>('SELECT money_win FROM bmt.vbet_ticket_settled WHERE kind=$1 AND user_id=$2',['esport',member])).rows[0];assert.equal(Number(profit.money_win),1500);
   await command('save_esport',{...base,match:e.match_id,edit:true,match_time:base.time,games:[{ou_line:'21.5',win_home_win:'2.5'}]});
   assert.equal((await db.query<Record<string,any>>('SELECT result_win FROM bmt.bet_esport_game WHERE match_id=$1',[e.match_id])).rows[0].result_win,'home');
+  const bo=await command('save_esport',{...base,match_time:'2099-01-02T12:00:00',games:[{game_no:6,ou_line:'3.5'}]});
+  assert.deepEqual((await db.query<{game_no:number}>('SELECT game_no FROM bmt.bet_esport_game WHERE match_id=$1',[bo.match_id])).rows.map(g=>g.game_no),[6]);
+  await command('save_esport',{...base,match:bo.match_id,edit:true,match_time:'2099-01-02T12:00:00',games:[{game_no:3,ou_line:'21.5'},{game_no:6,ou_line:'4.5'}]});
+  assert.deepEqual((await db.query<{game_no:number}>('SELECT game_no FROM bmt.bet_esport_game WHERE match_id=$1 ORDER BY game_no',[bo.match_id])).rows.map(g=>g.game_no),[3,6]);
   const cp={season:'SEASON',time:base.time,time_lock:base.time,name:'Cup',details:[{team:'HOME',rate:'3'},{team:'AWAY',rate:'4'}]};
   await command('save_champion',cp);
   const champions=(await db.query<{id:number}>('SELECT id FROM bmt.bet_champion ORDER BY id')).rows;

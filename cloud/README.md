@@ -112,3 +112,9 @@ npm run build
 Sau khi mở ứng dụng local tại `http://127.0.0.1:3000`, chạy `node scripts/ui-smoke-test.mjs`. Script dùng Edge headless, lấy danh tính quản trị từ schema thử nghiệm bằng truy vấn chỉ đọc, và tạo phiên kiểm tra local. Kiểm tra đăng nhập, trang chủ, chín mục menu, bộ lọc ngày, mở/hủy cửa sổ thêm trận, menu mobile và tràn ngang. Ảnh đối chiếu nằm trong `test-results/iis-parity-*.png` (không commit). Script không lưu trận, vé hoặc thay đổi mật khẩu.
 
 Ô “Lưu mật khẩu” trên cloud sử dụng cơ chế autocomplete của trình duyệt; cloud không sao chép cách lưu mật khẩu dạng rõ vào localStorage của trang IIS cũ. Trang Cài đặt hiện hỗ trợ đổi mật khẩu tài khoản đang đăng nhập; quản trị tài khoản khác và mốc theo dõi vẫn thuộc phần chưa chuyển.
+
+## Kiểm tra các điều khiển nhập liệu
+
+Đội/giải đấu/Home/Way dùng danh sách tìm kiếm theo cả mã và tên (không phân biệt dấu). Mức kèo dùng bộ chọn chỉ đọc từ -100 đến 100, bước 0.25, bảy dòng với giá trị hiện tại ở giữa, có xóa kèo và điều khiển bằng bàn phím. Tỷ lệ, số tiền và kết quả số dùng ô số có kiểm tra ký tự, khoảng giá trị và bước; dấu phẩy thập phân được đổi thành dấu chấm khi gửi. Các kết quả Home/Way/loại rồng dùng danh sách lựa chọn.
+
+Chạy `node scripts/input-controls-smoke.mjs` với ứng dụng local tại cổng 3001, hoặc đặt `UI_TEST_ORIGIN` để chọn cổng khác. Bài kiểm thử chặn toàn bộ API bằng dữ liệu giả, kiểm tra tìm kiếm, 801 mức kèo, căn giữa bảy dòng, giới hạn, xóa/chọn bằng phím, chặn chữ khi nhập/dán, chọn toàn bộ số khi focus, dữ liệu form, kèo Esport và cấu hình/font mobile. Không truy cập database. Ảnh kiểm tra: `test-results/input-controls-mobile.png`.
