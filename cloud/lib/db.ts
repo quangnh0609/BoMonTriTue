@@ -1,4 +1,5 @@
 import 'server-only';
+import {orderTicketReport} from './ticket-report-order';
 import pg, {type PoolClient} from 'pg';
 export type Params = Record<string,string|number|boolean|null>;
 export const schema=process.env.BMT_SCHEMA||'bmt';
@@ -38,7 +39,7 @@ export async function transaction<T>(fn:(tx:PoolClient)=>Promise<T>){
 }
 export async function procedure(name:string,params:Params={}){
  if(name==='bet_login')return(await query('SELECT * FROM bmt.bet_login(@username,@password)',params)).map(r=>r.bet_login);
- if(name==='bet_ticket_result')return(await query('SELECT * FROM bmt.bet_ticket_result(@p::jsonb)',{p:JSON.stringify(params)})).map(r=>r.bet_ticket_result);
+ if(name==='bet_ticket_result')return orderTicketReport((await query('SELECT * FROM bmt.bet_ticket_result(@p::jsonb)',{p:JSON.stringify(params)})).map(r=>r.bet_ticket_result));
  throw new Error('Unsupported PostgreSQL procedure: '+name);
 }
 export async function command(name:string,body:Record<string,unknown>,actor:number,tx?:PoolClient){
