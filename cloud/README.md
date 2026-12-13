@@ -48,6 +48,14 @@ Các file trên không được commit. Không đặt biến bí mật dưới t
 
 ## Migration từ SQL Server
 
+Nếu không restore được backup do khác phiên bản SQL Server, chạy `scripts/Export-BmtForNeon.ps1` trực tiếp trên server đang chứa DB mới nhất. Script dùng Windows PowerShell 5.1/.NET, không cần Node.js hoặc cài LocalDB. Ví dụ:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Export-BmtForNeon.ps1 -Server ".\SQL2019" -Database "BoMonTriTue" -User "sa"
+```
+
+Thay server/database/user bằng thông tin kết nối SSMS thực tế. Mật khẩu được hỏi riêng và không được ghi vào gói export. Bỏ `-User` nếu dùng Windows Authentication có đủ quyền. Tạm dừng nhập liệu cho đến khi xuất xong để báo cáo đối chiếu khớp ảnh chụp dữ liệu. File ZIP trên Desktop gồm dữ liệu JSONL, checksum, cấu trúc, module SQL và báo cáo mẫu; giữ riêng tư, chuyển về máy migration để kiểm tra cấu trúc/nghiệp vụ mới trước khi import Neon. Không đưa ZIP vào GitHub.
+
 Các file `migration/neon/*.sql` là migration hiện hành. `database/schema.sql` và `migration/sqlserver/` là snapshot tham chiếu của SQL Server, không dùng chạy trực tiếp trên Neon.
 
 ```powershell
