@@ -41,6 +41,12 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await command('save_ticket',{kind:'champion',season:'SEASON',time:base.time,details:[{code:String(champions[0].id),money:'1000'}]},member);
   await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['champion',JSON.stringify({...cp,details:[{id:champions[0].id,result_win:true}]}),admin]);
   const champion=(await db.query<Record<string,any>>('SELECT money_win,fee FROM bmt.vbet_ticket_settled WHERE kind=$1',['champion'])).rows[0];assert.equal(Number(champion.money_win),2000);assert.equal(Number(champion.fee),-1000);
+  await assert.rejects(()=>db.query('SELECT * FROM bmt.bet_ticket_result($1::jsonb)',[JSON.stringify({user_id:member,type:'0'})]),/not initialized/);
+  await assert.rejects(()=>db.query('SELECT bmt.bet_ticket_tracking_cutoff_append($1,$2,$3)',['2026-08-01',member,'not allowed']));
+  await db.query('SELECT bmt.bet_ticket_tracking_cutoff_append($1,$2,$3)',['2026-08-01',admin,'first']);
+  await db.query('SELECT bmt.bet_ticket_tracking_cutoff_append($1,$2,$3)',['2026-07-20 12:00:00',admin,'latest may move backward']);
+  assert.equal(String((await db.query<Record<string,any>>("SELECT to_char(bmt.tracking_cutoff(),'YYYY-MM-DD HH24:MI:SS') value")).rows[0].value),'2026-07-20 12:00:00');
+  assert.equal(String((await db.query<Record<string,any>>("SELECT to_char(bmt.parse_report_datetime('202611061630'),'YYYY-MM-DD HH24:MI:SS') value")).rows[0].value),'2026-11-06 16:30:00');
   const reports=await db.query<Record<string,any>>('SELECT * FROM bmt.bet_ticket_result($1::jsonb)',[JSON.stringify({user_id:member,type:'0'})]);assert.ok(reports.rows.length>0);
   await command('change_password',{currentPass:'Fixture!2026',newPass:'Fixture!2026New'},member);
   assert.equal((await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026New'])).rows.length,1);

@@ -1,83 +1,99 @@
 {
-  "target": "Neon PostgreSQL / neondb / bmt_trial",
-  "exportedAt": "2026-12-13T14:56:16.420Z",
+  "target": "Neon PostgreSQL / neondb / bmt",
+  "sourceBundle": "BMT-Neon-Export-20261214-000502.zip",
+  "exportedAt": "2026-12-13T17:05:08.8351046Z",
+  "sourceBusinessTime": "2026-12-14T00:05:05.440",
+  "sourceSqlServerVersion": "16.0.1000.6",
+  "verifiedAt": "2026-12-13T17:13:22.260Z",
   "tables": [
+    {
+      "name": "bet_api_football_fixture",
+      "rows": 188,
+      "contentsMatch": true
+    },
     {
       "name": "bet_champion",
       "rows": 305,
-      "completeRowContents": "matched"
+      "contentsMatch": true
     },
     {
       "name": "bet_code",
       "rows": 25,
-      "completeRowContents": "matched"
+      "contentsMatch": true
     },
     {
       "name": "bet_esport_game",
-      "rows": 2210,
-      "completeRowContents": "matched"
+      "rows": 2445,
+      "contentsMatch": true
     },
     {
       "name": "bet_esport_match",
-      "rows": 549,
-      "completeRowContents": "matched"
+      "rows": 611,
+      "contentsMatch": true
     },
     {
       "name": "bet_host",
       "rows": 6,
-      "completeRowContents": "matched"
+      "contentsMatch": true
     },
     {
       "name": "bet_match",
-      "rows": 14531,
-      "completeRowContents": "matched"
+      "rows": 20078,
+      "contentsMatch": true
     },
     {
       "name": "bet_match_total",
-      "rows": 1431,
-      "completeRowContents": "matched"
+      "rows": 1805,
+      "contentsMatch": true
     },
     {
       "name": "bet_payment",
-      "rows": 90,
-      "completeRowContents": "matched"
+      "rows": 93,
+      "contentsMatch": true
     },
     {
       "name": "bet_season",
-      "rows": 61,
-      "completeRowContents": "matched"
+      "rows": 66,
+      "contentsMatch": true
     },
     {
       "name": "bet_team",
-      "rows": 545,
-      "completeRowContents": "matched"
+      "rows": 562,
+      "contentsMatch": true
     },
     {
       "name": "bet_ticket",
-      "rows": 14404,
-      "completeRowContents": "matched"
+      "rows": 18906,
+      "contentsMatch": true
     },
     {
       "name": "bet_ticket_champion",
       "rows": 279,
-      "completeRowContents": "matched"
+      "contentsMatch": true
     },
     {
       "name": "bet_ticket_esport",
-      "rows": 27829,
-      "completeRowContents": "matched"
+      "rows": 32151,
+      "contentsMatch": true
+    },
+    {
+      "name": "bet_ticket_tracking_cutoff",
+      "rows": 21,
+      "contentsMatch": true
     },
     {
       "name": "userinfo2",
       "rows": 9,
-      "completeRowContents": "matched"
+      "contentsMatch": true
     }
   ],
-  "totalRows": 62274,
+  "totalRows": 77550,
   "reportCases": 11,
   "financialDifferences": 0,
-  "comparisonNormalization": "SQL Server CHAR padding ignored; numeric comparison at the source scale",
-  "mutationTests": "PGlite PostgreSQL with synthetic data",
-  "webTests": "Local Next.js API and desktop/mobile browser, reading actual Neon trial data",
-  "productionCutover": false
+  "comparison": "Complete row contents plus all exported report monetary fields compared without JavaScript floating-point conversion",
+  "cutover": {
+    "localWebsiteSchema": "bmt",
+    "oldSchemaRetained": "bmt_trial",
+    "vercelDeployment": false
+  }
 }

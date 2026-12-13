@@ -1,5 +1,5 @@
 # Keep executable migrations consistent across Windows and Linux.
 cloud/migration/neon/*.sql text eol=lf
 # SQL Server snapshots retain the original module formatting for comparison.
-cloud/migration/sqlserver/modules/*.sql -whitespace
+cloud/migration/sqlserver/**/*.sql -whitespace
 cloud/database/schema.sql -whitespace

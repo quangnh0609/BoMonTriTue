@@ -1,6 +1,6 @@
 # Đối chiếu nghiệp vụ SQL Server → PostgreSQL
 
-Đích hiện tại: schema `bmt_trial` trong Neon `neondb`. Giữ bản định nghĩa gốc trong `sqlserver/modules/` để kiểm tra và đối chiếu. Không chạy T-SQL trực tiếp trên Neon.
+Đích hiện tại: schema `bmt` trong Neon `neondb`, đã cập nhật từ gói export ngày 14/12/2026. Giữ bản định nghĩa gốc trong `sqlserver/modules/` và snapshot cập nhật trong `sqlserver/20261214/` để kiểm tra và đối chiếu. Không chạy T-SQL trực tiếp trên Neon. Xem [quy trình cập nhật dữ liệu](REFRESH.md).
 
 | Procedure nguồn | Đích PostgreSQL / API |
 |---|---|
@@ -40,7 +40,7 @@ Bốn view nguồn đều có đối tượng tương ứng trong `010-business.
 
 ## Các quy tắc tiền được giữ
 
-- Mốc báo cáo mặc định `2026-07-20 12:00:00`, như database đang chạy. Migration lịch sử mốc theo dõi trong source cũ mới là bản chuẩn bị, chưa có bảng đó trong DB thật nên không tự áp dụng.
+- Mốc báo cáo theo dòng ID mới nhất trong `bet_ticket_tracking_cutoff`, như DB server mới nhất; giữ đầy đủ lịch sử và cho phép khai báo mốc lùi. Migration 061 thay thế mốc cố định `2026-07-20 12:00:00` của bản khảo sát ban đầu.
 - Công thức kết quả/handicap/tài xỉu, half win/half loss khi abs(result_dif)=0.25, tỷ lệ kèo châu Âu và các thị trường esports.
 - Công thức fee, kể cả các trường hợp fee âm của hệ thống cũ; không đổi sang một công thức cược khác.
 - Đơn vị tiền gốc trong bảng, làm tròn số tiền nhập như các procedure XML cũ; báo cáo chia 1000 và giữ scale của nguồn.

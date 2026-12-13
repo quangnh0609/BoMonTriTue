@@ -1,0 +1,32 @@
+# Cập nhật dữ liệu từ gói export trên server
+
+Bản đang chạy tại `http://127.0.0.1:3000` dùng **Neon / neondb / bmt**, từ gói `BMT-Neon-Export-20261214-000502.zip` xuất lúc **00:05 ngày 14/12/2026**, giờ Việt Nam. Toàn bộ **16 bảng, 77.550 bản ghi** đã được đối chiếu nội dung và 11 báo cáo tiền vé khớp nguồn. Kết quả tổng hợp nằm trong `VERIFICATION.json`.
+
+Schema `bmt_trial` là bản cũ được giữ riêng để đối soát. Cấu hình local đã đổi `BMT_SCHEMA=bmt` và website production-mode đã khởi động lại để nạp thay đổi. Chưa deploy lên Vercel.
+
+## Những thay đổi của database nguồn
+
+- Thêm `bet_api_football_fixture`: liên kết mã trận với API-Football, giữ PK/unique/check dương của fixture ID.
+- Thêm `bet_ticket_tracking_cutoff`: nhập đủ 21 dòng lịch sử, giữ ID, giờ nghiệp vụ và thời gian khai báo UTC.
+- Báo cáo dùng mốc của **dòng lịch sử có ID mới nhất**, không dùng MAX(cutoff_at). Giữ trường hợp quản trị viên khai báo một mốc lùi về trước.
+- Chuyển procedure khai báo mốc, quyền admin và chế độ tra cứu chính xác football/esports sang PostgreSQL.
+
+Các thay đổi này ở migration `060-latest-source-tables.schema.sql` và `061-tracking-cutoff-report.sql`. Không sửa các migration 001–050 đã áp dụng. Metadata/SQL nguồn mới được lưu ở `sqlserver/20261214/`, không chứa dữ liệu tài khoản hoặc vé.
+
+## Quy trình cho lần xuất tiếp theo
+
+1. Chạy `scripts/Export-BmtForNeon.ps1` trên server chứa DB mới nhất. Tạm dừng nhập liệu đến khi export xong để dữ liệu và báo cáo mẫu cùng một thời điểm.
+2. Chép ZIP về máy migration. Giải nén trong `migration/private/`, kiểm tra đường dẫn ZIP, checksum, số dòng, cấu trúc, index/constraint và module SQL thay đổi. Không đưa ZIP hoặc JSONL lên GitHub.
+3. Nếu cấu trúc/nghiệp vụ đổi, thêm migration có số mới và kiểm thử; không tự ghi đè file migration đã chạy.
+4. Dùng kết nối Neon **direct**, chọn schema mới. Script từ chối schema đã tồn tại. Ví dụ dưới đây chỉ áp dụng khi schema `bmt` chưa được tạo; bản hiện tại đã có `bmt` nên không chạy lại để ghi đè:
+
+   ```powershell
+   $env:EXPORT_BUNDLE_DIR = "migration/private/THU_MUC_GOI_DA_GIAI_NEN"
+   $env:MIGRATION_SCHEMA = "bmt"
+   node --env-file=.env.neon.local scripts/import-neon.mjs
+   node --env-file=.env.neon.local scripts/verify-portable-neon.mjs
+   ```
+
+Importer nạp migration `.schema.sql` trước dữ liệu, giữ nguyên ID/sequence, rồi nạp trigger và hàm nghiệp vụ. Đối chiếu đọc gói ZIP xuất từ server, không cần kết nối lại SQL Server hay restore `.bak`. Tiền được so sánh bằng chuỗi NUMERIC lấy từ PostgreSQL để tránh sai số JavaScript.
+
+Chỉ chuyển website sau khi toàn bộ nội dung bảng và các báo cáo mẫu đều khớp. Khi đổi schema phải khởi động lại `next start`; sửa `.env.local` không tự cập nhật môi trường của một tiến trình production đang chạy. Giữ snapshot trước đó đến khi nghiệm thu, và đối soát trước khi quay lại nếu đã có phát sinh vé mới.

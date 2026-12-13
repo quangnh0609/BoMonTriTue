@@ -1,7 +1,7 @@
 import 'server-only';
 import pg, {type PoolClient} from 'pg';
 export type Params = Record<string,string|number|boolean|null>;
-export const schema=process.env.BMT_SCHEMA||'bmt_trial';
+export const schema=process.env.BMT_SCHEMA||'bmt';
 if(!/^bmt(?:_trial|_fixture)?$/.test(schema))throw new Error('Invalid PostgreSQL schema.');
 pg.types.setTypeParser(1114,value=>value.replace(' ','T')+'Z');
 const state=globalThis as typeof globalThis & {postgresPool?:pg.Pool};

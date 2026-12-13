@@ -2,14 +2,14 @@
 
 Ứng dụng Next.js / React / TypeScript chạy cả giao diện và API trên Vercel. Database đích là Neon PostgreSQL, project **BoMonTriTue**, database **neondb**, Singapore. Không cần IIS hoặc backend ASP.NET riêng.
 
-Bản chuyển đổi hiện chạy thử với schema **bmt_trial** trên Neon. Database SQL Server đang dùng và schema `public` trên Neon không bị thay đổi. Chưa chuyển người dùng production và chưa deploy lên Vercel.
+Bản hiện tại dùng schema **bmt** trên Neon, cập nhật từ gói export server ngày 14/12/2026. Xem [chi tiết cập nhật](migration/REFRESH.md). Database SQL Server đang dùng và schema `public` trên Neon không bị thay đổi. Chưa chuyển người dùng production và chưa deploy lên Vercel.
 
 ## Đã thực hiện và kiểm chứng
 
-- Đọc source Web Forms và metadata DB thực tế: 14 bảng, 29 procedure, 4 view, 3 function, 1 trigger.
-- Xuất nhất quán toàn bộ 14 bảng; giữ số thập phân dạng chuỗi chính xác, thời gian theo giờ nghiệp vụ Việt Nam, ID và giá trị identity hiện tại.
+- Đọc source Web Forms và metadata DB mới nhất: 16 bảng, 30 procedure, 4 view, 3 function, 1 trigger.
+- Xuất nhất quán toàn bộ 16 bảng; giữ số thập phân dạng chuỗi chính xác, thời gian theo giờ nghiệp vụ Việt Nam, ID và giá trị identity hiện tại.
 - Chuyển PK/FK/index/default/identity và kiểu dữ liệu sang PostgreSQL. Thêm khóa không phân biệt hoa/thường để giữ tính duy nhất của các mã/tài khoản như collation SQL Server cũ.
-- Import vào `bmt_trial`, đối chiếu số dòng và toàn bộ nội dung từng bảng, không chỉ số dòng.
+- Import vào `bmt`, đối chiếu số dòng và toàn bộ nội dung từng bảng, không chỉ số dòng.
 - Chuyển tính tiền sang view/hàm PostgreSQL dùng NUMERIC. Đối chiếu 11 trường hợp báo cáo với SQL Server: chi tiết theo tài khoản, tiền thắng/thua, phí, số dư, số vé, tỷ lệ thắng và tổng nhà cái đều khớp, sau khi bỏ khoảng trắng padding của CHAR.
 - Kiểm thử mutation trên PostgreSQL nhúng PGlite với dữ liệu giả: đăng nhập cũ, quyền sở hữu, tạo/sửa trận, vé, kết quả, kèo chung cuộc, giữ kết quả khi sửa kèo và đổi mật khẩu.
 - Kiểm tra API đọc, phân quyền, giao diện desktop/mobile trên ứng dụng kết nối Neon thật. Không thử ghi lên các bản vé thật đã import.
@@ -36,7 +36,7 @@ Copy-Item .env.example .env.local
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Mở `http://127.0.0.1:3000`. APP_ORIGIN phải khớp origin đang truy cập. DATABASE_URL dùng hostname Neon có `-pooler`; DIRECT_DATABASE_URL dùng endpoint trực tiếp cho migration. Driver luôn xác minh SSL. BMT_SCHEMA hiện là `bmt_trial`; không nhận vé production vào schema thử nghiệm này.
+Mở `http://127.0.0.1:3000`. APP_ORIGIN phải khớp origin đang truy cập. DATABASE_URL dùng hostname Neon có `-pooler`; DIRECT_DATABASE_URL dùng endpoint trực tiếp cho migration. Driver luôn xác minh SSL. BMT_SCHEMA hiện là `bmt`; cần nghiệm thu trước khi nhận vé production.
 
 File local đã chuẩn bị tại máy này:
 
@@ -55,6 +55,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Export-BmtForNeon.ps1 
 ```
 
 Thay server/database/user bằng thông tin kết nối SSMS thực tế. Mật khẩu được hỏi riêng và không được ghi vào gói export. Bỏ `-User` nếu dùng Windows Authentication có đủ quyền. Tạm dừng nhập liệu cho đến khi xuất xong để báo cáo đối chiếu khớp ảnh chụp dữ liệu. File ZIP trên Desktop gồm dữ liệu JSONL, checksum, cấu trúc, module SQL và báo cáo mẫu; giữ riêng tư, chuyển về máy migration để kiểm tra cấu trúc/nghiệp vụ mới trước khi import Neon. Không đưa ZIP vào GitHub.
+
+Với gói export ZIP mới nhất, dùng quy trình trong [REFRESH.md](migration/REFRESH.md), không cần kết nối lại SQL Server. Các lệnh phía dưới là luồng export trực tiếp từ SQL Server dành cho bản khảo sát ban đầu.
 
 Các file `migration/neon/*.sql` là migration hiện hành. `database/schema.sql` và `migration/sqlserver/` là snapshot tham chiếu của SQL Server, không dùng chạy trực tiếp trên Neon.
 
