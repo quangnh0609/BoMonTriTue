@@ -2,8 +2,8 @@ import 'server-only';
 import {orderTicketReport} from './ticket-report-order';
 import pg, {type PoolClient} from 'pg';
 export type Params = Record<string,string|number|boolean|null>;
-export const schema=process.env.BMT_SCHEMA||'bmt';
-if(!/^bmt(?:_[a-z0-9_]{1,59})?$/.test(schema)||/^bmt_archive_/.test(schema))throw new Error('Invalid PostgreSQL schema.');
+export const schema=process.env.BMT_SCHEMA?.trim()||'bmt';
+if(!/^bmt(?:_[a-z0-9_]{1,59})?$/.test(schema)||/^bmt_archive_/.test(schema))throw new Error('Invalid BMT_SCHEMA: use the active PostgreSQL schema name (bmt or bmt_<suffix>), without quotes. Archive schemas cannot serve the application.');
 pg.types.setTypeParser(1114,value=>value.replace(' ','T')+'Z');
 const state=globalThis as typeof globalThis & {postgresPool?:pg.Pool};
 export function database(){

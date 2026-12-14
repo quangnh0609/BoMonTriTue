@@ -31,6 +31,7 @@ async function api(action:string,values:Row={}) {
   return body.data;
 }
 export default function Workspace(){
+  const loginForm=useRef<HTMLFormElement>(null);
   const loadId=useRef(0);
   useEffect(()=>{const update=()=>{++loadId.current;setRows([]);setSection(sectionFromPath(window.location.pathname));setMenuOpen(false);};update();window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
   const [user,setUser]=useState<User|null>(null),[checking,setChecking]=useState(true);
@@ -48,6 +49,16 @@ export default function Workspace(){
   const [loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [search,setSearch]=useState(''),[season,setSeason]=useState(''),[modal,setModal]=useState<Modal|null>(null);
   const [codes,setCodes]=useState<Row[]>([]),[busy,setBusy]=useState(false),[page,setPage]=useState(0);
+  useEffect(()=>{
+    if(checking||user||!loginForm.current)return;
+    const username=loginForm.current.elements.namedItem('username') as HTMLInputElement;
+    const password=loginForm.current.elements.namedItem('password') as HTMLInputElement;
+    try{
+      const savedUser=localStorage.getItem('login_saved_user'),savedPass=localStorage.getItem('login_saved_pass');
+      if(savedUser&&savedPass){username.value=savedUser;password.value=savedPass;setSavePassword(true);password.focus();return;}
+    }catch{/* Storage restrictions must not prevent signing in. */}
+    setSavePassword(false);(username.value?password:username).focus();
+  },[checking,user]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),4000);return()=>clearTimeout(timer);},[notice]);
   useEffect(()=>{fetch('/api/auth',{cache:'no-store'}).then(async r=>{if(r.ok){setUser(await r.json());if(window.location.pathname==='/login.aspx')window.history.replaceState({},'','/home.aspx');}else if(r.status!==401)setError('Chưa kết nối được database. Kiểm tra cấu hình kết nối.');}).catch(()=>setError('Không kết nối được ứng dụng.')).finally(()=>setChecking(false));},[]);
   async function load(next=section){
@@ -65,6 +76,10 @@ export default function Workspace(){
   async function login(e:FormEvent<HTMLFormElement>){
     e.preventDefault();setBusy(true);setError('');
     const fields=Object.fromEntries(new FormData(e.currentTarget));
+    try{
+      if(savePassword){localStorage.setItem('login_saved_user',String(fields.username).trim());localStorage.setItem('login_saved_pass',String(fields.password));}
+      else{localStorage.removeItem('login_saved_user');localStorage.removeItem('login_saved_pass');}
+    }catch{/* Signing in still works when browser storage is unavailable. */}
     try{
       const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});const b=await r.json();
       if(!r.ok)throw new Error(b.error);
@@ -104,7 +119,7 @@ export default function Workspace(){
   }
   useEffect(()=>{if(!modal)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented&&!busy)setModal(null);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[modal,busy]);
   if(checking)return <main className="loading">Đang tải...</main>;
-  if(!user)return <main className="login"><form onSubmit={login} className="login-card"><h2>ĐĂNG NHẬP</h2><Field name="username" title="Tên đăng nhập" placeholder="USERNAME" required autoComplete="username" onInput={e=>{e.currentTarget.value=e.currentTarget.value.toUpperCase();}}/><Field name="password" title="Mật khẩu" placeholder="••••••••" type="password" required autoComplete={savePassword?"current-password":"off"}/><div className="login-options"><label><input type="checkbox" name="remember" defaultChecked/>Ghi nhớ đăng nhập</label><label><input type="checkbox" checked={savePassword} onChange={e=>setSavePassword(e.target.checked)}/>Lưu mật khẩu</label></div>{error&&<p role="alert" className="error">{error}</p>}<button disabled={busy}>{busy?'Đang đăng nhập…':'ĐĂNG NHẬP'}</button></form></main>;
+  if(!user)return <main className="login"><form ref={loginForm} onSubmit={login} className="login-card"><h2>ĐĂNG NHẬP</h2><Field name="username" title="Tên đăng nhập" placeholder="USERNAME" required autoComplete="username" onInput={e=>{e.currentTarget.value=e.currentTarget.value.toUpperCase();}}/><Field name="password" title="Mật khẩu" placeholder="••••••••" type="password" required autoComplete={savePassword?"current-password":"off"}/><div className="login-options"><label><input type="checkbox" name="remember" defaultChecked/>Ghi nhớ đăng nhập</label><label><input type="checkbox" checked={savePassword} onChange={e=>setSavePassword(e.target.checked)}/>Lưu mật khẩu</label></div>{error&&<p role="alert" className="error">{error}</p>}<button disabled={busy}>{busy?'Đang đăng nhập…':'ĐĂNG NHẬP'}</button></form></main>;
   const filtered=rows.filter(r=>Object.values(r).some(v=>clean(v).toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')))&&(!['matches','esports'].includes(section)||statuses.includes(Number(r.status))));
   const columns=section==='payments'?['host_name','user_name','money','datetime','clear']:section==='tickets'?['ticket_name','money','money_win',...(user.showFee?['fee']:[])]:section==='copy'?['match','code_name','money']:section==='teams'?['team','team_name','is_active']:section==='seasons'?['season','season_name','is_active']:['name','money_win','balance','fee'];
   const title=sections.find(s=>s[0]===section)?.[1];

@@ -8,15 +8,31 @@ import {HttpError,text} from './validation';
 import {footballBooks,selectMarkets,marketFields,type Fixture,type Market,type Provider} from './web-market-adapter';
 type Row=Record<string,any>;
 const competitions=[['soccer_uefa_champs_league','Cúp C1 châu Âu (Champions League)','World|UEFA Champions League'],['soccer_uefa_europa_league','Cúp C2 châu Âu (Europa League)','World|UEFA Europa League'],['soccer_uefa_europa_conference_league','Cúp C3 châu Âu (Conference League)','World|UEFA Europa Conference League'],['soccer_epl','Ngoại hạng Anh','England|Premier League'],['soccer_spain_la_liga','La Liga (Tây Ban Nha)','Spain|La Liga'],['soccer_italy_serie_a','Serie A (Ý)','Italy|Serie A'],['soccer_germany_bundesliga','Bundesliga (Đức)','Germany|Bundesliga'],['soccer_efl_champ','Championship (Anh)','England|Championship'],['soccer_england_efl_cup','Cúp EFL (Anh)','England|League Cup'],['soccer_spain_copa_del_rey','Cúp Nhà vua Tây Ban Nha','Spain|Copa del Rey'],['soccer_italy_coppa_italia','Cúp Quốc gia Ý','Italy|Coppa Italia'],['soccer_uefa_nations_league','UEFA Nations League','World|UEFA Nations League'],['soccer_uefa_european_championship','Euro','World|Euro Championship'],['soccer_fifa_world_cup','World Cup','World|World Cup'],['soccer_africa_cup_of_nations','AFCON','World|Africa Cup of Nations']];
+const nextCall=new Map<string,number>();
 const cache=new Map<string,{expires:number;data:any;quota:Row}>();
 const secret=()=>new TextEncoder().encode(process.env.SESSION_SECRET);
 async function token(data:Row,user:User){return new SignJWT({data}).setProtectedHeader({alg:'HS256'}).setSubject(String(user.id)).setAudience('bmt-web-import').setIssuedAt().setExpirationTime('15m').sign(secret());}
 async function receipt(raw:unknown,user:User){try{const {payload}=await jwtVerify(text(raw,100000),secret(),{algorithms:['HS256'],audience:'bmt-web-import'});if(payload.sub!==String(user.id))throw Error();return payload.data as Row;}catch{throw new HttpError(400,'Lượt xem trước đã hết hạn hoặc không hợp lệ. Vui lòng lọc lại.');}}
 function source(b:Row):Provider{return b.source==='the-odds-api'?'the-odds-api':'api-football';}
-async function provider(src:Provider,path:string){const key=src==='api-football'?process.env.API_FOOTBALL_KEY:process.env.THE_ODDS_API_KEY;if(!key)throw new HttpError(503,`Chưa cấu hình ${src==='api-football'?'API_FOOTBALL_KEY':'THE_ODDS_API_KEY'} trên máy chủ.`);const cacheKey=src+':'+createHash('sha256').update(key).digest('hex').slice(0,8)+':'+path;const saved=cache.get(cacheKey);if(saved&&saved.expires>Date.now())return saved;
+async function provider(src:Provider,path:string){const key=(src==='api-football'?process.env.API_FOOTBALL_KEY:process.env.THE_ODDS_API_KEY)?.trim();if(!key)throw new HttpError(503,`Chưa cấu hình ${src==='api-football'?'API_FOOTBALL_KEY':'THE_ODDS_API_KEY'} trên máy chủ.`);const cacheKey=src+':'+createHash('sha256').update(key).digest('hex').slice(0,8)+':'+path;const saved=cache.get(cacheKey);if(saved&&saved.expires>Date.now())return saved;
  const url=new URL(path,src==='api-football'?'https://v3.football.api-sports.io/':'https://api.the-odds-api.com/v4/');if(src==='the-odds-api')url.searchParams.set('apiKey',key);
+ if(src==='api-football'){
+  const scope=createHash('sha256').update(key).digest('hex').slice(0,16),now=Date.now(),start=Math.max(now,nextCall.get(scope)||0);
+  if(start-now>30000)throw new HttpError(429,'API-Football đang có nhiều yêu cầu. Vui lòng chờ ít nhất 60 giây rồi thử lại.');
+  nextCall.set(scope,start+6100);if(start>now)await new Promise(resolve=>setTimeout(resolve,start-now));
+  const fresh=cache.get(cacheKey);if(fresh&&fresh.expires>Date.now())return fresh;
+ }
  let response:Response;try{response=await fetch(url,{headers:src==='api-football'?{'x-apisports-key':key}:{},signal:AbortSignal.timeout(20000),cache:'no-store'});}catch{throw new HttpError(503,'Nguồn dữ liệu chưa phản hồi. Vui lòng thử lại.');}
- if(!response.ok)throw new HttpError(response.status===429?429:503,response.status===429?'Nguồn dữ liệu đã giới hạn lượt gọi. Vui lòng chờ và thử lại.':'Nguồn dữ liệu từ chối yêu cầu. Kiểm tra cấu hình và hạn mức API.');const data=await response.json();if(src==='api-football'&&Object.keys(data.errors??{}).length)throw new HttpError(503,'API-Football báo lỗi hoặc gói hiện tại không hỗ trợ dữ liệu này. Kiểm tra dashboard API.');
+ let data:Row;try{data=await response.json();}catch{throw new HttpError(503,'Nguồn dữ liệu trả phản hồi không hợp lệ. Vui lòng thử lại.');}
+ if(src==='api-football'&&(!response.ok||Object.keys(data.errors??{}).length)){
+  const detail=JSON.stringify(data.errors??{}).split(key).join('[redacted]').slice(0,1000),lower=detail.toLowerCase();
+  const daily=response.headers.get('x-ratelimit-requests-remaining')==='0'||/daily|for the day/.test(lower);
+  const minute=/per minute|rate.?limit|too many/.test(lower)||response.status===429&&!daily;
+  if(daily||minute)nextCall.set(createHash('sha256').update(key).digest('hex').slice(0,16),Date.now()+61000);
+  const message=daily?'API-Football đã hết lượt gọi trong ngày. Hạn mức reset lúc 07:00 giờ Việt Nam.':minute?'API-Football đã vượt giới hạn lượt gọi mỗi phút. Chờ ít nhất 60 giây rồi thử lại.':/plan|subscription|season/.test(lower)?'Gói API-Football hiện tại không cho phép lấy kèo/dữ liệu này.':response.status===401||/token|api.?key/.test(lower)?'API-Football từ chối API key. Kiểm tra khóa và tài khoản trên máy chủ.':'API-Football từ chối yêu cầu lấy dữ liệu.';
+  throw new HttpError(daily||minute?429:503,message+' Chi tiết API: '+detail);
+ }
+ if(!response.ok)throw new HttpError(response.status===429?429:503,'Nguồn dữ liệu từ chối yêu cầu. Kiểm tra hạn mức API.');
  const quota={remaining:response.headers.get(src==='api-football'?'x-ratelimit-requests-remaining':'x-requests-remaining'),used:response.headers.get('x-requests-used'),limit:response.headers.get('x-ratelimit-requests-limit')};const result={data,quota,expires:Date.now()+120000};if(cache.size>200)cache.delete(cache.keys().next().value!);cache.set(cacheKey,result);return result;
 }
 async function leagues(src:Provider){if(src==='the-odds-api')return competitions.map(([id,name])=>({id,name}));const {data}=await provider(src,'leagues');return competitions.flatMap(([,name,target])=>{const found=(data.response??[]).filter((r:Row)=>r.country?.name+'|'+r.league?.name===target);return found.length===1?[{id:String(found[0].league.id),name}]:[];});}
