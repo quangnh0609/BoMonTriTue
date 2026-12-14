@@ -67,6 +67,7 @@ try {
         if ($confirmation -cne $replaceTarget) { Write-Host 'Da huy. Neon khong thay doi.'; return }
     }
     $env:EXPORT_BUNDLE_DIR = $bundle
+    Write-Host 'Import se tu ap dung toi uu load DB va cap nhat thong ke truy van cho schema dich.'
     $env:MIGRATION_SCHEMA = if ($newSchema) { $newSchema } else { "bmt_refresh_$id" }
     & node "--env-file=$envFile" scripts/import-neon.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Import failed. Current website database is unchanged.' }
@@ -81,7 +82,7 @@ try {
         & node "--env-file=$envFile" scripts/verify-portable-neon.mjs
         if ($LASTEXITCODE -ne 0) { throw 'Replacement committed but final verification failed. Keep website input paused and inspect verification output.' }
     }
-    Write-Host "SUCCESS: uploaded and verified $($env:MIGRATION_SCHEMA)."
+    Write-Host "SUCCESS: uploaded, load-optimized and verified $($env:MIGRATION_SCHEMA)."
     if ($replaceTarget) {
         Write-Host 'Selected schema replaced. A website using that schema now reads the imported data. Previous data archive and staging snapshot retained.'
     } else {

@@ -15,6 +15,12 @@ Các thay đổi này ở migration `060-latest-source-tables.schema.sql` và `0
 
 ## Quy trình cho lần xuất tiếp theo
 
+### Tự động giữ tối ưu tốc độ load
+
+Lệnh tải ZIP bên dưới tự áp dụng `080-load-performance.sql` cho cả **tạo schema mới** và **ghi đè schema cũ**, gồm view trạng thái esports tối ưu và kế hoạch truy vấn riêng cho báo cáo. Không cần chạy thêm `apply-load-performance.mjs` sau import. Migration được ghi checksum trong `schema_migration`; thiếu file tối ưu hoặc cấu hình báo cáo không đúng sẽ làm import thất bại và rollback.
+
+Sau khi nạp dữ liệu, script chạy `ANALYZE` trên các bảng vừa import để PostgreSQL có thống kê lập kế hoạch ngay lần tải đầu. Những bước này chạy trong transaction import, trước commit và bước đối chiếu dữ liệu/báo cáo hiện có. `-ValidateOnly` vẫn chỉ kiểm tra ZIP, không kết nối hoặc thay đổi Neon.
+
 ### Chạy một lệnh PowerShell
 
 ```powershell
