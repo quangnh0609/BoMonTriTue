@@ -96,8 +96,10 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    const target=id(b.user_id),host=user.admin?id(b.host_id):user.id;
    const money=str(b,'money');if(!/^-?\d{1,12}$/.test(money)||Number(money)===0)throw new HttpError(400,'Tiền phải là số nguyên khác 0.');
    const users=await query('SELECT id FROM bmt.userinfo2 WHERE id IN(@target,@host) AND user_yn=1',{target,host});if(!users.some(r=>r.id===target)||!users.some(r=>r.id===host))throw new HttpError(400,'Người dùng không hợp lệ.');
-   if(b.id!=null){await ownerPayment(user,id(b.id));await query('UPDATE bmt.bet_payment SET user_id=@target,user_host=@host,money=@money::numeric WHERE id=@id',{target,host,money,id:id(b.id)});}
-   else await query('INSERT INTO bmt.bet_payment(user_id,user_host,money,datetime) VALUES(@target,@host,@money::numeric,bmt.business_now())',{target,host,money});return {ok:true};
+   let paymentId:number;
+   if(b.id!=null){paymentId=id(b.id);await ownerPayment(user,paymentId);await query('UPDATE bmt.bet_payment SET user_id=@target,user_host=@host,money=@money::numeric WHERE id=@id',{target,host,money,id:paymentId});}
+   else paymentId=Number((await query('INSERT INTO bmt.bet_payment(user_id,user_host,money,datetime) VALUES(@target,@host,@money::numeric,bmt.business_now()) RETURNING id',{target,host,money}))[0].id);
+   return {ok:true,payment:(await query('SELECT * FROM bmt.vbet_payment WHERE id=@id',{id:paymentId}))[0]};
   }
   case 'payment-delete':await ownerPayment(user,id(b.id));await query('DELETE FROM bmt.bet_payment WHERE id=@id',{id:id(b.id)});return {ok:true};
   case 'copy':{
