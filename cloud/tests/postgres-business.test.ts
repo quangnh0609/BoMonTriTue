@@ -52,6 +52,15 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   assert.equal(String((await db.query<Record<string,any>>("SELECT to_char(bmt.tracking_cutoff(),'YYYY-MM-DD HH24:MI:SS') value")).rows[0].value),'2026-07-20 12:00:00');
   assert.equal(String((await db.query<Record<string,any>>("SELECT to_char(bmt.parse_report_datetime('202611061630'),'YYYY-MM-DD HH24:MI:SS') value")).rows[0].value),'2026-11-06 16:30:00');
   const reports=await db.query<Record<string,any>>('SELECT * FROM bmt.bet_ticket_result($1::jsonb)',[JSON.stringify({user_id:member,type:'0'})]);assert.ok(reports.rows.length>0);
+  // Payment clearing follows the same owner/admin rule as the ticket list.
+  const payment=(await db.query<{id:number}>('INSERT INTO bmt.bet_payment(user_id,user_host,money,datetime) VALUES($1,$2,100,bmt.business_now()) RETURNING id',[member,admin])).rows[0].id;
+  const clearPayment=(actor:number)=>db.query('SELECT bmt.ticket_command($1,$2::jsonb,$3)',['clear',JSON.stringify({match:String(payment),code:'00',user_id:member}),actor]);
+  await assert.rejects(()=>clearPayment(member),/nhà cái|quản trị viên/);
+  await clearPayment(admin);
+  assert.equal(String((await db.query<{clear:string}>('SELECT clear FROM bmt.bet_payment WHERE id=$1',[payment])).rows[0].clear),'1');
+  await db.query('UPDATE bmt.bet_payment SET user_host=$1,clear=NULL WHERE id=$2',[member,payment]);
+  await clearPayment(member);
+  assert.equal(String((await db.query<{clear:string}>('SELECT clear FROM bmt.bet_payment WHERE id=$1',[payment])).rows[0].clear),'1');
   await command('change_password',{currentPass:'Fixture!2026',newPass:'Fixture!2026New'},member);
   assert.equal((await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026New'])).rows.length,1);
  }finally{await db.close();}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {copyBettingSql} from '../lib/copy-betting.ts';
+import {ticketXml} from '../lib/validation.ts';
 
 test('copy list shows the football market and line instead of its internal code',{timeout:60000},async()=>{
  const db=new PGlite();
@@ -19,6 +20,13 @@ test('copy list shows the football market and line instead of its internal code'
   assert.equal(rows.find(r=>r.code==='23.O')?.code_name,'FT. Tài 2.75 bàn');
   assert.match(rows.find(r=>r.code==='33.W')!.code_name,/^FT\. AWAY \+0.50\s+bàn$/);
   assert.equal(rows[0].match_name,'HOME vs AWAY');
-  assert.equal(Number(rows[0].money),50000);
+  assert.equal(rows[0].money,'50000');
+  // PostgreSQL NUMERIC(19,4) returns strings; unchanged amounts must pass
+  // the same validation used by copy-save before reaching save_ticket.
+  assert.doesNotThrow(()=>ticketXml(rows));
+  await db.exec(`INSERT INTO bmt.userinfo2(id,name,comment,password,admin,user_yn) VALUES (2,'COPY','Copy','test',0,1)`);
+  await db.query(`SELECT bmt.save_ticket($1::jsonb,1)`,[JSON.stringify({kind:'football',match:saved.match,user_id:2,details:rows})]);
+  const copied=(await db.query<{code:string;money:string}>(`SELECT code,money FROM bmt.bet_ticket WHERE user_id=2 ORDER BY code`)).rows;
+  assert.deepEqual(copied.map(r=>[r.code,Number(r.money)]),[['23',50000],['33',100000]]);
  }finally{await db.close();}
 });

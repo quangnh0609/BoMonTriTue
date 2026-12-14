@@ -1666,3 +1666,16 @@ tbody tr:hover {
 .copy-list .copy-empty{text-align:center;padding:16px;color:#9ca3af;font-weight:400}
 @media(min-width:768px){.copy-selectors{grid-template-columns:repeat(2,minmax(0,324px))}.copy-list th:nth-child(2){width:auto}.copy-list th:last-child{width:240px}}
 @media(max-width:767px){.copy-selectors{grid-template-columns:1fr}.copy-list th,.copy-list td{padding:8px}.copy-list th:nth-child(2){width:calc((100% - 40px)/2)}.copy-list th:last-child{width:calc((100% - 40px)/2)}.copy-list .money-stepper{justify-content:initial}.copy-list .money-stepper input{width:0;flex:1;min-width:0;text-align:center;padding:4px}.copy-list .money-stepper button{padding:4px 8px;font-size:12px;flex:none}}
+
+/* Keep payment actions on one line, leaving more room for three buttons. */
+.payment-history th:first-child{width:140px}
+.payment-history .actions{flex-wrap:nowrap}
+.payment-history th:last-child{width:20%}
+.payment-history td:first-child{padding:8px}
+ .payment-history .actions .ghost{padding:8px;min-width:32px}
+
+.copy-loading{display:inline-flex;align-items:center;gap:6px;color:#2563eb;font-size:13px;font-weight:600;margin-left:auto;margin-right:12px}
+.copy-loading i{animation:copy-loading-spin .8s linear infinite}
+@keyframes copy-loading-spin{to{transform:rotate(360deg)}}
+@media(max-width:767px){.copy-heading{flex-wrap:wrap;gap:8px}.copy-loading{order:3;width:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){.copy-loading i{animation:none}}

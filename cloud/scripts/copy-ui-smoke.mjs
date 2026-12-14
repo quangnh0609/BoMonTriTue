@@ -3,6 +3,7 @@ import {chromium,expect} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
 const browser=await chromium.launch({channel:'msedge',headless:true});
 const writes=[];
+let finishCopy;
 const user={id:7,name:'TEST',fullName:'Test',admin:true};
 const users=[user,{id:8,name:'MEMBER',fullName:'Member'}];
 const rows=[{match:'1',match_name:'Alpha vs Beta',code:'23.O',code_name:'FT. Tài 2.75',money:50000},{match:'1',match_name:'Alpha vs Beta',code:'31.H',code_name:'H1. Alpha +0.50 bàn',money:50000}];
@@ -12,6 +13,7 @@ try{
  await page.route('**/api/**',async route=>{
   if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});
   const b=route.request().postDataJSON();
+  if(b.action==='copy')await new Promise(resolve=>{finishCopy=resolve;});
   if(b.action==='copy-save')writes.push(b);
   const data=b.action==='catalog'?{teams:[],seasons:[],users,allUsers:users}:b.action==='copy'?rows:[];
   return route.fulfill({json:{data}});
@@ -20,6 +22,11 @@ try{
  await expect(page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true})).toHaveValue('');
  await expect(page.locator('.copy-empty')).toHaveText('Chưa có dữ liệu');
  await page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true}).selectOption('8');
+ await expect(page.getByRole('status')).toHaveText('Đang tải vé cược…');
+ await expect(page.locator('.copy-loading .fa-spinner')).toBeVisible();
+ await expect.poll(()=>typeof finishCopy).toBe('function');
+ finishCopy();finishCopy=undefined;
+ await expect(page.locator('.copy-loading')).toHaveCount(0);
  await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toHaveValue('50 000');
  await expect(page.getByRole('checkbox',{name:'Chọn vé 2',exact:true})).not.toBeChecked();
  await page.getByRole('button',{name:'Tăng tiền vé 2',exact:true}).click();
@@ -29,8 +36,22 @@ try{
  await page.getByRole('checkbox',{name:'Chọn tất cả vé',exact:true}).check();
  await expect(page.getByRole('checkbox',{name:'Tổng tiền trận',exact:true})).toBeDisabled();
  await page.getByRole('checkbox',{name:'Chọn vé 3',exact:true}).uncheck();
+ // Switching source must also show loading when old detail rows are visible.
+ finishCopy=undefined;
+ await page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true}).selectOption('7');
+ await expect(page.getByRole('status')).toHaveText('Đang tải vé cược…');
+ await expect(page.getByRole('button',{name:'Lưu',exact:true})).toBeDisabled();
+ await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toBeDisabled();
+ await expect.poll(()=>typeof finishCopy).toBe('function');
+ finishCopy();finishCopy=undefined;
+ await expect(page.locator('.copy-loading')).toHaveCount(0);
+ await page.getByRole('checkbox',{name:'Chọn vé 2',exact:true}).check();
  await page.getByRole('button',{name:'Lưu',exact:true}).click();
  await expect.poll(()=>writes.length).toBe(1);
+ await expect(page.locator('.copy-loading')).toBeVisible();
+ await expect.poll(()=>typeof finishCopy).toBe('function');
+ finishCopy();finishCopy=undefined;
+ await expect(page.locator('.copy-loading')).toHaveCount(0);
  assert.deepEqual(writes[0].details,[{match:'1',code:'23.O',money:'50000'}]);
  await mkdir('test-results/copy',{recursive:true});
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
