@@ -82,8 +82,9 @@ export function LinePicker({name,defaultValue='',value:controlled,onValueChange,
   </div>;
 }
 
-export function LegacyDateInput({name,title,defaultValue='',dateOnly=false,required=false,disabled=false}:{name:string;title:string;defaultValue?:unknown;dateOnly?:boolean;required?:boolean;disabled?:boolean}){
- const [value,setValue]=useState(String(defaultValue??'').replace(/Z$/,'').slice(0,dateOnly?10:16));
+export function LegacyDateInput({name,title,defaultValue='',value:controlled,onValueChange,dateOnly=false,required=false,disabled=false}:{name:string;title:string;defaultValue?:unknown;value?:string;onValueChange?:(value:string)=>void;dateOnly?:boolean;required?:boolean;disabled?:boolean}){
+ const [local,setValue]=useState(String(defaultValue??'').replace(/Z$/,'').slice(0,dateOnly?10:16));
+ const value=controlled??local;
  const formatted=value?(dateOnly?value.split('-').reverse().join('/'):value.slice(11,16)+' '+value.slice(0,10).split('-').reverse().join('/')):'';
- return <div className="legacy-date-input"><input name={name} aria-label={title} type={dateOnly?'date':'datetime-local'} required={required} disabled={disabled} value={value} onChange={e=>setValue(e.target.value)}/><input aria-hidden="true" tabIndex={-1} value={formatted} placeholder={dateOnly?'dd/MM/yyyy':'hh:mm dd/MM/yyyy'} readOnly disabled={disabled}/></div>;
+ return <div className="legacy-date-input"><input name={name} aria-label={title} type={dateOnly?'date':'datetime-local'} required={required} disabled={disabled} value={value} onChange={e=>{setValue(e.target.value);onValueChange?.(e.target.value);}}/><input aria-hidden="true" tabIndex={-1} value={formatted} placeholder={dateOnly?'dd/MM/yyyy':'hh:mm dd/MM/yyyy'} readOnly disabled={disabled}/></div>;
 }

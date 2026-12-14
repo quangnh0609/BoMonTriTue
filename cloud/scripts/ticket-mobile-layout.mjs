@@ -25,6 +25,12 @@ try{
    await page.screenshot({path:`test-results/ticket-mobile/${width}-fee-${fee}.png`,fullPage:true});
    await page.getByRole('button',{name:'Bộ lọc',exact:true}).click();
    assert.equal(await page.locator('main').evaluate(el=>el.scrollWidth>el.clientWidth),false);
+   await page.locator('input[name="dateFrom"]').fill('2026-12-01');
+   await page.locator('input[name="dateTo"]').fill('2026-12-14');
+   await expect(page.locator('.filter-dates .legacy-date-input').first().locator('input').last()).toHaveValue('01/12/2026');
+   const dateSizes=await page.locator('.filter-dates input').evaluateAll(els=>els.map(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width})));
+   assert.ok(dateSizes.every(s=>s.width<=s.parent+1),`date field overflow at ${width}`);
+   await page.screenshot({path:`test-results/ticket-mobile/filter-${width}-fee-${fee}.png`,fullPage:true});
   }
  }
  console.log('10 viewport/fee combinations passed; headers visible, no horizontal overflow');

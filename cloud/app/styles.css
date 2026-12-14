@@ -1758,3 +1758,27 @@ tbody tr:hover {
   .ticket-ledger .ticket-mobile-fee {display:block;font-size:10px;font-weight:400;line-height:1.5}
   .shell:not(:has(.section-settings)) .ticket-ledger .ticket-description {overflow-wrap:break-word}
 }
+
+/* Compact filters; native iOS date controls stay inside a sized wrapper. */
+.filter-body {padding:0 16px 12px}
+.filter .filter-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;align-items:end}
+.section-tickets .filter-grid {grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) minmax(0,2fr)}
+.filter-dates {grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.filter .field {gap:4px}
+.filter .field input,.filter .field select {height:38px;min-height:38px}
+.filter .filter-status {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 10px}
+.filter .filter-status label {margin:0;gap:6px;font-size:13px}
+.filter-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.filter-footer {margin-top:10px}
+.filter .legacy-date-input {width:100%;min-width:0;height:38px}
+.filter .legacy-date-input>input:first-child {min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.filter .legacy-date-input>input:last-child {height:38px;min-width:0;padding:8px;text-align:left}
+@media(min-width:1024px) {
+  .filter-options {max-width:600px}
+  .section-tickets .filter-dates {grid-column:auto}
+}
+@media(max-width:1023px) {
+  .filter .filter-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-tickets .filter-grid>.filter-match,.filter-dates {grid-column:1/-1}
+  .filter-body {padding:0 12px 12px}
+}
