@@ -1674,8 +1674,4 @@ tbody tr:hover {
 .payment-history td:first-child{padding:8px}
  .payment-history .actions .ghost{padding:8px;min-width:32px}
 
-.copy-loading{display:inline-flex;align-items:center;gap:6px;color:#2563eb;font-size:13px;font-weight:600;margin-left:auto;margin-right:12px}
-.copy-loading i{animation:copy-loading-spin .8s linear infinite}
-@keyframes copy-loading-spin{to{transform:rotate(360deg)}}
-@media(max-width:767px){.copy-heading{flex-wrap:wrap;gap:8px}.copy-loading{order:3;width:100%;margin:0}}
-@media(prefers-reduced-motion:reduce){.copy-loading i{animation:none}}
+@media(prefers-reduced-motion:reduce){.copy-loading .import-spinner{animation:none}}
