@@ -1675,3 +1675,50 @@ tbody tr:hover {
  .payment-history .actions .ghost{padding:8px;min-width:32px}
 
 @media(prefers-reduced-motion:reduce){.copy-loading .import-spinner{animation:none}}
+
+/* Fit pages and dialogs to their available width. Settings retains its wide tables. */
+@media screen {
+  .shell:not(:has(.section-settings)) :is(.content,.table-scroll,.popup-fields,.dialog-body,.game-panel,.esport-games,.home-scroll,.import-matches,.import-leagues,.mapping-options) {
+    overflow-x:hidden;
+  }
+  .shell:not(:has(.section-settings)) :is(.panel,.match-card,.field,.form-grid,.copy-list,.copy-heading,.dialog,.popup-form,.popup-fields,.dialog-body,.market-editor-row>div,.pair-editor-row>div) {
+    min-width:0;
+    max-width:100%;
+  }
+  .shell:not(:has(.section-settings)) table {
+    width:100%;
+    min-width:0;
+    table-layout:fixed;
+  }
+  .shell:not(:has(.section-settings)) :is(th,td,.match-title,.bet-item h3,.dialog-head h2,.ticket-list-title,.market-chips span,.mapping-options button,.game-tabs button,.mapping-modes button) {
+    overflow-wrap:anywhere;
+    white-space:normal;
+  }
+  .shell:not(:has(.section-settings)) :is(input,select,button) {max-width:100%}
+  .shell:not(:has(.section-settings)) :is(.field input,.field select,.ticket-line input) {width:100%;min-width:0}
+  .shell:not(:has(.section-settings)) .print-odds {flex-wrap:wrap;overflow-x:hidden}
+  .shell:not(:has(.section-settings)) .print-odds section {min-width:0;flex:1 1 240px}
+  .shell:not(:has(.section-settings)) :is(.dialog-footer,.list-heading,.web-import-actions,.ticket-filters,.game-tools) {flex-wrap:wrap}
+  .shell:not(:has(.section-settings)) .money-stepper {min-width:0;max-width:100%}
+  .shell:not(:has(.section-settings)) .money-stepper input {width:0;min-width:0;flex:1}
+  .shell:not(:has(.section-settings)) .money-stepper button {flex:none}
+  .shell:not(:has(.section-settings)) .toolbar input {min-width:0}
+  .shell:not(:has(.section-settings)) .import-matches label>span {min-width:0;overflow-wrap:anywhere}
+}
+@media screen and (max-width:767px) {
+  .shell:not(:has(.section-settings)) :is(th,td) {padding:6px 4px}
+  .shell:not(:has(.section-settings)) .payment-history th:first-child {width:116px}
+  .shell:not(:has(.section-settings)) .payment-history th:last-child {width:64px}
+  .shell:not(:has(.section-settings)) .payment-history td:first-child {padding:4px}
+  .shell:not(:has(.section-settings)) .payment-history .actions {gap:2px}
+  .shell:not(:has(.section-settings)) .payment-history .actions .ghost {padding:6px;min-width:32px}
+  .shell:not(:has(.section-settings)) .catalog-table td:first-child {width:88px}
+  .shell:not(:has(.section-settings)) .catalog-table .actions {flex-wrap:wrap}
+  .shell:not(:has(.section-settings)) .ticket-entry table th:first-child {width:45%}
+  .shell:not(:has(.section-settings)) .champion-editor th:nth-child(2) {width:72px}
+  .shell:not(:has(.section-settings)) .odds-table td:first-child {white-space:normal}
+  .shell:not(:has(.section-settings)) .form-grid {grid-template-columns:minmax(0,1fr)}
+  .shell:not(:has(.section-settings)) .copy-list th:first-child {width:32px}
+  .shell:not(:has(.section-settings)) .copy-list .money-stepper {gap:2px}
+  .shell:not(:has(.section-settings)) .copy-list .money-stepper button {padding:4px}
+}
