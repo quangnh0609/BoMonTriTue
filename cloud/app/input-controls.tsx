@@ -32,8 +32,20 @@ export function NumericInput({value,defaultValue,onChange,onFocus,onClick,onBlur
 type Position={left:number;top:number;width:number};
 function usePopup(open:boolean,close:()=>void,anchor:React.RefObject<HTMLInputElement|null>,popup:React.RefObject<HTMLDivElement|null>){
   const [position,setPosition]=useState<Position|null>(null);
-  useLayoutEffect(()=>{if(!open){setPosition(null);return;}const box=anchor.current!.getBoundingClientRect();const width=Math.min(Math.max(box.width,160),window.innerWidth-16);const height=262;setPosition({width,left:Math.max(8,Math.min(box.left,window.innerWidth-width-8)),top:Math.max(8,Math.min(box.bottom+height+12<=window.innerHeight?box.bottom+4:box.top-height-4,window.innerHeight-height-8))});},[open,anchor]);
-  useEffect(()=>{if(!open)return;function outside(e:Event){const node=e.target as Node;if(node!==anchor.current&&!popup.current?.contains(node))close();}function scroll(e:Event){if(!popup.current?.contains(e.target as Node))close();}document.addEventListener('pointerdown',outside,true);document.addEventListener('focusin',outside);document.addEventListener('scroll',scroll,true);window.addEventListener('resize',close);return()=>{document.removeEventListener('pointerdown',outside,true);document.removeEventListener('focusin',outside);document.removeEventListener('scroll',scroll,true);window.removeEventListener('resize',close);};},[open,close,anchor,popup]);
+  useLayoutEffect(()=>{
+    if(!open){setPosition(null);return;}
+    function update(){
+      const box=anchor.current?.getBoundingClientRect();if(!box)return;
+      const width=Math.min(Math.max(box.width,160),window.innerWidth-16),height=262;
+      setPosition({width,left:Math.max(8,Math.min(box.left,window.innerWidth-width-8)),top:Math.max(8,Math.min(box.bottom+height+12<=window.innerHeight?box.bottom+4:box.top-height-4,window.innerHeight-height-8))});
+    }
+    // Focusing a field in a short dialog can scroll its container. Keep the
+    // portaled popup anchored instead of closing it during that focus scroll.
+    function scroll(e:Event){if(!popup.current?.contains(e.target as Node))update();}
+    update();document.addEventListener('scroll',scroll,true);window.addEventListener('resize',update);
+    return()=>{document.removeEventListener('scroll',scroll,true);window.removeEventListener('resize',update);};
+  },[open,anchor,popup]);
+  useEffect(()=>{if(!open)return;function outside(e:Event){const node=e.target as Node;if(node!==anchor.current&&!popup.current?.contains(node))close();}document.addEventListener('pointerdown',outside,true);document.addEventListener('focusin',outside);return()=>{document.removeEventListener('pointerdown',outside,true);document.removeEventListener('focusin',outside);};},[open,close,anchor,popup]);
   return position;
 }
 
