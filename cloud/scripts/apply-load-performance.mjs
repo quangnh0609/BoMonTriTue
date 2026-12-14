@@ -45,22 +45,33 @@ try{
     result.push({name,...r.rows[0]});
    }return result;
   }
+  async function benchmark(){
+   const timings=[];
+   for(const[name,sql]of checks.filter(([n])=>['football','esports','report-summary'].includes(n))){
+    const samples=[];for(let i=0;i<3;i++){
+     const p=(await db.query('EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) '+sql)).rows[0]['QUERY PLAN'][0];
+     samples.push({executionMs:p['Execution Time'],rows:p.Plan['Actual Rows'],sharedHits:p.Plan['Shared Hit Blocks']});
+    }timings.push({name,samples});
+   }return timings;
+  }
   const before=await snapshot();
+  const baseline=await benchmark();
   await db.query(content.replace(/\bbmt\b/g,schema));
   const after=await snapshot();
   if(JSON.stringify(before)!==JSON.stringify(after))throw new Error('View/report equivalence failed; rolling back');
-  const timings=[];
-  for(const[name,sql]of checks.filter(([n])=>['football','esports','report-summary'].includes(n))){
-   const samples=[];for(let i=0;i<3;i++){
-    const p=(await db.query('EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) '+sql)).rows[0]['QUERY PLAN'][0];
-    samples.push({executionMs:p['Execution Time'],rows:p.Plan['Actual Rows'],sharedHits:p.Plan['Shared Hit Blocks']});
-   }timings.push({name,samples});
+  const timings=await benchmark();
+  const median=s=>s.map(v=>v.executionMs).sort((a,b)=>a-b)[1];
+  for(const result of timings){
+   if(median(result.samples)>median(baseline.find(b=>b.name===result.name).samples)*1.3+5){
+    console.log(JSON.stringify({baseline,timings}));
+    throw new Error('Performance regression in '+result.name);
+   }
   }
   if(apply){await db.query(`INSERT INTO ${schema}.schema_migration(version,sha256) VALUES($1,$2)`,[version,hash(content)]);await db.query('COMMIT');}
   else await db.query('ROLLBACK');
   transaction=false;
   await mkdir('test-results',{recursive:true});
-  const report={schema,version,committed:apply,equivalence:before.map(({name,rows})=>({name,rows,matched:true})),timings};
+  const report={schema,version,committed:apply,equivalence:before.map(({name,rows})=>({name,rows,matched:true})),baseline,timings};
   await writeFile(`test-results/load-performance-${apply?'applied':'rehearsal'}.json`,JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));
  }

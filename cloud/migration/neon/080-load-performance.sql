@@ -1,18 +1,4 @@
 -- Keep the public view columns, ordering and settlement rules unchanged.
-CREATE UNIQUE INDEX ux_userinfo2_id ON bmt.userinfo2(id);
-CREATE INDEX ix_bet_ticket_match_code ON bmt.bet_ticket(match,code) INCLUDE(clear);
-
-CREATE OR REPLACE VIEW bmt.vbet_match_total AS
-WITH state AS MATERIALIZED (
- SELECT a.*,coalesce(u.comment,'') AS host_name,a.home||' - '||a.way AS name,
- CASE WHEN bmt.business_now() BETWEEN a.time AND a.time+interval '120 minutes' THEN 1 WHEN bmt.business_now()<a.time THEN 2
- WHEN EXISTS(SELECT 1 FROM bmt.bet_match x JOIN bmt.bet_ticket y ON x.match=y.match AND x.code=y.code WHERE x.match=a.match AND x.result_home IS NULL) THEN 3
- WHEN EXISTS(SELECT 1 FROM bmt.bet_ticket t WHERE t.match=a.match AND coalesce(t.clear,'0')='0') THEN 4 ELSE 5 END AS status
- FROM bmt.bet_match_total a LEFT JOIN bmt.userinfo2 u ON u.id=a.user_host
-)
-SELECT s.*,CASE status WHEN 1 THEN 'Trực tiếp' WHEN 2 THEN 'Sắp tới' WHEN 3 THEN 'Chờ kết quả' WHEN 4 THEN 'Chưa tất toán' ELSE 'Kết thúc' END AS statusname,
- row_number() OVER(ORDER BY CASE WHEN status IN(1,2) THEN status ELSE 3 END,abs(extract(epoch FROM (date_trunc('minute',time)-date_trunc('minute',bmt.business_now())))/60),match) AS "xKey"
-FROM state s;
 
 CREATE OR REPLACE VIEW bmt.vbet_esport_match AS
 WITH pending AS MATERIALIZED (
