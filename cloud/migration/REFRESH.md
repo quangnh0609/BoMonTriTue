@@ -21,7 +21,7 @@ Các thay đổi này ở migration `060-latest-source-tables.schema.sql` và `0
 powershell -ExecutionPolicy Bypass -File "D:\Project\BoMonTriTue\Program\cloud\scripts\Push-BmtZipToNeon.ps1" -ZipPath "D:\Project\BoMonTriTue\Databases\TEN_FILE_MOI.zip"
 ```
 
-Script hỏi **tạo mới** hay **ghi đè**. Tạo mới dùng tên schema tự sinh và không đổi website. Ghi đè liệt kê các schema BMT có lịch sử import trong database của `.env.neon.local`, yêu cầu chọn số và nhập đúng tên đích để xác nhận. Đây là chọn schema bên trong database Neon đã cấu hình, không phải chọn project/database Neon khác.
+Script hỏi **tạo mới** hay **ghi đè**. Tạo mới hỏi tên schema do bạn đặt (ví dụ `bmt_20261214`) và không đổi website. Tên gồm chữ thường a–z, số, dấu gạch dưới, bắt đầu bằng `bmt_`, tối đa 63 ký tự; `bmt_archive_*` và `bmt_fixture` được dành riêng. Nếu tên đã tồn tại, script từ chối ghi đè; hãy chọn chế độ ghi đè để thay dữ liệu. Ghi đè liệt kê các schema BMT có lịch sử import trong database của `.env.neon.local`, yêu cầu chọn số và nhập đúng tên đích để xác nhận. Đây là chọn schema bên trong database Neon đã cấu hình, không phải chọn project/database Neon khác.
 
 Trước khi ghi đè, tạm dừng nhập liệu website đến khi hoàn tất. Script nhập vào schema tạm và đối chiếu toàn bộ bảng/báo cáo trước. Sau đó nhập lại vào tên đích trong một transaction: schema cũ được đổi tên thành `bmt_archive_...`, nếu import lỗi thì rollback về schema cũ. Không xóa dữ liệu cũ. Archive giữ bảng dữ liệu để phục hồi/đối soát, không dùng như website độc lập vì hàm SQL có thể tham chiếu tên schema gốc. Sau commit có thêm lượt đối chiếu đích; nếu lượt này lỗi, giữ dừng nhập liệu và kiểm tra thông báo, vì commit đã xảy ra.
 

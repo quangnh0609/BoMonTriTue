@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 // Replacement archives the previous schema inside the same transaction.
 const schema=process.env.MIGRATION_SCHEMA||'bmt_trial';
-if(!/^bmt(?:_trial|_refresh_[0-9]{14}_[a-f0-9]{8})?$/.test(schema))throw new Error('Unexpected migration schema.');
+if(!/^bmt(?:_[a-z0-9_]{1,59})?$/.test(schema)||/^bmt_(archive_|fixture$)/.test(schema))throw new Error('Unexpected migration schema.');
 const connection=new URL(process.env.DIRECT_DATABASE_URL||process.env.DATABASE_URL);
 if(connection.hostname.includes('-pooler'))throw new Error('Use a DIRECT Neon URL for migration.');
 connection.searchParams.set('sslmode','verify-full');

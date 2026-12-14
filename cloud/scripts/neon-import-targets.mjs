@@ -6,7 +6,8 @@ try {
  await client.connect();
  const result=await client.query(`SELECT current_database() AS database,
  n.nspname AS schema FROM pg_namespace n
- WHERE (n.nspname IN ('bmt','bmt_trial') OR n.nspname ~ '^bmt_refresh_[0-9]{14}_[a-f0-9]{8}$')
+ WHERE n.nspname ~ '^bmt(_[a-z0-9_]{1,59})?$'
+ AND n.nspname !~ '^bmt_(archive_|fixture$)'
  AND EXISTS(SELECT 1 FROM pg_class c WHERE c.relnamespace=n.oid AND c.relname='migration_import')
  ORDER BY n.nspname`);
  console.log(JSON.stringify(result.rows));

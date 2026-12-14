@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 const bundle=process.env.EXPORT_BUNDLE_DIR;
 if(!bundle)throw new Error('EXPORT_BUNDLE_DIR is required.');
 const schema=process.env.MIGRATION_SCHEMA||'bmt';
-if(!/^bmt(?:_trial|_refresh_[0-9]{14}_[a-f0-9]{8})?$/.test(schema))throw new Error('Invalid target schema.');
+if(!/^bmt(?:_[a-z0-9_]{1,59})?$/.test(schema)||/^bmt_(archive_|fixture$)/.test(schema))throw new Error('Invalid target schema.');
 const readJson=async p=>JSON.parse((await readFile(path.join(bundle,p),'utf8')).replace(/^\uFEFF/,''));
 const columns=await readJson('source-columns.json');
 const manifest=await readJson('sqlserver-export/manifest.json');

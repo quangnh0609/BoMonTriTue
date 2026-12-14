@@ -6,12 +6,20 @@ param(
     [string]$User,
     [System.Security.SecureString]$SqlPassword,
     [string]$OutputDirectory = (Join-Path ([Environment]::GetFolderPath('Desktop')) ('BMT-Neon-Export-' + (Get-Date -Format yyyyMMdd-HHmmss))),
+    [string]$ZipName,
     [switch]$SkipReports,
     [switch]$SkipZip
 )
 $ErrorActionPreference = 'Stop'
+if ($ZipName) {
+    if ($ZipName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.zip$' -or $ZipName.Length -gt 120) {
+        throw 'ZipName must be a filename ending in .zip, using letters, numbers, underscores, dots or hyphens (max 120 characters).'
+    }
+}
 Add-Type -AssemblyName System.Data
 $outputRoot = [IO.Path]::GetFullPath($OutputDirectory)
+$zipDestination = if ($ZipName) { Join-Path (Split-Path $outputRoot -Parent) $ZipName } else { $outputRoot+'.zip' }
+if (!$SkipZip -and (Test-Path -LiteralPath $zipDestination)) { throw 'ZIP already exists; choose another name.' }
 if (Test-Path -LiteralPath $outputRoot) { throw 'Output directory already exists; choose a new directory to preserve the previous export.' }
 $utf8 = New-Object Text.UTF8Encoding($false)
 [void][IO.Directory]::CreateDirectory($outputRoot)
@@ -146,7 +154,7 @@ try {
     Write-Json 'expected-reports\manifest.json' $reportResults.ToArray()
     Write-Json 'export-info.json' @{ format='bmt-neon-portable-v1'; database=$Database; serverVersion=$info[0].server_version; sourceBusinessTime=$info[0].source_business_time; sourceUtcTime=$info[0].source_utc_time; exportedAt=$manifest.exportedAt; tableCount=$tables.Count; moduleCount=$modules.Count; reportCount=$reportResults.Count; containsPrivateData=$true }
     if (!$SkipZip) {
-        $archive = $outputRoot+'.zip'
+        $archive = $zipDestination
         Compress-Archive -LiteralPath $outputRoot -DestinationPath $archive -CompressionLevel Optimal
         Write-Output ('Completed ZIP: '+$archive)
     } else { Write-Output ('Completed export directory: '+$outputRoot) }

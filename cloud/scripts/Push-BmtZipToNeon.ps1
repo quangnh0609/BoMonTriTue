@@ -40,6 +40,14 @@ try {
     Write-Host '2. Ghi de ban hien co tren Neon'
     do { $mode = Read-Host 'Chon 1 hoac 2' } while ($mode -notin @('1','2'))
     $replaceTarget = $null
+    $newSchema = $null
+    if ($mode -eq '1') {
+        do {
+            $newSchema = (Read-Host 'Nhap ten schema moi (vi du bmt_20261214)').Trim()
+            $validName = $newSchema -cmatch '^bmt(?:_[a-z0-9_]{1,59})?$' -and $newSchema -cnotmatch '^bmt_(archive_|fixture$)'
+            if (!$validName) { Write-Host 'Ten phai bat dau bang bmt_, dung chu thuong a-z, so, dau _, toi da 63 ky tu. Khong dung bmt_archive_* hoac bmt_fixture.' }
+        } while (!$validName)
+    }
     if ($mode -eq '2') {
         $rawTargets = & node "--env-file=$envFile" scripts/neon-import-targets.mjs
         if ($LASTEXITCODE -ne 0) { throw 'Cannot list Neon targets.' }
@@ -59,7 +67,7 @@ try {
         if ($confirmation -cne $replaceTarget) { Write-Host 'Da huy. Neon khong thay doi.'; return }
     }
     $env:EXPORT_BUNDLE_DIR = $bundle
-    $env:MIGRATION_SCHEMA = "bmt_refresh_$id"
+    $env:MIGRATION_SCHEMA = if ($newSchema) { $newSchema } else { "bmt_refresh_$id" }
     & node "--env-file=$envFile" scripts/import-neon.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Import failed. Current website database is unchanged.' }
     & node "--env-file=$envFile" scripts/verify-portable-neon.mjs
