@@ -1,5 +1,30 @@
 # Rà soát thiết kế DB và tốc độ load — 14/12/2026
 
+## Đã triển khai ngày 14/12/2026
+
+Kết nối Neon thành công ngoài sandbox mạng. Database hiện chỉ có schema import hoạt động `bmt_production`, khác cấu hình local/tài liệu cũ `bmt`. Đã áp dụng và xác nhận ledger `080-load-performance.sql` trên `bmt_production`. `.env.local` đã trỏ về schema thực tế; không thay URL/mật khẩu kết nối.
+
+- View esports tổng hợp trận có vé chờ kết quả, vé chưa tất toán và số game một lần; materialized CTE chỉ tồn tại trong truy vấn, không lưu cache trạng thái. Giữ nguyên toàn bộ cột, trạng thái và xKey.
+- Hàm báo cáo dùng `force_custom_plan` riêng cho hàm, tránh chuyển sang generic plan sau nhiều lần gọi. Trong lượt khảo sát, generic plan có thể tăng thời gian lên khoảng 1.300 ms; sau triển khai 8 lần gọi liên tiếp dao động 539–555 ms.
+- Không thêm index trong bản cuối: thử index tài khoản/vé không cho thấy lợi ích đáng giữ và có thể làm kế hoạch báo cáo chậm hơn. Không sửa các migration cũ.
+- Code giao diện bắt đầu catalog, dữ liệu chính và báo cáo trang chủ đồng thời; API home chạy ba truy vấn độc lập đồng thời trong giới hạn pool hiện có. Chưa triển khai phân trang SQL hoặc sửa cấu trúc bảng/kèo.
+
+Đối chiếu trong cùng transaction REPEATABLE READ trước commit: toàn bộ 1.811 dòng view bóng đá, 611 dòng view esports, 51.466 dòng settlement và ba chế độ báo cáo đều khớp checksum/nội dung. Dữ liệu thay đổi giữa các lượt đo do có hoạt động ngoài phiên kiểm tra; số dòng này là tại lượt áp dụng, không phải cố định. Không ghi/sửa vé hoặc kết quả nghiệp vụ.
+
+Đo EXPLAIN ANALYZE cùng tập truy vấn, mỗi truy vấn 3 lần; bảng dưới dùng trung vị execution time tại PostgreSQL:
+
+| Truy vấn | Trước | Sau commit |
+| --- | ---: | ---: |
+| Danh sách esports | 600,089 ms | 286,897 ms |
+| Esports sắp tới trang chủ | 581,225 ms | 294,019 ms |
+| Danh sách bóng đá | 28,381 ms | 29,011 ms |
+
+Danh sách esports nhanh hơn khoảng 2,1 lần ở SQL; shared buffer hits giảm từ 44.562 xuống 19.738. Đây không phải phép đo tốc độ toàn trang. Phiên áp dụng cũng có benchmark trước/sau trong cùng transaction và tự rollback khi kết quả khác hoặc median bị hồi quy vượt ngưỡng kiểm tra.
+
+Kiểm tra: 21/21 tests đạt, có fixture đối chiếu đủ status 1–5, game thường/BO x, các mã market, kết quả NULL/hòa và vé đã tất toán; typecheck và production build đạt. Build cần chạy ngoài sandbox do Windows chặn tạo junction trong Turbopack. Dữ liệu phép đo tổng hợp ở `cloud/test-results/db-performance-before.json`, `db-performance-after.json`, `load-performance-applied.json` (Git ignored, không chứa dữ liệu vé/tài khoản).
+
+Code web đã sửa và build; chưa deploy Vercel (workspace chưa có project linkage). Tối ưu view/hàm DB đã có hiệu lực với ứng dụng dùng schema `bmt_production`. Các phần bên dưới là khảo sát ban đầu và hướng tối ưu tiếp theo, không phải tất cả đều đã triển khai.
+
 Phạm vi chính: bản cloud Next.js + Neon PostgreSQL trong `Program/cloud`. Đọc schema, migration, view, hàm báo cáo, API và luồng tải giao diện. Không thay đổi DB hoặc logic tính tiền. Kết nối đo chỉ đọc thất bại với `ENOTFOUND`, vì vậy các nhận định dưới đây là phân tích mã nguồn, chưa phải kết quả benchmark Neon. Index thực tế trên server chưa được kiểm tra; danh sách index nhận định theo migration trong repository.
 
 ## Các điểm ưu tiên

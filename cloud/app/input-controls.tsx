@@ -37,7 +37,8 @@ function usePopup(open:boolean,close:()=>void,anchor:React.RefObject<HTMLInputEl
     function update(){
       const box=anchor.current?.getBoundingClientRect();if(!box)return;
       const width=Math.min(Math.max(box.width,160),window.innerWidth-16),height=262;
-      setPosition({width,left:Math.max(8,Math.min(box.left,window.innerWidth-width-8)),top:Math.max(8,Math.min(box.bottom+height+12<=window.innerHeight?box.bottom+4:box.top-height-4,window.innerHeight-height-8))});
+      const next={width,left:Math.max(8,Math.min(box.left,window.innerWidth-width-8)),top:Math.max(8,Math.min(box.bottom+height+12<=window.innerHeight?box.bottom+4:box.top-height-4,window.innerHeight-height-8))};
+      setPosition(current=>current?.width===next.width&&current.left===next.left&&current.top===next.top?current:next);
     }
     // Focusing a field in a short dialog can scroll its container. Keep the
     // portaled popup anchored instead of closing it during that focus scroll.

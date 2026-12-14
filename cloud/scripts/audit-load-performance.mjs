@@ -21,7 +21,7 @@ try{
   ['standings',`SELECT * FROM ${schema}.bet_ticket_result('{"user_id":0,"type":"1","clear":"2","result":"2"}'::jsonb)`],
  ]){
   const samples=[];
-  for(let i=0;i<3;i++){
+  for(let i=0;i<(name==='standings'?8:3);i++){
    const started=performance.now();const r=await db.query('EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) '+sql);
    const p=r.rows[0]['QUERY PLAN'][0];
    samples.push({wallMs:Math.round(performance.now()-started),executionMs:p['Execution Time'],planningMs:p['Planning Time'],rows:p.Plan['Actual Rows'],sharedHits:p.Plan['Shared Hit Blocks'],sharedReads:p.Plan['Shared Read Blocks']});

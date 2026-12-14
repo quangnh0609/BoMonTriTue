@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef, type FormEvent } from 'react';
+import { useEffect, useState, useRef, useMemo, type FormEvent } from 'react';
 import {reconcileRows,listRowKey} from '../lib/list-updates';
 import {decimalText} from '../lib/decimal';
 import {betRowStyle,betLabel} from '@/lib/bet-presentation';
@@ -256,12 +256,16 @@ function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows
  const count=details.filter(selected).length;
  useEffect(()=>{if(all.current)all.current.indeterminate=count>0&&count<details.length;},[count,details.length]);
  function change(r:Row,value:string){setAmounts(current=>({...current,[key(r)]:value}));}
- const groups=Array.from(new Set(rows.map(r=>String(r.match))));
- const displayRows=groups.flatMap(match=>{
-  const items=rows.filter(r=>String(r.match)===match),tickets=items.filter(r=>clean(r.code));
+ const grouped=useMemo(()=>{
+  const groups=new Map<string,Row[]>();
+  for(const row of rows){const match=String(row.match),items=groups.get(match);if(items)items.push(row);else groups.set(match,[row]);}
+  return groups;
+ },[rows]);
+ const displayRows=Array.from(grouped,([match,items])=>{
+  const tickets=items.filter(r=>clean(r.code));
   const total=items.find(r=>!clean(r.code))??{match,code:'',code_name:items[0]?.match_name||clean(items[0]?.code_name).split(' · ')[0],rowColor:'#90EE90',textColor:'#FF0000'};
   return [{...total,money:tickets.reduce((sum,r)=>sum+Number(amount(r)||0),0)},...tickets];
- });
+ }).flat();
  function submit(e:FormEvent){e.preventDefault();if(busy||!count)return;void onSave('copy-save',{user_id:target,details:details.filter(selected).map(r=>({match:r.match,code:r.code,money:amount(r)}))});}
  const dragonIcons:Record<string,[string,string]>={FDT:['microchip','#0284c7'],FDCHEM:['flask-vial','#4d7c0f'],FDWIND:['wind','#0f766e'],FDWATER:['droplet','#2563eb'],FDFIRE:['fire-flame-curved','#ea580c'],FDEARTH:['mountain','#92400e']};
  return <><form className="copy-sheet" inert={busy} onSubmit={submit}><div className="copy-selectors"><label className="field"><span>Người cược</span><select aria-label="Người cược" value={target} onChange={e=>setTarget(e.target.value)}>{(user.admin?catalog.allUsers:catalog.users.filter(u=>u.id===user.id)).map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label><label className="field"><span>Chọn học sinh giỏi</span><select aria-label="Chọn học sinh giỏi" value={source} onChange={e=>onSource(e.target.value)}><option value="">Chọn học sinh giỏi</option>{catalog.allUsers.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label></div><div className="copy-list"><section className="panel"><div className="copy-heading"><h4>Chi tiết vé cược</h4><button disabled={busy||!count}><Icon name="save"/> Lưu</button></div><div className="table-scroll" aria-busy={loading}><table><thead><tr><th><input ref={all} aria-label="Chọn tất cả vé" type="checkbox" disabled={busy||!details.length} checked={details.length>0&&count===details.length} onChange={e=>setChosen(Object.fromEntries(details.map(r=>[key(r),e.target.checked])))}/></th><th>Vé cược</th><th>Tiền cược</th></tr></thead><tbody>{displayRows.map((r,i)=>{

@@ -1,6 +1,4 @@
 -- Keep the public view columns, ordering and settlement rules unchanged.
-CREATE UNIQUE INDEX ux_userinfo2_id ON bmt.userinfo2(id);
-CREATE INDEX ix_bet_ticket_match_code ON bmt.bet_ticket(match,code) INCLUDE(clear);
 
 -- This parameter-heavy report has very different selectivities per request.
 -- Keep PostgreSQL from switching to a generic cached plan after repeated calls.
