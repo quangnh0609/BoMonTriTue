@@ -33,5 +33,17 @@ try{
    await page.screenshot({path:`test-results/ticket-mobile/filter-${width}-fee-${fee}.png`,fullPage:true});
   }
  }
- console.log('10 viewport/fee combinations passed; headers visible, no horizontal overflow');
+ for(const width of [320,375,390,430,1024]){
+  await page.setViewportSize({width,height:844});
+  await page.goto('http://127.0.0.1:3001/matches.aspx');
+  await page.getByRole('button',{name:'Thêm trận',exact:true}).click();
+  const fields=await page.locator('.dialog.match-save .form-grid>.field').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right}}));
+  assert.equal(fields.length,4);
+  assert.equal(fields[0].y,fields[1].y);
+  assert.equal(fields[2].y,fields[3].y);
+  assert.ok(fields[2].y>fields[0].y);
+  assert.ok(fields[1].x>fields[0].x);
+  assert.equal(await page.locator('.dialog.match-save .popup-fields').evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ }
+ console.log('Ticket layouts and two-column match form passed at five viewport widths');
 }finally{await browser.close()}

@@ -1784,6 +1784,10 @@ tbody tr:hover {
 }
 
 /* Slightly larger type in the ticket report and football odds list. */
+.shell .dialog:is(.match-save,.esport-save) .form-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:8px;
+}
 .shell .section-tickets .ticket-ledger td {font-size:17px}
 .shell .section-tickets .ticket-ledger th {font-size:14px}
 .shell .section-matches .match-card .odds-table :is(th,td) {font-size:15px;line-height:1.3}
