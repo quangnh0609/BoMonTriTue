@@ -45,6 +45,22 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await command('save_ticket',{kind:'champion',season:'SEASON',time:base.time,details:[{code:String(champions[0].id),money:'1000'}]},member);
   await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['champion',JSON.stringify({...cp,details:[{id:champions[0].id,result_win:true}]}),admin]);
   const champion=(await db.query<Record<string,any>>('SELECT money_win,fee FROM bmt.vbet_ticket_settled WHERE kind=$1',['champion'])).rows[0];assert.equal(Number(champion.money_win),2000);assert.equal(Number(champion.fee),-1000);
+  // The old clear button toggles settled football, esport and champion tickets both ways.
+  for(const fixture of [
+   {match,code:'23',ticket:'O',table:'bet_ticket',where:'match=$1 AND code=\'23\' AND ticket=\'O\''},
+   {match:e.match_id,code:'G1.WIN.H',table:'bet_ticket_esport',where:'match_id=$1 AND code=\'G1.WIN.H\''},
+   {match:String(champions[0].id).padStart(6,'0'),code:'46',table:'bet_ticket_champion',where:'id=$1::integer'},
+  ]){
+   const payload={match:fixture.match,code:fixture.code,ticket:fixture.ticket,user_id:member};
+   const toggle=(actor=admin)=>db.query('SELECT bmt.ticket_command($1,$2::jsonb,$3)',['clear',JSON.stringify(payload),actor]);
+   await assert.rejects(()=>toggle(member));
+   for(const expected of [true,false]){
+    await toggle();
+    const saved=(await db.query<Record<string,any>>(`SELECT clear FROM bmt.${fixture.table} WHERE ${fixture.where} AND user_id=$2`,[fixture.match,member])).rows[0];
+    assert.ok(saved);
+    assert.equal(saved.clear===true||String(saved.clear)==='1',expected);
+   }
+  }
   await assert.rejects(()=>db.query('SELECT * FROM bmt.bet_ticket_result($1::jsonb)',[JSON.stringify({user_id:member,type:'0'})]),/not initialized/);
   await assert.rejects(()=>db.query('SELECT bmt.bet_ticket_tracking_cutoff_append($1,$2,$3)',['2026-08-01',member,'not allowed']));
   await db.query('SELECT bmt.bet_ticket_tracking_cutoff_append($1,$2,$3)',['2026-08-01',admin,'first']);
