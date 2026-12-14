@@ -2,13 +2,17 @@
 import {useEffect,useLayoutEffect,useId,useRef,useState,type InputHTMLAttributes} from 'react';
 import {createPortal} from 'react-dom';
 
+import {decimalText,decimalDraft} from '../lib/decimal';
+
 type InputProps=InputHTMLAttributes<HTMLInputElement>;
 
 // Text input keeps decimal commas and select-all behavior, while accepting no free text.
-export function NumericInput({value,defaultValue,onChange,onFocus,onClick,onBlur,min,max,step='any',...props}:InputProps){
-  const [local,setLocal]=useState(String(defaultValue??''));
-  const current=String(value??local);
+export function NumericInput({value,defaultValue,onChange,onFocus,onClick,onBlur,min,max,step='any',decimalPlaces=2,...props}:InputProps&{decimalPlaces?:number}){
   const integer=String(step)==='1';
+  const digits=integer?0:decimalPlaces;
+  const [local,setLocal]=useState(()=>decimalText(defaultValue,digits));
+  const external=String(value??'');
+  const current=value==null?local:decimalDraft(external,digits)?external:decimalText(value,digits);
   const signed=min==null||Number(min)<0;
   function validate(input:HTMLInputElement,next:string){
     const complete=next===''?!props.required:(integer?/^-?\d+$/:/^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/).test(next);
@@ -19,7 +23,7 @@ export function NumericInput({value,defaultValue,onChange,onFocus,onClick,onBlur
     input.setCustomValidity(complete&&inRange&&onStep?'':'Nhập số hợp lệ'+(min!=null?` từ ${min}`:'')+(max!=null?` đến ${max}`:'')+'.');
   }
   return <input {...props} type="text" inputMode={integer?'numeric':'decimal'} autoComplete="off" value={current}
-    onChange={e=>{const next=e.currentTarget.value;const draft=integer?/^-?\d*$/:/^-?\d*(?:[.,]\d*)?$/;if(!draft.test(next)||!signed&&next.startsWith('-')){e.currentTarget.value=current;return;}setLocal(next);validate(e.currentTarget,next);onChange?.(e);}}
+    onChange={e=>{const next=e.currentTarget.value;const draft=integer?/^-?\d*$/:/^-?\d*(?:[.,]\d*)?$/;if(!draft.test(next)||!decimalDraft(next,digits)||!signed&&next.startsWith('-')){e.currentTarget.value=current;return;}setLocal(next);validate(e.currentTarget,next);onChange?.(e);}}
     onFocus={e=>{e.currentTarget.select();onFocus?.(e);}}
     onClick={e=>{const input=e.currentTarget;input.select();requestAnimationFrame(()=>{if(document.activeElement===input)input.select();});onClick?.(e);}}
     onBlur={e=>{validate(e.currentTarget,e.currentTarget.value);onBlur?.(e);}}/>;
@@ -53,8 +57,8 @@ export function SearchSelect({name,title,options,value,defaultValue='',onChange,
 }
 
 export function LinePicker({name,defaultValue='',value:controlled,onValueChange,...props}:InputProps&{onValueChange?:(value:string)=>void}){
-  const [local,setValue]=useState(String(defaultValue??'')),[open,setOpen]=useState(false),[cursor,setCursor]=useState(0);
-  const value=String(controlled??local);
+  const [local,setValue]=useState(decimalText(defaultValue)),[open,setOpen]=useState(false),[cursor,setCursor]=useState(0);
+  const value=controlled==null?local:decimalText(controlled);
   const input=useRef<HTMLInputElement>(null),popup=useRef<HTMLDivElement>(null),list=useRef<HTMLDivElement>(null),restoring=useRef(false);const id=useId();
   const close=()=>setOpen(false);const position=usePopup(open,close,input,popup);
   function show(){if(restoring.current||props.disabled)return;const number=Number(value.replace(',','.'));setCursor(Math.max(-400,Math.min(400,Math.round((Number.isFinite(number)?number:0)*4))));setOpen(true);}

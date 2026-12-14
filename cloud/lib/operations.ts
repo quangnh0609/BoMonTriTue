@@ -1,4 +1,6 @@
 import 'server-only';
+import {validDecimal} from './decimal';
+import {odds,gameOdds,scoreFields} from './domain';
 import {completeEsportResults} from './esport-end-game';
 import {legacyOperation} from './legacy-operations';
 import {query,command,transaction,procedure,type Params} from './db';
@@ -12,6 +14,12 @@ function array(b:Body,key:string,max=200){if(!Array.isArray(b[key])||!b[key].len
 function checkedDate(b:Body,key:string){const value=date(b,key);if(!value)throw new HttpError(400,'Nhập thời gian.');return value;}
 async function ownerPayment(user:User,paymentId:number){if(user.admin)return;if(!(await query('SELECT 1 ok FROM bmt.bet_payment WHERE id=@id AND user_host=@actor',{id:paymentId,actor:user.id})).length)throw new HttpError(403,'Bạn không có quyền sửa dòng này.');}
 export async function operate(action:string,b:Body,user:User):Promise<unknown>{
+ function decimals(row:Body,keys:readonly string[],digits:number){for(const key of keys){if(!validDecimal(row[key],digits))throw new HttpError(400,digits===0?'Kết quả bóng đá phải là số nguyên.':`Chỉ được nhập tối đa ${digits} chữ số thập phân.`);if(typeof row[key]==='string')row[key]=(row[key] as string).replace(',','.');}}
+ if(action==='match-save')decimals(b,['h1','h2','ft'].flatMap(part=>odds.map(key=>`${part}_${key}`)),2);
+ if(action==='esport-save')for(const game of array(b,'games',10))decimals(game,gameOdds,2);
+ if(action==='champion-save')for(const detail of array(b,'details',100))decimals(detail,['rate'],2);
+ if(action==='match-result')decimals(b,scoreFields.filter(key=>key!=='serve_result'),0);
+ if(action==='esport-result')for(const game of array(b,'games',10))decimals(game,['result_kill_home','result_kill_way','result_dragon_home','result_dragon_way','result_minute'],3);
  const filters={season:str(b,'season'),team:str(b,'team'),df:date(b,'datefrom'),dt:date(b,'dateto')};
  switch(action){
   case 'catalog':{
