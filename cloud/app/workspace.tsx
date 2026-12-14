@@ -66,14 +66,26 @@ export default function Workspace(){
   async function load(next=section,background=false){
     const requestId=++loadId.current;if(!background)setLoading(true);setError('');
     try {
-      const cat=await api('catalog');if(requestId!==loadId.current)return;setCatalog(cat);
-      const result=next==='teams'?cat.teams:next==='seasons'?cat.seasons:next==='settings'||next==='copy'&&!copySource?[]:await api(next,{season,team,...(next==='tickets'?{user_id:reportUser||(user!.admin?-1:user!.id),match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})});
+      const [cat,data,home]=await Promise.all([
+        api('catalog'),
+        ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{user_id:reportUser||(user!.admin?-1:user!.id),match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
+        next==='home'?Promise.all([api('standings'),api('tickets',{user_id:ticketUser||user!.id,clear:ticketClear,result:ticketResult})]):Promise.resolve(null),
+      ]);
+      if(requestId!==loadId.current)return;setCatalog(cat);
+      const result=next==='teams'?cat.teams:next==='seasons'?cat.seasons:data;
       if(requestId!==loadId.current)return;setRows(current=>background?reconcileRows(current,Array.isArray(result)?result:[],row=>listRowKey(next,row)):Array.isArray(result)?result:[]);if(!background)setPage(0);
-      if(next==='home'){const [r,t]=await Promise.all([api('standings'),api('tickets',{user_id:ticketUser||user!.id,clear:ticketClear,result:ticketResult})]);if(requestId===loadId.current){setRanking(r);setHomeTickets(t);}}
+      if(home){setRanking(home[0]);setHomeTickets(home[1]);}
     }catch(e){if(requestId===loadId.current)setError((e as Error).message);}finally{if(requestId===loadId.current)setLoading(false);}
   }
   useEffect(()=>{if(user&&section==='tickets')api('report-matches').then(setReportMatches).catch(e=>setError(e.message));},[user,section]);
-  useEffect(()=>{if(user)void load();},[user,section,season,copySource]); // Refresh only on navigation or explicit filter changes.
+  useEffect(()=>{
+    if(!user)return;
+    if(section==='copy'&&!copySource&&catalog.allUsers.length){
+      ++loadId.current;setRows([]);setLoading(false);
+      return;
+    }
+    void load();
+  },[user,section,season,copySource]); // Refresh only on navigation or explicit filter changes.
   useEffect(()=>{if(user&&section==='home'){let active=true;api('tickets',{user_id:ticketUser||user.id,clear:ticketClear,result:ticketResult}).then(t=>{if(active)setHomeTickets(t);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};}},[ticketUser,ticketClear,ticketResult]);
   async function login(e:FormEvent<HTMLFormElement>){
     e.preventDefault();setBusy(true);setError('');
@@ -122,6 +134,10 @@ export default function Workspace(){
         }catch{
           setError('Đã lưu kết quả nhưng chưa cập nhật được trạng thái trận đấu.');
         }
+        return;
+      }
+      if(action==='copy-save'){
+        ++loadId.current;setCopySource('');setRows([]);setLoading(false);
         return;
       }
       await load(section,true);

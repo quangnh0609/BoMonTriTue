@@ -17,6 +17,9 @@ let transaction=false;
 try{
  await db.connect();await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ');transaction=true;
  await db.query("SET LOCAL lock_timeout='3s'");
+ // Compare equally parameter-aware plans; otherwise PL/pgSQL switches to a
+ // generic plan mid-benchmark after its first five invocations.
+ await db.query('SET LOCAL plan_cache_mode=force_custom_plan');
  await db.query("SELECT pg_advisory_xact_lock(hashtext('bmt_business_migration'))");
  const marker=await db.query(`SELECT 1 FROM ${schema}.migration_import LIMIT 1`);
  if(!marker.rowCount)throw new Error('Missing verified import marker');
