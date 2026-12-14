@@ -227,7 +227,7 @@ export default function Workspace(){
 }
 function OddsTable({row}:{row:Row}){
  const markets=[['Tài góc','conner_over_under'],['Góc (chủ nhà)','conner_handicap'],['Tài bàn','goal_over_under'],['Bàn (chủ nhà)','goal_handicap'],['Tài thẻ','card_over_under'],['Thẻ (chủ nhà)','card_handicap'],[clean(row.home),'euro_home'],['Hòa','euro_draw'],[clean(row.way),'euro_way']];
- return <table className="odds-table"><thead><tr><th></th><th>Hiệp 1</th><th>Cả trận</th><th>Hiệp 2</th></tr></thead><tbody>{markets.map(([title,key])=><tr key={key}><td>{title}</td>{['h1','ft','h2'].map(part=><td key={part}>{row[`${part}_${key}`]==null?'___':`${key.includes('handicap')&&Number(row[`${part}_${key}`])>0?'+':''}${decimalText(row[`${part}_${key}`])}`}</td>)}</tr>)}</tbody></table>;
+ return <table className="odds-table"><thead><tr><th></th><th>Hiệp 1</th><th>Cả trận</th></tr></thead><tbody>{markets.map(([title,key])=><tr key={key}><td>{title}</td>{['h1','ft'].map(part=><td key={part}>{row[`${part}_${key}`]==null?'___':`${key.includes('handicap')&&Number(row[`${part}_${key}`])>0?'+':''}${decimalText(row[`${part}_${key}`])}`}</td>)}</tr>)}</tbody></table>;
 }
 function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows:Row[];catalog:Catalog;user:User;source:string;onSource:(value:string)=>void;loading:boolean;busy:boolean;onSave:(action:string,values:Row)=>Promise<void>}){
  const [chosen,setChosen]=useState<Record<string,boolean>>({}),[amounts,setAmounts]=useState<Record<string,string>>({}),[target,setTarget]=useState(String(user.id));

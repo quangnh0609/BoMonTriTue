@@ -1782,3 +1782,14 @@ tbody tr:hover {
   .section-tickets .filter-grid>.filter-match,.filter-dates {grid-column:1/-1}
   .filter-body {padding:0 12px 12px}
 }
+
+/* Slightly larger type in the ticket report and football odds list. */
+.shell .section-tickets .ticket-ledger td {font-size:17px}
+.shell .section-tickets .ticket-ledger th {font-size:14px}
+.shell .section-matches .match-card .odds-table :is(th,td) {font-size:15px;line-height:1.3}
+@media(max-width:767px) {
+  .shell .section-tickets .ticket-ledger td {font-size:13px}
+  .shell .section-tickets .ticket-ledger th {font-size:12px}
+  .shell .section-tickets .ticket-ledger td.number {font-size:12px}
+  .shell .section-tickets .ticket-ledger .ticket-mobile-fee {font-size:11px}
+}
