@@ -22,3 +22,11 @@ Các bài giả lập không gọi nhà cung cấp thật. Chưa xác nhận pix
 2. `migration/neon/071-web-import-receipts.sql`: thêm bảng biên nhận để chống tạo trùng trận từ web.
 
 Bộ duyệt tự động đã từ chối áp dụng vào Neon schema `bmt` vì phạm vi cập nhật database chưa được người dùng phê duyệt rõ. Hai file chưa được áp dụng trong công việc đối chiếu UI này. Ứng dụng trả thông báo chờ kích hoạt cho thao tác cần các migration, tránh lưu sai số game hoặc nhập trùng trận. Các migration đã được kiểm tra trong database giả lập; không sửa vé hay kết quả hiện có.
+
+## Điều chỉnh bố cục và nhập cược
+
+Trang chủ chỉ hiển thị Cái, Giải, Home vs Way, thời gian và nút Cược trong danh sách sắp tới. Trên desktop vùng này giới hạn theo chiều cao màn hình; trên mobile cao 450px, cuộn bên trong. Không tải bảng kèo/chi tiết Esport từ các thẻ trang chủ.
+
+Màu dòng Cược/Chép bài dùng quy tắc IIS: H1 Lavender, FT LightYellow, H2 và giao bóng LightSkyBlue; Esport Game lẻ Lavender, Game chẵn LightYellow. Kèo chấp hiển thị hai chữ số thập phân, giữ dấu cộng/trừ. Các popup chia riêng nội dung cuộn và thanh hành động cố định, kể cả wizard lấy web và đổi mật khẩu.
+
+Bài `full-parity-smoke.mjs` dùng 40 trận và 63 dòng cược giả để kiểm tra giới hạn chiều cao, màu dòng, định dạng và vị trí nút trên desktop/mobile; không ghi dữ liệu thật.

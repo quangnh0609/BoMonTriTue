@@ -1603,3 +1603,24 @@ tbody tr:hover {
 
 .web-odds-preview tbody tr,.web-odds-preview tbody tr:nth-child(even){background:white}
 .web-import .score-outcome{color:#15803d;font-size:14px;margin-top:6px}
+
+/* Bound the upcoming list; only its contents scroll when fixtures accumulate. */
+.section-home{overflow:hidden}
+.home-grid{height:calc(100dvh - 64px);min-height:0;box-sizing:border-box}
+.home-grid>.upcoming{height:100%;min-height:0;overflow:hidden}
+.home-grid>.home-right{min-height:0}
+.home-grid .home-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.home-grid .bet-item{flex-shrink:0}
+/* Popup action bars sit beside the scrolling fields, never inside them. */
+.dialog-body:has(>.popup-form),.dialog-body.popup-body,.dialog-body.password-form{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;flex:1}
+.popup-form{display:flex;flex-direction:column;min-height:0;overflow:hidden;flex:1}
+.popup-fields{padding:20px;overflow:auto;min-height:0;flex:1;overscroll-behavior:contain}
+.popup-form>.dialog-footer,.popup-body>.dialog-footer,.password-form>.dialog-footer{flex:none;margin:0;padding:16px 20px;background:#f9fafb;border-top:1px solid #e5e7eb}
+.web-import .dialog-body.popup-body{padding:0}
+.web-import .popup-fields{padding:16px 20px 0}
+.web-import .popup-body>.dialog-footer{padding:16px 20px 20px;background:white;border:0}
+.ticket-entry tbody tr,.copy-sheet tbody tr{background:white}
+.ticket-entry tbody tr:hover,.copy-sheet tbody tr:hover{filter:brightness(.98)}
+@media(max-width:1023px){.section-home{overflow:auto}.home-grid{height:auto}.home-grid>.upcoming{height:450px;min-height:450px;max-height:450px}.upcoming:has(.empty){min-height:450px}.home-grid>.home-right{height:auto}}
+@media(max-width:767px){.popup-fields{padding:12px}.dialog.ticket .dialog-body{padding:0}.popup-form>.dialog-footer,.password-form>.dialog-footer{padding:12px;gap:8px}.popup-form>.dialog-footer button{padding:10px 14px}.web-import .dialog-body.popup-body{padding:0}}
+@media print{.popup-form,.popup-fields,.dialog-body.popup-body{overflow:visible!important;display:block!important;max-height:none!important}}
