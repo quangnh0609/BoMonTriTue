@@ -1411,8 +1411,26 @@ tbody tr:hover {
   background:white
 }
 .dialog.match-save .odds-editor {
+  width:100%;
+  min-width:0;
   border:1px solid #e5e7eb;
   border-radius:8px
+}
+.dialog.match-save .popup-fields {
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto
+}
+.dialog.match-save .table-scroll {
+  overflow:visible;
+  min-width:0
+}
+.dialog.match-save .odds-editor th,.dialog.match-save .odds-editor td {
+  white-space:normal;
+  overflow-wrap:anywhere
+}
+.dialog.match-save .odds-editor input {
+  max-width:100%
 }
 .dialog.match-save .odds-editor td {
   height:35px;
