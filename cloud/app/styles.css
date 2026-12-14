@@ -1722,3 +1722,30 @@ tbody tr:hover {
   .shell:not(:has(.section-settings)) .copy-list .money-stepper {gap:2px}
   .shell:not(:has(.section-settings)) .copy-list .money-stepper button {padding:4px}
 }
+
+/* Ticket report: give descriptions the remaining width, keep amounts intact. */
+@media screen {
+  .ticket-ledger .ticket-action-col {width:64px}
+  .ticket-ledger .ticket-money-col {width:120px}
+  .shell:not(:has(.section-settings)) .ticket-ledger .number {
+    white-space:nowrap;
+    overflow-wrap:normal;
+    font-variant-numeric:tabular-nums;
+  }
+  .ticket-ledger .ledger-actions {width:auto;min-width:0}
+  .section-tickets .filter-grid {grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr))}
+}
+@media screen and (max-width:1023px) {
+  .section-tickets .filter-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-tickets .filter-grid>.field:first-child {grid-column:1/-1}
+}
+@media screen and (max-width:767px) {
+  .ticket-ledger colgroup,.ticket-ledger thead {display:none}
+  .ticket-ledger table,.ticket-ledger tbody {display:block}
+  .ticket-ledger tbody tr {display:flex;flex-direction:column;padding:8px;border-bottom:1px solid #cbd5e1}
+  .shell:not(:has(.section-settings)) .ticket-ledger td {display:block;width:100%;border:0;padding:4px}
+  .ticket-ledger .ledger-actions {text-align:right;order:2}
+  .shell:not(:has(.section-settings)) .ticket-ledger td.number {display:flex;justify-content:space-between;gap:12px}
+  .ticket-ledger td.number::before {content:attr(data-label);font-weight:400}
+  .ticket-ledger .ticket-description {margin-bottom:4px}
+}
