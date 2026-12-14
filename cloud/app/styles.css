@@ -1740,12 +1740,21 @@ tbody tr:hover {
   .section-tickets .filter-grid>.field:first-child {grid-column:1/-1}
 }
 @media screen and (max-width:767px) {
-  .ticket-ledger colgroup,.ticket-ledger thead {display:none}
-  .ticket-ledger table,.ticket-ledger tbody {display:block}
-  .ticket-ledger tbody tr {display:flex;flex-direction:column;padding:8px;border-bottom:1px solid #cbd5e1}
-  .shell:not(:has(.section-settings)) .ticket-ledger td {display:block;width:100%;border:0;padding:4px}
-  .ticket-ledger .ledger-actions {text-align:right;order:2}
-  .shell:not(:has(.section-settings)) .ticket-ledger td.number {display:flex;justify-content:space-between;gap:12px}
-  .ticket-ledger td.number::before {content:attr(data-label);font-weight:400}
-  .ticket-ledger .ticket-description {margin-bottom:4px}
+  .ticket-ledger .ticket-action-col {width:44px}
+  .ticket-ledger .ticket-money-col {width:68px}
+  .ticket-ledger .ticket-fee-col {width:48px}
+  .shell:not(:has(.section-settings)) .ticket-ledger th {padding:10px 4px;font-size:11px}
+  .shell:not(:has(.section-settings)) .ticket-ledger td {padding:10px 4px;font-size:12px;line-height:1.5;vertical-align:middle}
+  .shell:not(:has(.section-settings)) .ticket-ledger .number {font-size:11px}
+  .shell:not(:has(.section-settings)) .ticket-ledger .ledger-actions {padding:4px 2px;text-align:center}
+  .ticket-ledger .ledger-actions button {padding:6px 3px;font-size:12px;line-height:1;min-height:28px}
+  .ticket-ledger .ticket-description {font-weight:600}
+  .ticket-ledger .ledger-total .ticket-description {font-weight:700}
+}
+
+.ticket-mobile-fee {display:none}
+@media screen and (max-width:767px) {
+  .ticket-ledger .ticket-fee-col,.ticket-ledger .ticket-fee {display:none}
+  .ticket-ledger .ticket-mobile-fee {display:block;font-size:10px;font-weight:400;line-height:1.5}
+  .shell:not(:has(.section-settings)) .ticket-ledger .ticket-description {overflow-wrap:break-word}
 }
