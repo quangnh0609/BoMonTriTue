@@ -1,4 +1,5 @@
 import 'server-only';
+import {copyBettingSql} from './copy-betting';
 import {validDecimal} from './decimal';
 import {odds,gameOdds,scoreFields} from './domain';
 import {completeEsportResults} from './esport-end-game';
@@ -100,7 +101,7 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'payment-delete':await ownerPayment(user,id(b.id));await query('DELETE FROM bmt.bet_payment WHERE id=@id',{id:id(b.id)});return {ok:true};
   case 'copy':{
    const target=b.user_id==null?user.id:id(b.user_id);
-   return query(`SELECT s.match,CASE WHEN s.kind='football' THEN s.code||'.'||s.ticket ELSE s.code END code,coalesce(e.part||'. '||e.code_name,s.home||' vs '||s.way||' · '||s.code||'.'||s.ticket) code_name,s.money FROM bmt.vbet_ticket_settled s LEFT JOIN bmt.vbet_esport_market e ON e.match_id=s.match AND e.code=s.code WHERE s.user_id=@target AND (s.kind='football' AND EXISTS(SELECT 1 FROM bmt.vbet_match_total v WHERE v.match=s.match AND v.status=2) OR s.kind='esport' AND EXISTS(SELECT 1 FROM bmt.vbet_esport_match v WHERE v.match_id=s.match AND v.status=2)) ORDER BY s.match,s.code,s.ticket`,{target});
+   return query(copyBettingSql,{target});
   }
   case 'copy-save':{
    const target=b.user_id==null?user.id:id(b.user_id);if(target!==user.id)requireAdmin(user);

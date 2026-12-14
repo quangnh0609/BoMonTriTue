@@ -1642,3 +1642,27 @@ tbody tr:hover {
 @media(max-width:1023px){.section-home{overflow:auto}.home-grid{height:auto}.home-grid>.upcoming{height:450px;min-height:450px;max-height:450px}.upcoming:has(.empty){min-height:450px}.home-grid>.home-right{height:auto}}
 @media(max-width:767px){.popup-fields{padding:12px}.dialog.ticket .dialog-body{padding:0}.popup-form>.dialog-footer,.password-form>.dialog-footer{padding:12px;gap:8px}.popup-form>.dialog-footer button{padding:10px 14px}.web-import .dialog-body.popup-body{padding:0}}
 @media print{.popup-form,.popup-fields,.dialog-body.popup-body{overflow:visible!important;display:block!important;max-height:none!important}}
+
+/* Copy sheet follows copybetting.aspx: fixed selectors/header and scrolling details. */
+.section-copy{overflow:hidden;display:flex;flex-direction:column}
+.copy-sheet{min-height:0;flex:1}
+.copy-selectors{flex:none;grid-template-columns:minmax(0,324px)}
+.copy-selectors .field{max-width:none}
+.copy-list>.panel{overflow:hidden;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 4px 6px #0002}
+.copy-heading{flex:none;color:#374151}
+.copy-list .table-scroll{min-height:0;overflow:auto}
+.copy-list table{table-layout:fixed;width:100%;font-size:14px}
+.copy-list th{position:sticky;top:0;z-index:1;padding:8px 12px}
+.copy-list th:nth-child(2){text-align:left;width:66.666%}
+.copy-list th:last-child{text-align:center}
+.copy-list td{padding:8px 12px;white-space:normal;overflow-wrap:anywhere}
+.copy-list input[type=checkbox]{width:16px;height:16px;cursor:pointer}
+.copy-list input:disabled,.copy-list button:disabled{opacity:.5;cursor:not-allowed}
+.copy-list .money-stepper{justify-content:flex-end;gap:4px}
+.copy-list .money-stepper input{width:128px;flex:none;font-size:16px;padding:4px 8px;border-radius:4px}
+.copy-list .money-stepper button{padding:4px 12px;border-radius:4px;font-size:14px}
+.copy-list .money-stepper .danger{background:#ef4444;color:white}
+.copy-list .money-stepper .bet{background:#22c55e;color:white}
+.copy-list .copy-empty{text-align:center;padding:16px;color:#9ca3af;font-weight:400}
+@media(min-width:768px){.copy-selectors{grid-template-columns:repeat(2,minmax(0,324px))}.copy-list th:nth-child(2){width:auto}.copy-list th:last-child{width:240px}}
+@media(max-width:767px){.copy-selectors{grid-template-columns:1fr}.copy-list th,.copy-list td{padding:8px}.copy-list th:nth-child(2){width:calc((100% - 40px)/2)}.copy-list th:last-child{width:calc((100% - 40px)/2)}.copy-list .money-stepper{justify-content:initial}.copy-list .money-stepper input{width:0;flex:1;min-width:0;text-align:center;padding:4px}.copy-list .money-stepper button{padding:4px 8px;font-size:12px;flex:none}}

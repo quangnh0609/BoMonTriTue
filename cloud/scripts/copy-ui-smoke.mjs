@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {chromium,expect} from '@playwright/test';
+import {mkdir} from 'node:fs/promises';
+const browser=await chromium.launch({channel:'msedge',headless:true});
+const writes=[];
+const user={id:7,name:'TEST',fullName:'Test',admin:true};
+const users=[user,{id:8,name:'MEMBER',fullName:'Member'}];
+const rows=[{match:'1',match_name:'Alpha vs Beta',code:'23.O',code_name:'FT. Tài 2.75',money:50000},{match:'1',match_name:'Alpha vs Beta',code:'31.H',code_name:'H1. Alpha +0.50 bàn',money:50000}];
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/**',async route=>{
+  if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});
+  const b=route.request().postDataJSON();
+  if(b.action==='copy-save')writes.push(b);
+  const data=b.action==='catalog'?{teams:[],seasons:[],users,allUsers:users}:b.action==='copy'?rows:[];
+  return route.fulfill({json:{data}});
+ });
+ await page.goto((process.env.UI_TEST_ORIGIN||'http://127.0.0.1:3001')+'/copybetting.aspx');
+ await expect(page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true})).toHaveValue('');
+ await expect(page.locator('.copy-empty')).toHaveText('Chưa có dữ liệu');
+ await page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true}).selectOption('8');
+ await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toHaveValue('50 000');
+ await expect(page.getByRole('checkbox',{name:'Chọn vé 2',exact:true})).not.toBeChecked();
+ await page.getByRole('button',{name:'Tăng tiền vé 2',exact:true}).click();
+ await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toHaveValue('100 000');
+ await expect(page.getByRole('textbox',{name:'Tổng tiền trận 1',exact:true})).toHaveValue('150 000');
+ await page.getByRole('button',{name:'Giảm tiền vé 2',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Chọn tất cả vé',exact:true}).check();
+ await expect(page.getByRole('checkbox',{name:'Tổng tiền trận',exact:true})).toBeDisabled();
+ await page.getByRole('checkbox',{name:'Chọn vé 3',exact:true}).uncheck();
+ await page.getByRole('button',{name:'Lưu',exact:true}).click();
+ await expect.poll(()=>writes.length).toBe(1);
+ assert.deepEqual(writes[0].details,[{match:'1',code:'23.O',money:'50000'}]);
+ await mkdir('test-results/copy',{recursive:true});
+ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  if(viewport.width<1024)await expect.poll(()=>page.locator('aside').evaluate(el=>el.getBoundingClientRect().right<=.5)).toBe(true);
+  await expect(page.getByRole('button',{name:'Lưu',exact:true})).toBeInViewport();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.ok(await page.locator('.copy-list table').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.screenshot({path:`test-results/copy/${viewport.width}.png`});
+ }
+ assert.deepEqual(errors,[]);
+ console.log('PASS: copy selectors, unchecked defaults, money steppers, totals, selected-only save, desktop/mobile layout. All APIs mocked.');
+}finally{await browser.close();}
