@@ -1816,7 +1816,13 @@ tbody tr:hover {
 }
 
 /* Slightly larger type in the ticket report and football odds list. */
-.dialog.match-save {max-height:97dvh}
+.dialog:is(.match-save,.esport-save,.esport-result) {height:97dvh;max-height:97dvh}
+.overlay:has(>.dialog:is(.match-save,.esport-save,.esport-result)) {padding-block:1.5dvh}
+/* Keep match information above the only scrolling area in the esport editor. */
+.shell .dialog.esport-save .popup-fields {display:flex;flex-direction:column;overflow:hidden}
+.dialog.esport-save .popup-fields>.form-grid {flex:none}
+.dialog.esport-save .esport-odds-editor {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.dialog.esport-save .game-tabs {top:0;padding-top:0}
 .shell .dialog:is(.match-save,.esport-save) .form-grid {
   grid-template-columns:repeat(2,minmax(0,1fr));
   column-gap:8px;
