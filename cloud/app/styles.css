@@ -1644,6 +1644,12 @@ tbody tr:hover {
     min-height:0;
   }
   .dialog.ticket .ticket-entry>.form-grid {flex:none}
+  .dialog.ticket .ticket-options td,
+  .dialog.ticket .ticket-options .money-stepper input {
+    font-size:clamp(16px, 2.2vw, 18px);
+    line-height:1.4;
+  }
+  .dialog.ticket .ticket-options td:first-child {overflow-wrap:anywhere}
   .dialog.ticket .ticket-options {
     overflow:auto;
     overscroll-behavior:contain;
