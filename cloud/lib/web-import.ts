@@ -55,11 +55,12 @@ export async function webImportOperation(action:string,b:Row,user:User):Promise<
   return transaction(async tx=>{const outcomes=[];for(const data of signed){const f=data.fixture as Fixture;let markets:Market[];try{markets=editPreviewMarkets(data.markets as Market[],b.edits??{},`${f.source}:${f.id}`);}catch(e){throw new HttpError(400,(e as Error).message);}if(!f||!markets?.length||Date.parse(f.kickoff)<=Date.now())throw new HttpError(400,'Xem trước không còn hợp lệ.');await query('SELECT pg_advisory_xact_lock(hashtext(@key))',{key:`web-import:${f.source}:${f.id}`},tx);const old=await query('SELECT match FROM bmt.bet_web_import_receipt WHERE source=@source AND external_id=@id',{source:f.source,id:f.id},tx);const linked=f.source==='api-football'?await query('SELECT match FROM bmt.bet_api_football_fixture WHERE fixture_id=@id::bigint',{id:f.id},tx):[];if(old.length||linked.length){outcomes.push({name:f.home+' – '+f.away,msg:'Trận đã tồn tại, không tạo lại.'});continue;}
     async function catalog(kind:'team'|'season',name:string,side:string){
      const alias=f.source==='api-football'?'api_football_name':'the_odds_api_name',id=`${f.source}:${f.id}:${side}`;
-     const choice=text(b.mapping?.[id],16);
-     const same=await query(`SELECT ${kind} code FROM bmt.bet_${kind} WHERE (lower(${kind}_name)=lower(@name) OR lower(${alias})=lower(@name)) AND is_active`,{name},tx);
+     // The dialog omits entries that already match one active catalog item.
+     const choice=text(b.mapping?.[id]??'',16);
+     const same=await query(`SELECT ${kind} code FROM bmt.bet_${kind} WHERE (lower(trim(${kind}_name))=lower(trim(@name)) OR lower(trim(${alias}))=lower(trim(@name))) AND is_active`,{name},tx);
      let chosen=choice==='__new__'?'':choice|| (same.length===1?String(same[0].code):'');
      if(choice==='__new__'){
-      const code=text(b.newCodes?.[id],16);
+      const code=text(b.newCodes?.[id]??'',16);
       if(!/^[A-Za-z0-9_-]{1,16}$/.test(code))throw new HttpError(400,`Nhập mã cho ${name}: 1–16 ký tự, gồm chữ không dấu, số, dấu - hoặc _.`);
       await query('SELECT pg_advisory_xact_lock(hashtext(@key))',{key:'web-catalog:'+kind+':'+code.toLowerCase()},tx);
       const exists=await query(`SELECT ${kind}_name name FROM bmt.bet_${kind} WHERE lower(${kind})=lower(@code)`,{code},tx);
