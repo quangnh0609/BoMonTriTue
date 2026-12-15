@@ -27,3 +27,11 @@ export function orderTicketReport<T extends TicketRow>(rows:T[]):T[]{
    ||compare(ae?'':ac.slice(-1),be?'':bc.slice(-1))||compare(ae?'':ac.slice(0,1),be?'':bc.slice(0,1));
  });
 }
+
+export function orderCopyTickets<T extends TicketRow>(rows:T[]):T[]{
+ return orderTicketReport(rows.map(row=>({
+  source:row,time:row.time,match:row.match,
+  // Copy codes include the selected side; reports store it separately.
+  code:/^\d{2}\.[HWDOU]$/.test(String(row.code))?String(row.code).split('.')[0]:row.code,
+ }))).map(row=>row.source);
+}

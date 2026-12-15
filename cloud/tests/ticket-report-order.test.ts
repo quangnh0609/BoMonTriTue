@@ -1,6 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {orderTicketReport} from '../lib/ticket-report-order.ts';
+import {orderTicketReport,orderCopyTickets} from '../lib/ticket-report-order.ts';
+
+test('copy tickets follow report ordering while retaining submitted codes and amounts',()=>{
+ const codes=['23.O','G2.WIN.W','03.O','71.W','21.U','G2.HC.W','G2.OU.O','01.O'];
+ const rows=codes.map(code=>({match:'1',time:'2099-01-01',code,money:'50000'}));
+ const report=rows.map(row=>({...row,code:/^\d/.test(row.code)?row.code.split('.')[0]:row.code,original:row.code}));
+ assert.deepEqual(orderCopyTickets(rows).map(row=>row.code),orderTicketReport(report).map(row=>row.original));
+ assert.ok(orderCopyTickets(rows).every(row=>rows.includes(row)&&row.money==='50000'));
+ assert.deepEqual(rows.map(row=>row.code),codes);
+ assert.deepEqual(orderCopyTickets(rows.filter(row=>!row.code.startsWith('G'))).map(row=>row.code),['71.W','01.O','21.U','03.O','23.O']);
+});
 
 test('ticket lists follow IIS user/time/match/summary and football market order',()=>{
  const base={user_id:7,time:'2099-01-01T12:00:00',match:'2',systotal:0};

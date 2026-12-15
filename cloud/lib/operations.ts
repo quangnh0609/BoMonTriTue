@@ -1,6 +1,7 @@
 import 'server-only';
 import {ticketTeamNames} from './ticket-team-names';
 import {copyBettingSql} from './copy-betting';
+import {orderCopyTickets} from './ticket-report-order';
 import {validDecimal} from './decimal';
 import {odds,gameOdds,scoreFields} from './domain';
 import {completeEsportResults} from './esport-end-game';
@@ -112,7 +113,7 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'payment-delete':await ownerPayment(user,id(b.id));await query('DELETE FROM bmt.bet_payment WHERE id=@id',{id:id(b.id)});return {ok:true};
   case 'copy':{
    const target=b.user_id==null?user.id:id(b.user_id);
-   return query(copyBettingSql,{target});
+   return orderCopyTickets(await query(copyBettingSql,{target}));
   }
   case 'copy-save':{
    const target=b.user_id==null?user.id:id(b.user_id);if(target!==user.id)requireAdmin(user);

@@ -18,8 +18,8 @@ test('copy list shows the football market and line instead of its internal code'
   const rows=(await db.query<{code:string;code_name:string;match_name:string;money:string}>(copyBettingSql.replace('@target','$1'),[1])).rows;
   assert.equal(rows.length,2);
   assert.equal(rows.find(r=>r.code==='23.O')?.code_name,'FT. Tài 2.75 bàn');
-  assert.match(rows.find(r=>r.code==='33.W')!.code_name,/^FT\. AWAY \+0.50\s+bàn$/);
-  assert.equal(rows[0].match_name,'HOME vs AWAY');
+  assert.match(rows.find(r=>r.code==='33.W')!.code_name,/^FT\. Away \+0.50\s+bàn$/);
+  assert.equal(rows[0].match_name,'Home vs Away');
   assert.equal(rows[0].money,'50000');
   // PostgreSQL NUMERIC(19,4) returns strings; unchanged amounts must pass
   // the same validation used by copy-save before reaching save_ticket.
