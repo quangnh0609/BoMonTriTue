@@ -11,7 +11,17 @@ const rateGroups=[['ou','Tài Kill','ou_line','ou_over_win','ou_under_win'],['hc
 const pairs=[['first_dragon','Rồng đầu'],['first','Mạng đầu'],['third','3 mạng đầu'],['five','5 mạng đầu'],['ten','10 mạng đầu'],['win','Win']];
 const dragons=[['tech','Công nghệ'],['chemtech','Hóa kỹ'],['wind','Gió'],['water','Nước'],['fire','Lửa'],['earth','Đất']];
 export function EsportOddsFields({values:v}:{values:Row}){
- const [active,setActive]=useState(6),[rates,setRates]=useState(false),[games,setGames]=useState<Row[]>(()=>Array.from({length:6},(_,i)=>({...v.games?.find((g:Row)=>Number(g.game_no)===i+1)})));
+ const [active,setActive]=useState(6),[rates,setRates]=useState(false),[games,setGames]=useState<Row[]>(()=>Array.from({length:6},(_,i)=>{
+  const existing=v.games?.find((g:Row)=>Number(g.game_no)===i+1);
+  if(v.edit||v.games?.length)return {...existing};
+  const defaults:Row={};
+  for(const [,, ,over,under] of rateGroups.filter((_,group)=>i!==5||group<2)){
+   defaults[over]=0.9;defaults[under]=0.9;
+  }
+  if(i!==5)for(const [key] of pairs){defaults[`${key}_home_win`]=0.9;defaults[`${key}_way_win`]=0.9;}
+  if(i===0)for(const [key] of dragons)defaults[`first_dragon_${key}_win`]=5.5;
+  return defaults;
+ }));
  function field(index:number,key:string,title:string,line=false){const name=`game:${index}:${key}`;return <label className="field"><span>{title}</span>{line?<LinePicker name={name} aria-label={`${index===5?'BO x':`Game ${index+1}`} ${title}`} value={games[index][key]??''} onValueChange={value=>setGames(current=>current.map((g,i)=>i===index?{...g,[key]:value}:g))}/>:<NumericInput name={name} aria-label={`${index===5?'BO x':`Game ${index+1}`} ${title}`} step="any" value={games[index][key]??''} onChange={e=>setGames(current=>current.map((g,i)=>i===index?{...g,[key]:e.target.value}:g))}/>}</label>;}
  return <div className="esport-odds-editor"><div className="game-tabs" role="tablist" aria-label="Game">{[6,1,2,3,4,5].map(no=><button type="button" role="tab" aria-selected={active===no} key={no} onClick={()=>setActive(no)}>{no===6?'BO x':`Game ${no}`}</button>)}</div><div className="game-tools"><button type="button" className="rate-toggle" onClick={()=>setRates(!rates)}>Rate</button>{active>1&&active<6&&<button type="button" className="small" onClick={()=>setGames(current=>current.map((g,i)=>i===active-1?{...current[0]}:g))}><i aria-hidden="true" className="fa-solid fa-copy"/> Copy Game 1</button>}</div>{games.map((game,index)=>{const bo=index===5;return <div key={index} role="tabpanel" hidden={active!==index+1} className="game-panel">{rateGroups.filter((_,i)=>!bo||i<2).map(([group,title,line,over,under],i)=><div className="market-editor-row" key={group}>{field(index,line,bo?(i===0?'Tài game':'Game đội 1'):title,i<3)}<div hidden={!rates}>{field(index,over,i===0||i===2||i===3?'Rate Tài':'Rate Đội 1')}</div><div hidden={!rates}>{field(index,under,i===0||i===2||i===3?'Rate Xỉu':'Rate Đội 2')}</div></div>)}{!bo&&<>{pairs.map(([key,title])=><div className="pair-editor-row" key={key}>{field(index,`${key}_home_win`,`${title} - Đội 1`)}{field(index,`${key}_way_win`,`${title} - Đội 2`)}</div>)}<div className="pair-editor-row">{dragons.map(([key,title])=><div key={key}>{field(index,`first_dragon_${key}_win`,`Rồng đầu ${title.toLowerCase()}`)}</div>)}</div></>}</div>;})}</div>;
 }

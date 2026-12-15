@@ -1,7 +1,7 @@
 :root {
   font-family:Arial,Helvetica,sans-serif;
-  color:#1f2937;
-  background:#f1f5f9;
+  color:var(--text,#1f2937);
+  background:var(--canvas,#f1f5f9);
   font-size:16px
 }
 * {
@@ -31,11 +31,11 @@ button:disabled {
   cursor:wait
 }
 input,select {
-  border:1px solid #d1d5db;
+  border:1px solid var(--border-strong,#d1d5db);
   border-radius:6px;
   padding:8px;
-  background:#fff;
-  color:#1f2937;
+  background:var(--surface,#fff);
+  color:var(--text,#1f2937);
   min-width:0
 }
 input:focus,select:focus {
@@ -71,8 +71,8 @@ a {
 .topbar {
   height:64px;
   flex-shrink:0;
-  background:#fff;
-  border-bottom:1px solid #e5e7eb;
+  background:var(--surface,#fff);
+  border-bottom:1px solid var(--border,#e5e7eb);
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -84,18 +84,18 @@ a {
   display:flex;
   align-items:center;
   font-weight:700;
-  color:#4b5563
+  color:var(--muted,#4b5563)
 }
 .breadcrumb-home {
   display:flex;
   align-items:center;
   gap:8px;
-  color:#2563eb!important;
+  color:var(--blue-text,#2563eb)!important;
   padding:0!important
 }
 .separator {
   font-weight:300;
-  color:#d1d5db;
+  color:var(--border-strong,#d1d5db);
   margin:0 12px
 }
 .account {
@@ -127,8 +127,8 @@ a {
 aside {
   width:256px;
   flex:none;
-  background:#fff;
-  border-right:1px solid #e5e7eb;
+  background:var(--surface,#fff);
+  border-right:1px solid var(--border,#e5e7eb);
   box-shadow:0 1px 2px #0000000d;
   overflow-y:auto;
   z-index:40
@@ -148,7 +148,7 @@ aside nav button {
   border-radius:0;
   border-right:4px solid transparent;
   background:transparent;
-  color:#1f2937;
+  color:var(--text,#1f2937);
   font-size:16px;
   font-weight:700;
   min-height:48px
@@ -157,21 +157,21 @@ aside nav button i {
   width:20px;
   text-align:center;
   margin-right:12px;
-  color:#000
+  color:var(--black,#000)
 }
 aside nav button:hover {
-  background:#f9fafb
+  background:var(--soft-gray,#f9fafb)
 }
 aside nav button.active {
-  background:#eff6ff;
-  color:#1d4ed8;
+  background:var(--blue-soft,#eff6ff);
+  color:var(--blue-strong,#1d4ed8);
   border-right-color:#1d4ed8
 }
 .nav-bottom {
   margin-top:auto
 }
 .content {
-  background:#f8fafc;
+  background:var(--soft,#f8fafc);
   flex:1;
   min-width:0;
   overflow:auto
@@ -181,11 +181,11 @@ aside nav button.active {
 }
 .ghost {
   background:transparent;
-  color:#6b7280;
+  color:var(--muted-secondary,#6b7280);
   padding:8px
 }
 .ghost:hover {
-  background:#f3f4f6
+  background:var(--hover,#f3f4f6)
 }
 .sidebar-shade {
   display:none
@@ -202,7 +202,7 @@ aside nav button.active {
 }
 .list-heading>button {
   font-size:12px;
-  border:2px solid white;
+  border:2px solid var(--surface,white);
   box-shadow:0 10px 15px -3px #0002;
   border-radius:12px;
   padding:10px 16px
@@ -211,24 +211,24 @@ aside nav button.active {
   margin-right:8px
 }
 .filter {
-  background:#fff;
-  border-bottom:1px solid #e5e7eb
+  background:var(--surface,#fff);
+  border-bottom:1px solid var(--border,#e5e7eb)
 }
 .filter-toggle {
   width:100%;
   display:flex;
   justify-content:space-between;
   padding:24px;
-  background:#fff;
-  color:#374151;
+  background:var(--surface,#fff);
+  color:var(--text-secondary,#374151);
   font-size:14px;
   border-radius:0
 }
 .filter-toggle:hover {
-  background:#f9fafb
+  background:var(--soft-gray,#f9fafb)
 }
 .filter-toggle span i {
-  color:#2563eb;
+  color:var(--blue-text,#2563eb);
   margin-right:8px
 }
 .filter-body {
@@ -248,7 +248,7 @@ aside nav button.active {
 .field>span {
   font-size:12px;
   font-weight:700;
-  color:#374151
+  color:var(--text-secondary,#374151)
 }
 .field input,.field select {
   width:100%
@@ -261,7 +261,7 @@ aside nav button.active {
   font-weight:700
 }
 .filter fieldset {
-  border:1px solid #e5e7eb;
+  border:1px solid var(--border,#e5e7eb);
   border-radius:8px;
   padding:8px;
   font-size:14px;
@@ -290,8 +290,8 @@ aside nav button.active {
   gap:16px
 }
 .match-card {
-  background:#fff;
-  border:1px solid #e5e7eb;
+  background:var(--surface,#fff);
+  border:1px solid var(--border,#e5e7eb);
   border-radius:12px;
   box-shadow:0 4px 6px -1px #0000001a;
   padding:16px;
@@ -300,19 +300,19 @@ aside nav button.active {
   align-self:start
 }
 .match-card.status-1 {
-  color:#dc2626
+  color:var(--red-text,#dc2626)
 }
 .match-card.status-2 {
-  color:#15803d
+  color:var(--green-text,#15803d)
 }
 .match-card.status-3 {
-  color:#c026d3
+  color:var(--pink-text,#c026d3)
 }
 .match-card.status-4 {
-  color:#4b5563
+  color:var(--muted,#4b5563)
 }
 .match-card.status-5 {
-  color:#6b7280
+  color:var(--muted-secondary,#6b7280)
 }
 .card-line {
   display:flex;
@@ -323,8 +323,8 @@ aside nav button.active {
   line-height:1.4
 }
 .host {
-  background:#f3f4f6;
-  border:1px solid #e5e7eb;
+  background:var(--hover,#f3f4f6);
+  border:1px solid var(--border,#e5e7eb);
   border-radius:4px;
   padding:2px 8px;
   font-size:12px;
@@ -379,8 +379,8 @@ aside nav button.active {
   background:#dc2626
 }
 .panel {
-  background:#fff;
-  border:1px solid #e5e7eb;
+  background:var(--surface,#fff);
+  border:1px solid var(--border,#e5e7eb);
   border-radius:12px;
   overflow:hidden;
   box-shadow:0 4px 6px -1px #0000001a
@@ -396,36 +396,36 @@ table {
   text-align:left
 }
 th {
-  background:#f1f5f9;
+  background:var(--canvas,#f1f5f9);
   padding:10px 16px;
   font-weight:700;
-  color:#4b5563;
+  color:var(--muted,#4b5563);
   white-space:nowrap;
-  border-bottom:1px solid #e5e7eb
+  border-bottom:1px solid var(--border,#e5e7eb)
 }
 td {
   padding:10px 16px;
-  border-bottom:1px solid #f1f5f9;
+  border-bottom:1px solid var(--canvas,#f1f5f9);
   line-height:1.5
 }
 tbody tr:nth-child(even) {
-  background:#ffffe0
+  background:var(--yellow-soft,#ffffe0)
 }
 tbody tr:hover {
-  background:#f8fafc
+  background:var(--soft,#f8fafc)
 }
 .number {
   text-align:right;
   font-weight:700
 }
 .positive {
-  color:#16a34a
+  color:var(--green-bright,#16a34a)
 }
 .negative {
-  color:#dc2626
+  color:var(--red-text,#dc2626)
 }
 .blue {
-  color:#1d4ed8
+  color:var(--blue-strong,#1d4ed8)
 }
 .odds-table {
   font-size:16px;
@@ -502,14 +502,14 @@ tbody tr:hover {
   text-transform:uppercase;
   font-size:20px;
   padding:16px;
-  border-bottom:1px solid #e5e7eb;
+  border-bottom:1px solid var(--border,#e5e7eb);
   flex:none
 }
 .upcoming h2 {
-  color:#dc2626
+  color:var(--red-text,#dc2626)
 }
 .ranking h2 {
-  color:#1d4ed8
+  color:var(--blue-strong,#1d4ed8)
 }
 .home-scroll {
   overflow:auto;
@@ -529,15 +529,15 @@ tbody tr:hover {
 }
 .bet-item {
   padding:12px 16px;
-  border-bottom:2px solid #f1f5f9;
+  border-bottom:2px solid var(--canvas,#f1f5f9);
   font-weight:700
 }
 .bet-item:nth-child(even) {
-  background:#ffffe0
+  background:var(--yellow-soft,#ffffe0)
 }
 .bet-item h3 {
   text-align:center;
-  color:#dc2626;
+  color:var(--red-text,#dc2626);
   text-transform:uppercase;
   font-size:16px;
   margin:4px 0
@@ -547,8 +547,8 @@ tbody tr:hover {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px;
-  background:#f8fafc;
-  border-bottom:1px solid #e5e7eb;
+  background:var(--soft,#f8fafc);
+  border-bottom:1px solid var(--border,#e5e7eb);
   padding:8px
 }
 .ticket-filters select {
@@ -565,7 +565,7 @@ tbody tr:hover {
 }
 .market-chips span {
   border:1px solid currentColor;
-  background:#f9fafb;
+  background:var(--soft-gray,#f9fafb);
   padding:2px 8px;
   border-radius:4px;
   font-size:14px
@@ -592,11 +592,11 @@ tbody tr:hover {
   display:flex;
   align-items:center;
   justify-content:center;
-  background:#f1f5f9;
+  background:var(--canvas,#f1f5f9);
   padding:16px
 }
 .login-card {
-  background:#fff;
+  background:var(--surface,#fff);
   width:448px;
   max-width:100%;
   padding:40px;
@@ -605,9 +605,9 @@ tbody tr:hover {
 }
 .login-card h2 {
   font-size:24px;
-  color:#1f2937;
+  color:var(--text,#1f2937);
   text-align:center;
-  border-bottom:1px solid #e5e7eb;
+  border-bottom:1px solid var(--border,#e5e7eb);
   padding-bottom:16px;
   margin-bottom:32px
 }
@@ -617,7 +617,7 @@ tbody tr:hover {
 }
 .login-card .field>span {
   font-size:14px;
-  color:#4b5563;
+  color:var(--muted,#4b5563);
   font-weight:600
 }
 .login-card input {
@@ -635,7 +635,7 @@ tbody tr:hover {
   min-height:100dvh;
   display:grid;
   place-items:center;
-  color:#6b7280
+  color:var(--muted-secondary,#6b7280)
 }
 .error,.notice {
   padding:12px 16px;
@@ -644,12 +644,12 @@ tbody tr:hover {
   font-size:14px
 }
 .error {
-  background:#fef2f2;
-  color:#dc2626
+  background:var(--red-soft,#fef2f2);
+  color:var(--red-text,#dc2626)
 }
 .notice {
-  background:#f0fdf4;
-  color:#15803d
+  background:var(--green-soft,#f0fdf4);
+  color:var(--green-text,#15803d)
 }
 .login-card .error {
   margin:0 0 16px
@@ -665,7 +665,7 @@ tbody tr:hover {
   z-index:60
 }
 .dialog {
-  background:#fff;
+  background:var(--surface,#fff);
   max-height:90dvh;
   display:flex;
   flex-direction:column;
@@ -674,7 +674,7 @@ tbody tr:hover {
   width:672px;
   max-width:100%;
   overflow:hidden;
-  border:1px solid #e5e7eb
+  border:1px solid var(--border,#e5e7eb)
 }
 .dialog-head {
   background:linear-gradient(to right,#2563eb,#1d4ed8);
@@ -717,7 +717,7 @@ tbody tr:hover {
 }
 .dialog-footer {
   text-align:right;
-  border-top:1px solid #e5e7eb;
+  border-top:1px solid var(--border,#e5e7eb);
   padding:16px 0 0;
   margin-top:16px
 }
@@ -725,7 +725,7 @@ tbody tr:hover {
   font-size:12px
 }
 .dialog details {
-  border-top:1px solid #e5e7eb;
+  border-top:1px solid var(--border,#e5e7eb);
   padding:12px 0
 }
 .dialog summary {
@@ -739,7 +739,7 @@ tbody tr:hover {
   justify-content:space-between;
   gap:12px;
   padding:8px 0;
-  border-bottom:1px solid #e5e7eb;
+  border-bottom:1px solid var(--border,#e5e7eb);
   font-weight:700
 }
 .ticket-line input {
@@ -759,7 +759,7 @@ tbody tr:hover {
   height:6px
 }
 ::-webkit-scrollbar-thumb {
-  background:#cbd5e1;
+  background:var(--border-muted,#cbd5e1);
   border-radius:10px
 }
 @media(max-width:1023px) {
@@ -923,12 +923,12 @@ tbody tr:hover {
 }
 .odds-editor td {
   padding:4px;
-  border-right:1px solid #e5e7eb
+  border-right:1px solid var(--border,#e5e7eb)
 }
 .odds-editor td:first-child {
   text-align:right;
   padding:8px;
-  color:#6b7280;
+  color:var(--muted-secondary,#6b7280);
   font-weight:700
 }
 .odds-editor input {
@@ -940,8 +940,8 @@ tbody tr:hover {
   font-size:12px
 }
 .odds-editor th:last-child {
-  background:#eff6ff;
-  color:#1d4ed8
+  background:var(--blue-soft,#eff6ff);
+  color:var(--blue-strong,#1d4ed8)
 }
 .login-options {
   display:grid;
@@ -952,7 +952,7 @@ tbody tr:hover {
   display:flex;
   align-items:center;
   gap:8px;
-  color:#4b5563;
+  color:var(--muted,#4b5563);
   font-size:14px;
   cursor:pointer
 }
@@ -968,8 +968,8 @@ tbody tr:hover {
   min-width:260px;
   flex:1;
   padding:8px;
-  background:#f8fafc;
-  border:1px solid #e2e8f0;
+  background:var(--soft,#f8fafc);
+  border:1px solid var(--border-slate,#e2e8f0);
   border-radius:8px
 }
 .print-odds section>strong {
@@ -977,21 +977,21 @@ tbody tr:hover {
   text-align:center;
   font-size:13px;
   margin-bottom:6px;
-  color:#334155
+  color:var(--slate,#334155)
 }
 .print-odds .market-chips {
   margin:4px 0
 }
 .print-odds .market-chips span {
   font-size:14px;
-  color:#334155
+  color:var(--slate,#334155)
 }
 /* Home odds and report grids follow home.aspx. */
 .print-odds {
   display:block;
   margin-top:6px;
   padding-top:6px;
-  border-top:1px solid #e2e8f0;
+  border-top:1px solid var(--border-slate,#e2e8f0);
   max-height:220px;
   overflow-y:auto;
   padding-right:4px
@@ -1008,7 +1008,7 @@ tbody tr:hover {
 }
 .print-odds section>strong {
   text-align:left;
-  color:#15803d;
+  color:var(--green-text,#15803d);
   font-size:12px;
   line-height:16px;
   font-weight:800;
@@ -1029,8 +1029,8 @@ tbody tr:hover {
   padding:4px 7px;
   border-radius:4px;
   border:1px solid #22c55e;
-  background:#fff;
-  color:#000;
+  background:var(--surface,#fff);
+  color:var(--black,#000);
   font-size:15px;
   font-weight:700;
   line-height:18px;
@@ -1055,7 +1055,7 @@ tbody tr:hover {
 .bet-item .esport-games {
   margin-top:6px;
   padding-top:6px;
-  border-top:1px solid #e2e8f0;
+  border-top:1px solid var(--border-slate,#e2e8f0);
   max-height:220px;
   overflow:auto
 }
@@ -1066,15 +1066,15 @@ tbody tr:hover {
   max-width:1152px;
   margin:auto;
   padding:0;
-  background:#fff;
-  border:1px solid #e5e7eb;
+  background:var(--surface,#fff);
+  border:1px solid var(--border,#e5e7eb);
   border-radius:8px;
   box-shadow:0 4px 6px -1px #0002;
   overflow:hidden
 }
 .section-teams .list-heading,.section-seasons .list-heading,.section-payments .list-heading {
   padding:16px 20px;
-  border-bottom:1px solid #e5e7eb;
+  border-bottom:1px solid var(--border,#e5e7eb);
   margin:0
 }
 .section-teams .list-heading button,.section-seasons .list-heading button {
@@ -1095,7 +1095,7 @@ tbody tr:hover {
 }
 .section-teams .toolbar,.section-seasons .toolbar {
   padding:16px;
-  border-bottom:1px solid #e5e7eb;
+  border-bottom:1px solid var(--border,#e5e7eb);
   justify-content:flex-end
 }
 .section-teams .toolbar input,.section-seasons .toolbar input {
@@ -1124,7 +1124,7 @@ tbody tr:hover {
   vertical-align:top
 }
 .catalog-table tr,.catalog-table tr:nth-child(even) {
-  background:#fff
+  background:var(--surface,#fff)
 }
 .catalog-table .actions {
   justify-content:flex-start;
@@ -1133,8 +1133,8 @@ tbody tr:hover {
   flex-wrap:nowrap
 }
 .catalog-table .small {
-  background:#fff;
-  color:#2563eb;
+  background:var(--surface,#fff);
+  color:var(--blue-text,#2563eb);
   border:1px solid #dbeafe;
   font-size:12px;
   height:36px;
@@ -1143,23 +1143,23 @@ tbody tr:hover {
 }
 .catalog-table .catalog-toggle {
   color:#b45309;
-  border-color:#e5e7eb
+  border-color:var(--border,#e5e7eb)
 }
 .catalog-code {
-  color:#047857;
+  color:var(--emerald-text,#047857);
   font-weight:700;
   margin-bottom:8px
 }
 .catalog-name {
-  color:#374151;
+  color:var(--text-secondary,#374151);
   margin-bottom:8px
 }
 .catalog-state {
   display:inline-flex;
   padding:4px 8px;
   border-radius:4px;
-  background:#eff6ff;
-  color:#1d4ed8;
+  background:var(--blue-soft,#eff6ff);
+  color:var(--blue-strong,#1d4ed8);
   font-weight:700;
   font-size:12px
 }
@@ -1200,8 +1200,8 @@ tbody tr:hover {
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
   padding:12px 16px;
-  background:#fff;
-  border-bottom:1px solid #e5e7eb
+  background:var(--surface,#fff);
+  border-bottom:1px solid var(--border,#e5e7eb)
 }
 .copy-selectors .field {
   margin:0;
@@ -1233,8 +1233,8 @@ tbody tr:hover {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  border-bottom:1px solid #e5e7eb;
-  background:#f9fafb
+  border-bottom:1px solid var(--border,#e5e7eb);
+  background:var(--soft-gray,#f9fafb)
 }
 .copy-heading h4 {
   font-size:14px;
@@ -1300,7 +1300,7 @@ tbody tr:hover {
   color:#f00
 }
 .match-card.status-2 {
-  color:#15803d
+  color:var(--green-text,#15803d)
 }
 .match-card .odds-table td {
   padding-top:8px;
@@ -1378,9 +1378,9 @@ tbody tr:hover {
   padding:12px 24px
 }
 .dialog-footer .cancel {
-  background:#fff;
-  color:#4b5563;
-  border:2px solid #d1d5db;
+  background:var(--surface,#fff);
+  color:var(--muted,#4b5563);
+  border:2px solid var(--border-strong,#d1d5db);
   padding:10px 24px
 }
 .dialog.match-save .form-grid>.field>span {
@@ -1391,21 +1391,21 @@ tbody tr:hover {
 }
 .dialog.match-save .form-grid>.field input,.dialog.match-save .form-grid>.field select {
   height:36px;
-  background:#f9fafb
+  background:var(--soft-gray,#f9fafb)
 }
 .dialog.match-save .form-grid>.field:nth-child(3) select {
   border:2px solid #dbeafe;
   text-align:right;
-  background:white
+  background:var(--surface,white)
 }
 .dialog.match-save .form-grid>.field:nth-child(4) select {
   border:2px solid #dbeafe;
-  background:white
+  background:var(--surface,white)
 }
 .dialog.match-save .odds-editor {
   width:100%;
   min-width:0;
-  border:1px solid #e5e7eb;
+  border:1px solid var(--border,#e5e7eb);
   border-radius:8px
 }
 .dialog.match-save .popup-fields {
@@ -1426,8 +1426,8 @@ tbody tr:hover {
 }
 .dialog.match-save .odds-editor td {
   height:35px;
-  border-bottom:1px solid #e5e7eb;
-  background:#fff
+  border-bottom:1px solid var(--border,#e5e7eb);
+  background:var(--surface,#fff)
 }
 .dialog.match-save .odds-editor th {
   font-size:12px;
@@ -1500,7 +1500,7 @@ tbody tr:hover {
   transform:translateY(-50%);
   pointer-events:none;
   font-size:10px;
-  color:#64748b
+  color:var(--slate-soft,#64748b)
 }
 .odds-input input[list] {
   padding-right:24px
@@ -1511,19 +1511,19 @@ tbody tr:hover {
 /* Searchable catalogs and the same seven-row quarter-line picker as IIS. */
 .search-select,.line-picker{position:relative;min-width:0;width:100%}
 .search-select>input:not([type=hidden]),.line-picker>input{width:100%;padding-right:26px}
-.control-chevron{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;color:#64748b}
+.control-chevron{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--slate-soft,#64748b)}
 .line-picker>input{cursor:pointer}
-.input-popup{position:fixed;z-index:10000;background:white;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 28px #0003;overflow:hidden;color:#1f2937;font:16px Arial,sans-serif}
-.input-popup .popup-clear{display:block;width:100%;height:36px;border:0;border-bottom:1px solid #e2e8f0;border-radius:0;background:#f8fafc;color:#1f2937;padding:0 8px;font-size:14px;font-weight:400}
+.input-popup{position:fixed;z-index:10000;background:var(--surface,white);border:1px solid var(--border-muted,#cbd5e1);border-radius:10px;box-shadow:0 8px 28px #0003;overflow:hidden;color:var(--text,#1f2937);font:16px Arial,sans-serif}
+.input-popup .popup-clear{display:block;width:100%;height:36px;border:0;border-bottom:1px solid var(--border-slate,#e2e8f0);border-radius:0;background:var(--soft,#f8fafc);color:var(--text,#1f2937);padding:0 8px;font-size:14px;font-weight:400}
 .line-options{height:224px;overflow-y:auto;overscroll-behavior:contain;padding:96px 0;box-sizing:border-box;touch-action:pan-y}
 .line-options [role=option]{height:32px;line-height:32px;text-align:center;cursor:pointer;font-weight:600}
-.line-options [aria-selected=true],.search-options [data-highlighted=true]{background:#dbeafe;color:#1d4ed8}
+.line-options [aria-selected=true],.search-options [data-highlighted=true]{background:#dbeafe;color:var(--blue-strong,#1d4ed8)}
 .search-options [role=listbox]{max-height:224px;overflow:auto;overscroll-behavior:contain}
 .search-options [role=option]{padding:8px 12px;cursor:pointer;font-weight:700;display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.search-options small{font-size:12px;color:#64748b;font-weight:400}
-.popup-empty{padding:16px;font-size:14px;color:#64748b}
-.dialog.match-save .form-grid>.field:nth-child(3) .search-select>input{border:2px solid #dbeafe;text-align:right;background:white}
-.dialog.match-save .form-grid>.field:nth-child(4) .search-select>input{border:2px solid #dbeafe;background:white}
+.search-options small{font-size:12px;color:var(--slate-soft,#64748b);font-weight:400}
+.popup-empty{padding:16px;font-size:14px;color:var(--slate-soft,#64748b)}
+.dialog.match-save .form-grid>.field:nth-child(3) .search-select>input{border:2px solid #dbeafe;text-align:right;background:var(--surface,white)}
+.dialog.match-save .form-grid>.field:nth-child(4) .search-select>input{border:2px solid #dbeafe;background:var(--surface,white)}
 @media(max-width:1023px){
   /* Safari must not zoom fields with small text when the native keyboard opens. */
   input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,
@@ -1534,85 +1534,85 @@ tbody tr:hover {
 /* Original modal structures: BO tabs, result matrices, ticket and account panels. */
 .dialog.esport-save,.dialog.esport-result{width:768px;max-height:95dvh}.dialog.esport-save .dialog-head,.dialog.esport-result .dialog-head{background:linear-gradient(to right,#9333ea,#7e22ce)}
 .dialog.champion-save,.dialog.champion-result,.dialog.payment-save,.dialog.catalog-save{width:512px}.dialog.ticket{width:896px}.dialog.ticket-list .dialog-head{background:linear-gradient(to right,#eab308,#ca8a04)}.dialog.match-result .dialog-head{background:linear-gradient(to right,#a855f7,#9333ea)}
-.dialog.payment-save .dialog-head,.dialog.catalog-save .dialog-head{background:#fff;color:#1f2937;border-bottom:1px solid #e5e7eb}.dialog.payment-save .dialog-head>.ghost,.dialog.catalog-save .dialog-head>.ghost{color:#6b7280}
-.game-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:sticky;top:-20px;background:#fff;z-index:2;border-bottom:1px solid #d1d5db;padding-top:8px}.game-tabs button{background:#f3f4f6;color:#6b7280;border-radius:6px 6px 0 0;font-size:12px;padding:10px 2px;white-space:nowrap}.game-tabs button[aria-selected=true]{background:#9333ea;color:#fff}.game-tools{display:flex;gap:8px;padding:8px 0}.game-panel[hidden]{display:none}.market-editor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair-editor-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pair-editor-row .field,.market-editor-row .field{margin-bottom:8px}.game-panel{max-height:52dvh;overflow:auto;padding-right:4px}.game-panel .field>span{font-size:11px}.end-game{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;font-weight:700}
-.result-grid{table-layout:fixed;border:1px solid #d1d5db}.result-grid td,.result-grid th{padding:8px;border:1px solid #e5e7eb}.result-grid td:first-child{text-align:right;color:#4b5563;background:#fff7ed;font-weight:700}.result-grid td input:not([type=radio]){width:100%;text-align:right;font-weight:700}.result-grid th{text-align:center}.result-grid td label{display:flex;justify-content:center;gap:8px}.clear-results{margin-top:16px}
-.champion-editor>button{margin-bottom:8px}.champion-editor table{table-layout:fixed;border:1px solid #e5e7eb}.champion-editor th:last-child{width:40px}.champion-editor th:nth-child(2){width:100px}.champion-editor td{padding:8px}.champion-editor input{width:100%}.champion-editor .ghost{padding:6px}.champion-results td,.champion-results th{text-align:center}.champion-results td:first-child{text-align:left}
+.dialog.payment-save .dialog-head,.dialog.catalog-save .dialog-head{background:var(--surface,#fff);color:var(--text,#1f2937);border-bottom:1px solid var(--border,#e5e7eb)}.dialog.payment-save .dialog-head>.ghost,.dialog.catalog-save .dialog-head>.ghost{color:var(--muted-secondary,#6b7280)}
+.game-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:sticky;top:-20px;background:var(--surface,#fff);z-index:2;border-bottom:1px solid var(--border-strong,#d1d5db);padding-top:8px}.game-tabs button{background:var(--hover,#f3f4f6);color:var(--muted-secondary,#6b7280);border-radius:6px 6px 0 0;font-size:12px;padding:10px 2px;white-space:nowrap}.game-tabs button[aria-selected=true]{background:#9333ea;color:#fff}.game-tools{display:flex;gap:8px;padding:8px 0}.game-panel[hidden]{display:none}.market-editor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair-editor-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pair-editor-row .field,.market-editor-row .field{margin-bottom:8px}.game-panel{max-height:52dvh;overflow:auto;padding-right:4px}.game-panel .field>span{font-size:11px}.end-game{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;font-weight:700}
+.result-grid{table-layout:fixed;border:1px solid var(--border-strong,#d1d5db)}.result-grid td,.result-grid th{padding:8px;border:1px solid var(--border,#e5e7eb)}.result-grid td:first-child{text-align:right;color:var(--muted,#4b5563);background:#fff7ed;font-weight:700}.result-grid td input:not([type=radio]){width:100%;text-align:right;font-weight:700}.result-grid th{text-align:center}.result-grid td label{display:flex;justify-content:center;gap:8px}.clear-results{margin-top:16px}
+.champion-editor>button{margin-bottom:8px}.champion-editor table{table-layout:fixed;border:1px solid var(--border,#e5e7eb)}.champion-editor th:last-child{width:40px}.champion-editor th:nth-child(2){width:100px}.champion-editor td{padding:8px}.champion-editor input{width:100%}.champion-editor .ghost{padding:6px}.champion-results td,.champion-results th{text-align:center}.champion-results td:first-child{text-align:left}
 .money-stepper{display:flex;align-items:center;gap:4px}.money-stepper input{width:120px;min-width:0;text-align:right;font-weight:700;font-size:16px}.money-stepper button{padding:4px 10px;border-radius:4px}.ticket-entry table{table-layout:fixed}.ticket-entry table th:first-child{width:65%}.ticket-entry td{font-weight:700;padding:8px 12px;white-space:pre-line}.ticket-ledger .ticket-description{white-space:pre-line;font-weight:700}.ticket-ledger .ledger-actions{width:96px;min-width:60px;padding:6px}.ledger-actions button{padding:4px;color:inherit!important;background:transparent!important}.ledger-total td{font-weight:700}.ticket-ledger th{background:#1d4ed8;color:white;text-align:center}.ticket-ledger td{font-weight:700;font-size:16px}.ticket-list-title{font-weight:700;text-align:center;margin-bottom:12px}
-.payment-history .actions{justify-content:flex-start;gap:4px;margin:0}.payment-history .ghost{border:1px solid #dbeafe;color:#2563eb;background:white}.payment-history .danger{color:#dc2626;border-color:#fee2e2}.payment-history tr{cursor:pointer}.payment-history .payment-date td{background:#eef2ff;color:#4b5563;font-size:12px}.payment-history th:first-child{width:90px}.payment-history td{font-size:14px;font-weight:700}.payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-.catalog-state.used{background:#fef3c7;color:#b45309;margin-left:8px}.catalog-state.unused{background:#f3f4f6;color:#4b5563;margin-left:8px}.cutoff-settings{padding:24px;border-bottom:1px solid #e5e7eb}.cutoff-settings h2{color:#1e40af;font-size:16px;margin-bottom:12px}.cutoff-settings p{font-size:14px;margin-bottom:12px}.cutoff-form{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}.cutoff-form .field{margin:0}.cutoff-form .field:nth-child(2){flex:1}.cutoff-settings h3{font-size:16px;margin-bottom:12px}.cutoff-settings table th,.cutoff-settings table td{font-size:13px;padding:10px;text-align:left;width:auto}.settings-panel .cutoff-settings input{font-size:16px}
+.payment-history .actions{justify-content:flex-start;gap:4px;margin:0}.payment-history .ghost{border:1px solid #dbeafe;color:var(--blue-text,#2563eb);background:var(--surface,white)}.payment-history .danger{color:var(--red-text,#dc2626);border-color:#fee2e2}.payment-history tr{cursor:pointer}.payment-history .payment-date td{background:#eef2ff;color:var(--muted,#4b5563);font-size:12px}.payment-history th:first-child{width:90px}.payment-history td{font-size:14px;font-weight:700}.payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.catalog-state.used{background:#fef3c7;color:#b45309;margin-left:8px}.catalog-state.unused{background:var(--hover,#f3f4f6);color:var(--muted,#4b5563);margin-left:8px}.cutoff-settings{padding:24px;border-bottom:1px solid var(--border,#e5e7eb)}.cutoff-settings h2{color:#1e40af;font-size:16px;margin-bottom:12px}.cutoff-settings p{font-size:14px;margin-bottom:12px}.cutoff-form{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}.cutoff-form .field{margin:0}.cutoff-form .field:nth-child(2){flex:1}.cutoff-settings h3{font-size:16px;margin-bottom:12px}.cutoff-settings table th,.cutoff-settings table td{font-size:13px;padding:10px;text-align:left;width:auto}.settings-panel .cutoff-settings input{font-size:16px}
 @media(max-width:767px){.ticket-entry table th:first-child{width:50%}.ticket-entry td{padding:8px;font-size:12px}.money-stepper input{width:100%;text-align:center}.money-stepper button{padding:4px 7px}.game-tabs{top:-16px}.game-tabs button{font-size:11px}.game-panel{max-height:48dvh}.cutoff-settings{padding:16px}.cutoff-form{display:grid;grid-template-columns:1fr}.ticket-ledger td{font-size:14px}.dialog.ticket .dialog-body{padding:12px}.ticket-ledger .ledger-actions{width:60px}}
-@media print{body{height:auto!important;overflow:visible!important;background:white!important}.topbar,aside,.sidebar-shade,.content,.dialog-head>.ghost,.dialog-footer,.ledger-actions,.notice,.error{display:none!important}.overlay{position:static!important;display:block!important;padding:0!important;background:white!important}.dialog{max-height:none!important;width:100%!important;border:0!important;box-shadow:none!important;overflow:visible!important}.dialog-body,.table-scroll{overflow:visible!important}.dialog-head{color:black!important;background:white!important}.shell,.shell-body{height:auto!important;display:block!important}.ticket-ledger table{font-size:12px}}
-.web-import-actions{display:flex;gap:8px;margin-right:auto}.web-import-actions button{font-size:12px;box-shadow:0 4px 6px #0002}.import-button{background:#059669}.web-import{width:1024px}.web-import.stage-source,.web-import.stage-filter{width:512px}.web-import .dialog-head{background:white;color:#1f2937}.web-import .dialog-head>.ghost{color:#6b7280}.source-buttons{display:grid;gap:12px}.source-buttons button{text-align:left;background:white;color:#1f2937;border:1px solid #d1d5db;padding:16px}.source-buttons button:hover{background:#eff6ff}.import-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 16px}.import-days label{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #e5e7eb;border-radius:6px;padding:8px 0}.import-leagues{max-height:224px;overflow:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px}.import-leagues label,.import-matches>label{display:flex;gap:8px;align-items:center;padding:8px}.import-matches{margin-top:12px;border:1px solid #e5e7eb;border-radius:8px;max-height:55dvh;overflow:auto}.import-matches label{border-bottom:1px solid #e5e7eb}.import-matches small,.import-preview small{display:block;color:#6b7280;margin-top:4px}.import-mapping{border-bottom:1px solid #e5e7eb;padding:12px 0}.import-mapping h3,.import-preview h3{font-size:16px;margin-bottom:12px}.import-preview{table-layout:fixed}.import-preview th:first-child{width:50px}.import-preview td{padding:8px}.import-preview input:not([type=checkbox]){width:100%}.import-progress{padding:12px;background:#eff6ff;color:#1d4ed8}.quota{font-size:12px;color:#6b7280}
+@media print{body{height:auto!important;overflow:visible!important;background:var(--surface,white)!important}.topbar,aside,.sidebar-shade,.content,.dialog-head>.ghost,.dialog-footer,.ledger-actions,.notice,.error{display:none!important}.overlay{position:static!important;display:block!important;padding:0!important;background:var(--surface,white)!important}.dialog{max-height:none!important;width:100%!important;border:0!important;box-shadow:none!important;overflow:visible!important}.dialog-body,.table-scroll{overflow:visible!important}.dialog-head{color:black!important;background:var(--surface,white)!important}.shell,.shell-body{height:auto!important;display:block!important}.ticket-ledger table{font-size:12px}}
+.web-import-actions{display:flex;gap:8px;margin-right:auto}.web-import-actions button{font-size:12px;box-shadow:0 4px 6px #0002}.import-button{background:#059669}.web-import{width:1024px}.web-import.stage-source,.web-import.stage-filter{width:512px}.web-import .dialog-head{background:var(--surface,white);color:var(--text,#1f2937)}.web-import .dialog-head>.ghost{color:var(--muted-secondary,#6b7280)}.source-buttons{display:grid;gap:12px}.source-buttons button{text-align:left;background:var(--surface,white);color:var(--text,#1f2937);border:1px solid var(--border-strong,#d1d5db);padding:16px}.source-buttons button:hover{background:var(--blue-soft,#eff6ff)}.import-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 16px}.import-days label{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--border,#e5e7eb);border-radius:6px;padding:8px 0}.import-leagues{max-height:224px;overflow:auto;border:1px solid var(--border-strong,#d1d5db);border-radius:8px;padding:8px}.import-leagues label,.import-matches>label{display:flex;gap:8px;align-items:center;padding:8px}.import-matches{margin-top:12px;border:1px solid var(--border,#e5e7eb);border-radius:8px;max-height:55dvh;overflow:auto}.import-matches label{border-bottom:1px solid var(--border,#e5e7eb)}.import-matches small,.import-preview small{display:block;color:var(--muted-secondary,#6b7280);margin-top:4px}.import-mapping{border-bottom:1px solid var(--border,#e5e7eb);padding:12px 0}.import-mapping h3,.import-preview h3{font-size:16px;margin-bottom:12px}.import-preview{table-layout:fixed}.import-preview th:first-child{width:50px}.import-preview td{padding:8px}.import-preview input:not([type=checkbox]){width:100%}.import-progress{padding:12px;background:var(--blue-soft,#eff6ff);color:var(--blue-strong,#1d4ed8)}.quota{font-size:12px;color:var(--muted-secondary,#6b7280)}
 @media(max-width:767px){.list-heading{flex-wrap:wrap}.web-import-actions{gap:4px}.web-import-actions button{padding:8px;font-size:11px}.web-import .dialog-body{padding:12px}.import-preview{min-width:650px}.web-import .dialog-footer button{padding:10px;font-size:12px}}
 .dialog.match-result .dialog-head{background:linear-gradient(to right,#16a34a,#15803d)}.payment-fields{grid-template-columns:1fr}.dialog.catalog-save .dialog-head h2,.dialog.payment-save .dialog-head h2{font-size:18px}
 .legacy-date-input{position:relative;min-width:0}.legacy-date-input>input:first-child{position:absolute;inset:0;opacity:0;width:100%;height:100%;z-index:1;cursor:pointer}.legacy-date-input>input:last-child{width:100%;pointer-events:none}.legacy-date-input:focus-within{outline:2px solid #3b82f6;border-radius:6px}
 .dialog.esport-save .dialog-footer>button:last-child,.dialog.esport-result .dialog-footer>button:last-child,.dialog.champion-result .dialog-footer>button:last-child{background:linear-gradient(to right,#9333ea,#7e22ce)}.dialog.champion-result .dialog-head{background:linear-gradient(to right,#9333ea,#7e22ce)}.dialog.ticket .dialog-footer>button:last-child,.dialog.catalog-save .dialog-footer>button:last-child{background:#2563eb}.dialog.payment-save .dialog-footer>button:last-child{background:#4f46e5}.dialog.champion-save .form-grid>.field:nth-child(-n+2)>span{display:none}
-.odds-metric{color:#dc2626;margin-left:3px}.esport-bo{text-align:center;font-size:16px;font-weight:700;margin-bottom:8px}.content>.notice,.content>.error{position:fixed;right:12px;top:80px;max-width:384px;width:calc(100% - 24px);z-index:90;margin:0;box-shadow:0 10px 20px #0002}
+.odds-metric{color:var(--red-text,#dc2626);margin-left:3px}.esport-bo{text-align:center;font-size:16px;font-weight:700;margin-bottom:8px}.content>.notice,.content>.error{position:fixed;right:12px;top:80px;max-width:384px;width:calc(100% - 24px);z-index:90;margin:0;box-shadow:0 10px 20px #0002}
 
 /* WebMatchDialogs.html: modal sizes, spacing and H1/FT preview matrix. */
 .web-import-overlay{background:#0008;z-index:100;padding:16px}
 .web-import{border:0;border-radius:16px;box-shadow:0 20px 25px -5px #0003;width:1024px}
 .web-import.stage-mode,.web-import.stage-source,.web-import.stage-filter{width:512px}
 .web-import.stage-scores,.web-import.stage-mapping{width:672px}
-.web-import .dialog-head{padding:20px 20px 0;background:#fff;color:#111827}
+.web-import .dialog-head{padding:20px 20px 0;background:var(--surface,#fff);color:var(--heading,#111827)}
 .web-import .dialog-head h2{font-size:18px;line-height:28px;font-weight:700}
 .web-import .dialog-head>.ghost{display:none}
 .web-import .dialog-body{padding:16px 20px 20px;font-size:14px;line-height:20px}
 .web-import .dialog-body p{margin:0 0 12px}
-.web-import .dialog-body .source-note,.web-import .dialog-body .quota{font-size:12px;line-height:16px;color:#4b5563}
+.web-import .dialog-body .source-note,.web-import .dialog-body .quota{font-size:12px;line-height:16px;color:var(--muted,#4b5563)}
 .web-import .dialog-footer{border:0;padding:0;margin-top:16px;gap:8px;flex-wrap:wrap}
 .web-import .dialog-footer button{padding:8px 16px;font-size:16px;line-height:24px;border-radius:8px;font-weight:400;box-shadow:none}
 .web-import .dialog-footer>button:last-child{background:#2563eb;padding:8px 16px}
-.web-import .dialog-footer .cancel{background:white;color:#111827;border:1px solid #e5e7eb}
-.web-import .dialog-footer>button.cancel:last-child{background:#fff}
+.web-import .dialog-footer .cancel{background:var(--surface,white);color:var(--heading,#111827);border:1px solid var(--border,#e5e7eb)}
+.web-import .dialog-footer>button.cancel:last-child{background:var(--surface,#fff)}
 .web-import.stage-scores .dialog-footer>button:last-child{background:#9333ea}
-.web-import .source-buttons button{border:1px solid #e5e7eb;border-radius:8px;font-size:16px;line-height:24px;padding:16px;font-weight:600;box-shadow:none}
+.web-import .source-buttons button{border:1px solid var(--border,#e5e7eb);border-radius:8px;font-size:16px;line-height:24px;padding:16px;font-weight:600;box-shadow:none}
 .web-import .import-days{margin:8px 0 16px;gap:4px}
-.web-import .import-days button{background:white;border:1px solid #e5e7eb;border-radius:8px;color:#374151;padding:8px 0;font-size:12px;font-weight:600;box-shadow:none}
+.web-import .import-days button{background:var(--surface,white);border:1px solid var(--border,#e5e7eb);border-radius:8px;color:var(--text-secondary,#374151);padding:8px 0;font-size:12px;font-weight:600;box-shadow:none}
 .web-import .import-days button[aria-pressed=true]{background:#2563eb;border-color:#2563eb;color:white}
 .web-import .import-leagues{padding:8px;margin-top:8px;max-height:224px}
 .web-import .import-leagues label{padding:8px;gap:8px;cursor:pointer;border-radius:4px;font-size:16px;line-height:24px}
-.web-import .import-leagues label:hover{background:#eff6ff}
-.web-import .all-leagues{font-weight:600;border-bottom:1px solid #e5e7eb}
+.web-import .import-leagues label:hover{background:var(--blue-soft,#eff6ff)}
+.web-import .all-leagues{font-weight:600;border-bottom:1px solid var(--border,#e5e7eb)}
 .web-import input[type=checkbox]{width:13px;height:13px;min-height:0;flex-shrink:0;accent-color:#2563eb}
 .web-import .import-matches{max-height:50dvh;margin:12px 0}
 .web-import .import-matches>label{padding:12px;gap:12px;align-items:flex-start;cursor:pointer;font-size:16px;line-height:24px}
 .web-import .import-matches b{font-weight:600}
 .web-import .import-message{font-size:14px;margin-top:12px}
-.web-import .web-odds-preview{border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.web-import .web-odds-preview{border:1px solid var(--border,#e5e7eb);border-radius:12px;overflow:hidden;margin-bottom:16px}
 .web-odds-preview h3{background:#2563eb;color:white;padding:12px;font-size:16px;line-height:24px;margin:0}
 .web-odds-preview table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;min-width:0}
-.web-odds-preview th,.web-odds-preview td{border:1px solid #e5e7eb;text-align:right;padding:4px;vertical-align:middle}
-.web-odds-preview thead th{background:#f3f4f6;padding:8px;font-weight:700}
-.web-odds-preview tbody th{background:#f9fafb;padding:8px;font-weight:700}
-.web-odds-preview tr>:nth-child(3){background:#eff6ff4d;color:#1d4ed8}
-.web-odds-preview thead th:nth-child(3){background:#eff6ff;color:#1d4ed8}
+.web-odds-preview th,.web-odds-preview td{border:1px solid var(--border,#e5e7eb);text-align:right;padding:4px;vertical-align:middle}
+.web-odds-preview thead th{background:var(--hover,#f3f4f6);padding:8px;font-weight:700}
+.web-odds-preview tbody th{background:var(--soft-gray,#f9fafb);padding:8px;font-weight:700}
+.web-odds-preview tr>:nth-child(3){background:#eff6ff4d;color:var(--blue-strong,#1d4ed8)}
+.web-odds-preview thead th:nth-child(3){background:var(--blue-soft,#eff6ff);color:var(--blue-strong,#1d4ed8)}
 .web-import .web-odds-preview input{width:100%;min-width:0;border:0;border-radius:0;background:transparent;text-align:right;box-shadow:none;padding:8px;font-weight:400;font-size:12px;min-height:32px;color:inherit}
-.web-odds-preview input:focus{outline:1px solid #60a5fa;background:white}
+.web-odds-preview input:focus{outline:1px solid #60a5fa;background:var(--surface,white)}
 .web-odds-preview small{display:block;font-size:10px;line-height:15px;color:#9ca3af;padding:0 8px;text-align:right}
 .web-odds-preview .rate-toggle{background:#ef4444;border-radius:4px;color:white;margin-left:8px;padding:4px 8px;font-size:12px;box-shadow:none;font-weight:400}
-.web-odds-preview .rate-row th{color:#ef4444;background:white;font-weight:400}
+.web-odds-preview .rate-row th{color:#ef4444;background:var(--surface,white);font-weight:400}
 .web-import .import-mapping{border:0;padding:0;margin-bottom:16px}
 .web-import .import-mapping h3{font-size:14px;font-weight:600;margin:0 0 8px}
-.mapping-modes{display:flex;gap:4px;border-radius:8px;background:#f3f4f6;padding:4px;margin-bottom:12px}
-.mapping-modes button{flex:1;background:transparent;color:#4b5563;font-size:14px;padding:8px 12px;border-radius:6px;box-shadow:none}
-.mapping-modes button[aria-pressed=true]{background:white;color:#1d4ed8;box-shadow:0 1px 3px #0002}
-.web-import .import-mapping>input{width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;margin-bottom:8px}
-.web-import .mapping-selection{color:#1d4ed8;font-size:14px;margin:0 0 8px}
-.mapping-options{max-height:192px;overflow:auto;border:1px solid #e5e7eb;border-radius:8px}
-.mapping-options button{display:block;width:100%;text-align:left;padding:8px;background:white;color:#111827;border-bottom:1px solid #e5e7eb;border-radius:0;box-shadow:none;font-size:14px;font-weight:400}
-.mapping-options button:hover{background:#eff6ff}
-.mapping-options button[aria-pressed=true]{background:#dbeafe;color:#1d4ed8}
-.import-mapping>small{display:block;color:#6b7280;font-size:12px;margin-top:8px}
+.mapping-modes{display:flex;gap:4px;border-radius:8px;background:var(--hover,#f3f4f6);padding:4px;margin-bottom:12px}
+.mapping-modes button{flex:1;background:transparent;color:var(--muted,#4b5563);font-size:14px;padding:8px 12px;border-radius:6px;box-shadow:none}
+.mapping-modes button[aria-pressed=true]{background:var(--surface,white);color:var(--blue-strong,#1d4ed8);box-shadow:0 1px 3px #0002}
+.web-import .import-mapping>input{width:100%;padding:8px;border:1px solid var(--border,#e5e7eb);border-radius:8px;font-size:14px;margin-bottom:8px}
+.web-import .mapping-selection{color:var(--blue-strong,#1d4ed8);font-size:14px;margin:0 0 8px}
+.mapping-options{max-height:192px;overflow:auto;border:1px solid var(--border,#e5e7eb);border-radius:8px}
+.mapping-options button{display:block;width:100%;text-align:left;padding:8px;background:var(--surface,white);color:var(--heading,#111827);border-bottom:1px solid var(--border,#e5e7eb);border-radius:0;box-shadow:none;font-size:14px;font-weight:400}
+.mapping-options button:hover{background:var(--blue-soft,#eff6ff)}
+.mapping-options button[aria-pressed=true]{background:#dbeafe;color:var(--blue-strong,#1d4ed8)}
+.import-mapping>small{display:block;color:var(--muted-secondary,#6b7280);font-size:12px;margin-top:8px}
 .web-import-loading{position:fixed;inset:0;background:#0008;z-index:110;display:flex;align-items:center;justify-content:center;padding:16px}
-.web-import-loading>div{display:flex;align-items:center;gap:12px;background:white;border-radius:16px;padding:24px;box-shadow:0 20px 25px #0003;font-size:16px}
+.web-import-loading>div{display:flex;align-items:center;gap:12px;background:var(--surface,white);border-radius:16px;padding:24px;box-shadow:0 20px 25px #0003;font-size:16px}
 .import-spinner{width:28px;height:28px;border:4px solid #dbeafe;border-right-color:#2563eb;border-radius:50%;animation:import-spin 1s linear infinite;flex-shrink:0}
 @keyframes import-spin{to{transform:rotate(360deg)}}
 @media(max-width:767px){.web-import .dialog-body{padding:16px 20px 20px}.web-import .dialog-footer button{font-size:14px;padding:8px 12px}.web-import .web-odds-preview input,.web-import .import-mapping>input{font-size:16px}.web-odds-preview h3{font-size:14px}.web-odds-preview tbody th{padding:6px;font-size:11px}.web-odds-preview .rate-toggle{margin:4px 0 0 4px}}
 
-.web-odds-preview tbody tr,.web-odds-preview tbody tr:nth-child(even){background:white}
-.web-import .score-outcome{color:#15803d;font-size:14px;margin-top:6px}
+.web-odds-preview tbody tr,.web-odds-preview tbody tr:nth-child(even){background:var(--surface,white)}
+.web-import .score-outcome{color:var(--green-text,#15803d);font-size:14px;margin-top:6px}
 
 /* Bound the upcoming list; only its contents scroll when fixtures accumulate. */
 .section-home{overflow:hidden}
@@ -1625,11 +1625,13 @@ tbody tr:hover {
 .dialog-body:has(>.popup-form),.dialog-body.popup-body,.dialog-body.password-form{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;flex:1}
 .popup-form{display:flex;flex-direction:column;min-height:0;overflow:hidden;flex:1}
 .popup-fields{padding:20px;overflow:auto;min-height:0;flex:1;overscroll-behavior:contain}
-.popup-form>.dialog-footer,.popup-body>.dialog-footer,.password-form>.dialog-footer{flex:none;margin:0;padding:16px 20px;background:#f9fafb;border-top:1px solid #e5e7eb}
+/* Keep esport fields in the popup's single scroll area so the last dragon row is reachable. */
+.dialog.esport-save .game-panel,.dialog.esport-result .game-panel{max-height:none;overflow:visible;padding-right:0}
+.popup-form>.dialog-footer,.popup-body>.dialog-footer,.password-form>.dialog-footer{flex:none;margin:0;padding:16px 20px;background:var(--soft-gray,#f9fafb);border-top:1px solid var(--border,#e5e7eb)}
 .web-import .dialog-body.popup-body{padding:0}
 .web-import .popup-fields{padding:16px 20px 0}
-.web-import .popup-body>.dialog-footer{padding:16px 20px 20px;background:white;border:0}
-.ticket-entry tbody tr,.copy-sheet tbody tr{background:white}
+.web-import .popup-body>.dialog-footer{padding:16px 20px 20px;background:var(--surface,white);border:0}
+.ticket-entry tbody tr,.copy-sheet tbody tr{background:var(--surface,white)}
 .ticket-entry tbody tr:hover,.copy-sheet tbody tr:hover{filter:brightness(.98)}
 @media screen {
   .dialog.ticket .popup-fields,
@@ -1678,8 +1680,8 @@ tbody tr:hover {
 .copy-sheet{min-height:0;flex:1}
 .copy-selectors{flex:none;grid-template-columns:minmax(0,324px)}
 .copy-selectors .field{max-width:none}
-.copy-list>.panel{overflow:hidden;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 4px 6px #0002}
-.copy-heading{flex:none;color:#374151}
+.copy-list>.panel{overflow:hidden;border:1px solid var(--border,#e5e7eb);border-radius:12px;box-shadow:0 4px 6px #0002}
+.copy-heading{flex:none;color:var(--text-secondary,#374151)}
 .copy-list .table-scroll{min-height:0;overflow:auto}
 .copy-list table{table-layout:fixed;width:100%;font-size:14px}
 .copy-list th{position:sticky;top:0;z-index:1;padding:8px 12px}
@@ -1832,8 +1834,8 @@ tbody tr:hover {
   .shell:has(.section-matches) .dialog.ticket-list .dialog-head h2 {font-size:20px}
   .dialog.ticket-list .popup-fields:has(.host-total) {display:flex;flex-direction:column;overflow:hidden}
   .dialog.ticket-list .ticket-ledger:has(.host-total) {overflow-y:auto;overscroll-behavior:contain}
-  .dialog.ticket-list thead:has(.host-total) {position:sticky;top:0;z-index:1;background:white}
-  .dialog.ticket-list .host-total {background:#f5f5f5}
+  .dialog.ticket-list thead:has(.host-total) {position:sticky;top:0;z-index:1;background:var(--surface,white)}
+  .dialog.ticket-list .host-total {background:var(--subtotal,#f5f5f5)}
   .dialog.ticket-list .settle-player {display:grid;justify-items:center;gap:2px;margin:auto;padding:3px 0;font-size:11px;white-space:nowrap}
   .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger th {font-size:16px}
   .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger td {font-size:18px}
@@ -1848,33 +1850,33 @@ tbody tr:hover {
 
 /* Football fixtures: grouped markets instead of a comparison table. */
 .section-matches .match-grid{margin-top:20px;gap:20px}
-.section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid #dce5ef;box-shadow:0 3px 14px #0f172a08}
-.section-matches .match-card>.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:0;margin:0;padding:10px;border-bottom:1px solid #e2e8f0;background:#fafbfd;gap:5px}
+.section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid var(--border-card,#dce5ef);box-shadow:0 3px 14px #0f172a08}
+.section-matches .match-card>.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
 .section-matches .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
 .football-info{padding:18px}
 .football-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px}
-.football-season{display:flex;gap:7px;align-items:baseline;color:#64748b;overflow-wrap:anywhere;min-width:0}
-.football-status{flex-shrink:0;background:#f1f5f9;border-radius:20px;padding:5px 9px;color:#475569;font-size:11px}
-.football-status.state-1{background:#fef2f2;color:#dc2626}
-.football-status.state-2{background:#ecfdf5;color:#047857}
-.football-status.state-3{background:#faf5ff;color:#9333ea}
-.football-time{display:flex;align-items:center;gap:6px;color:#64748b;font-size:12px;font-weight:400;margin-top:8px}
+.football-season{display:flex;gap:7px;align-items:baseline;color:var(--slate-soft,#64748b);overflow-wrap:anywhere;min-width:0}
+.football-status{flex-shrink:0;background:var(--canvas,#f1f5f9);border-radius:20px;padding:5px 9px;color:var(--slate-muted,#475569);font-size:11px}
+.football-status.state-1{background:var(--red-soft,#fef2f2);color:var(--red-text,#dc2626)}
+.football-status.state-2{background:var(--emerald-soft,#ecfdf5);color:var(--emerald-text,#047857)}
+.football-status.state-3{background:var(--purple-soft,#faf5ff);color:#9333ea}
+.football-time{display:flex;align-items:center;gap:6px;color:var(--slate-soft,#64748b);font-size:12px;font-weight:400;margin-top:8px}
 .football-teams{display:flex;align-items:center;justify-content:center;gap:14px;padding:24px 0 12px}
 .football-teams h3{flex:1;min-width:0;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
 .football-teams h3:first-child{text-align:right}
-.football-teams>span{font-size:10px;letter-spacing:1px;color:#94a3b8;background:#f1f5f9;padding:8px;border-radius:50%}
+.football-teams>span{font-size:10px;letter-spacing:1px;color:#94a3b8;background:var(--canvas,#f1f5f9);padding:8px;border-radius:50%}
 .football-meta{min-width:0;flex:1}
 .football-badges{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:50%;min-width:0}
 .football-host{display:inline-flex;align-items:baseline;gap:5px;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
 .football-periods{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
-.football-period{flex:1 1 150px;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
-.football-period h4{font-size:13px;color:#1d4ed8;margin:0 0 14px}
+.football-period{flex:1 1 150px;min-width:0;background:var(--soft,#f8fafc);border:1px solid var(--border-slate,#e2e8f0);border-radius:10px;padding:12px}
+.football-period h4{font-size:13px;color:var(--blue-strong,#1d4ed8);margin:0 0 14px}
 .football-market+.football-market{margin-top:14px}
-.football-market h5{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;margin:0 0 7px;font-weight:600}
+.football-market h5{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--slate-soft,#64748b);margin:0 0 7px;font-weight:600}
 .football-market dl{display:flex;gap:6px;margin:0}
-.football-odd{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;background:white;border:1px solid #e8edf3;border-radius:6px;padding:7px 3px;min-width:0}
+.football-odd{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;background:var(--surface,white);border:1px solid var(--border-odd,#e8edf3);border-radius:6px;padding:7px 3px;min-width:0}
 .football-odd dt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.football-odd dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums;color:#0f172a;flex-shrink:0}
+.football-odd dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums;color:var(--text-strong,#0f172a);flex-shrink:0}
 .football-odd.unavailable dd{color:#94a3b8}
 .section-matches .football-info :is(.football-season,.football-time,.football-status,.football-teams>span,.football-period h4,.football-market h5,.football-odd dd){color:inherit}
 
@@ -1902,7 +1904,7 @@ tbody tr:hover {
 
 /* Home fixtures reuse the match summary without markets or a status badge. */
 .section-home .home-scroll{padding:12px;display:flex;flex-direction:column;gap:12px}
-.section-home .bet-item{padding:0;border:1px solid #dce5ef;border-radius:12px;background:white;box-shadow:0 3px 14px #0f172a08;color:#15803d}
+.section-home .bet-item{padding:0;border:1px solid var(--border-card,#dce5ef);border-radius:12px;background:var(--surface,white);box-shadow:0 3px 14px #0f172a08;color:var(--green-text,#15803d)}
 .section-home .bet-item .football-info{padding:16px}
 .section-home .bet-item .football-teams{padding:18px 0 2px}
 .section-home .bet-item .football-teams h3{color:inherit;text-transform:none;font-size:19px;line-height:1.4;margin:0;text-align:left}
@@ -1913,4 +1915,56 @@ tbody tr:hover {
  .section-home .home-scroll{padding:8px;gap:8px}
  .section-home .bet-item .football-info{padding:14px}
  .section-home .bet-item .football-teams h3{font-size:17px}
+}
+
+/* Account theme: shared surfaces, forms, tables and dialogs. */
+:root {color-scheme:light}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --surface:#1e293b;
+  --canvas:#0f172a;
+  --soft:#172235;
+  --soft-gray:#172235;
+  --hover:#293548;
+  --action-surface:#172235;
+  --subtotal:#293548;
+  --text:#e2e8f0;
+  --text-secondary:#cbd5e1;
+  --muted:#cbd5e1;
+  --muted-secondary:#94a3b8;
+  --slate:#cbd5e1;
+  --slate-muted:#cbd5e1;
+  --slate-soft:#94a3b8;
+  --text-strong:#f1f5f9;
+  --black:#f1f5f9;
+  --border:#334155;
+  --border-strong:#475569;
+  --border-slate:#334155;
+  --border-card:#334155;
+  --border-odd:#334155;
+  --border-muted:#475569;
+  --blue-soft:#172f50;
+  --yellow-soft:#39351e;
+  --red-soft:#41212b;
+  --green-soft:#14382c;
+  --emerald-soft:#14382c;
+  --purple-soft:#322342;
+}
+.theme-toggle {display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid var(--border,#e5e7eb);border-radius:4px;background:var(--soft,#f8fafc);color:var(--text,#1f2937);font-size:12px}
+.theme-toggle:hover {background:var(--hover,#f3f4f6)}
+.theme-toggle:focus-visible {outline:2px solid #3b82f6;outline-offset:3px}
+/* Data-provided row and badge colors retain their original light backgrounds. */
+:root[data-theme="dark"] tr[style*="background"],
+:root[data-theme="dark"] .football-host {color:#1f2937}
+@media(max-width:767px) {.account {gap:8px}.theme-toggle {padding:8px}.theme-toggle span {display:none}}
+
+:root[data-theme="dark"] {
+  --blue-text:#60a5fa;
+  --blue-strong:#93c5fd;
+  --green-text:#4ade80;
+  --green-bright:#4ade80;
+  --red-text:#f87171;
+  --pink-text:#e879f9;
+  --emerald-text:#6ee7b7;
+  --heading:#f1f5f9;
 }

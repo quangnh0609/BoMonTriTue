@@ -33,10 +33,24 @@ async function api(action:string,values:Row={}) {
   return body.data;
 }
 export default function Workspace(){
+  const [darkMode,setDarkMode]=useState(false);
   const loginForm=useRef<HTMLFormElement>(null);
   const loadId=useRef(0);
   useEffect(()=>{const update=()=>{++loadId.current;setRows([]);setSection(sectionFromPath(window.location.pathname));setMenuOpen(false);};update();window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
   const [user,setUser]=useState<User|null>(null),[checking,setChecking]=useState(true);
+  useEffect(()=>{
+    let dark=false;
+    if(user)try{dark=localStorage.getItem(`theme:user:${user.id}`)==='dark';}catch{/* Use light mode when storage is unavailable. */}
+    setDarkMode(dark);
+    document.documentElement.dataset.theme=dark?'dark':'light';
+  },[user?.id]);
+  function toggleTheme(){
+    if(!user)return;
+    const dark=!darkMode;
+    setDarkMode(dark);
+    document.documentElement.dataset.theme=dark?'dark':'light';
+    try{localStorage.setItem(`theme:user:${user.id}`,dark?'dark':'light');}catch{/* The toggle still works when storage is unavailable. */}
+  }
   const [section,setSection]=useState('home'),[rows,setRows]=useState<Row[]>([]),[catalog,setCatalog]=useState<Catalog>({teams:[],seasons:[],users:[],allUsers:[]});
   const [copySource,setCopySource]=useState('');
   const [menuOpen,setMenuOpen]=useState(false),[filterOpen,setFilterOpen]=useState(false);
@@ -225,7 +239,7 @@ export default function Workspace(){
     setModal({type,values:{kind:section==='teams'?'team':'season',time:now,match_time:now,time_lock:now,games:[{game_no:1}],details:[{team:'',rate:''}],is_active:true}});
   }
   const groups=section==='champions'?Array.from(new Map(filtered.map(r=>[`${r.season}|${r.time}`,r])).values()):filtered;
-  return <div className="shell"><header className="topbar"><div className="breadcrumb"><button className="menu-toggle ghost" aria-label="Mở menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><Icon name="bars"/></button>{section!=='home'&&<><button className="breadcrumb-home ghost" onClick={()=>navigate('home')}><Icon name="house-chimney"/><span>Trang chủ</span></button><span className="separator">/</span></>}<span>{title}</span></div><div className="account"><span>Chào, <b>{user.name}</b></span><button className="logout" onClick={logout}>THOÁT</button></div></header><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}<aside className={menuOpen?'open':''}><nav>{sections.filter(([id])=>user.admin||!['teams','seasons'].includes(id)).map(([id,title])=><button key={id} className={`${section===id?'active ':''}${id==='teams'||(!user.admin&&id==='settings')?'nav-bottom':''}`} onClick={()=>navigate(id)}><Icon name={icons[id]}/>{title}</button>)}</nav></aside><main className={`content section-${section}`} aria-busy={loading}>
+  return <div className="shell"><header className="topbar"><div className="breadcrumb"><button className="menu-toggle ghost" aria-label="Mở menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><Icon name="bars"/></button>{section!=='home'&&<><button className="breadcrumb-home ghost" onClick={()=>navigate('home')}><Icon name="house-chimney"/><span>Trang chủ</span></button><span className="separator">/</span></>}<span>{title}</span></div><div className="account"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'} title={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'}><Icon name={darkMode?'sun':'moon'}/><span>{darkMode?'Sáng':'Tối'}</span></button><button className="logout" onClick={logout}>THOÁT</button></div></header><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}<aside className={menuOpen?'open':''}><nav>{sections.filter(([id])=>user.admin||!['teams','seasons'].includes(id)).map(([id,title])=><button key={id} className={`${section===id?'active ':''}${id==='teams'||(!user.admin&&id==='settings')?'nav-bottom':''}`} onClick={()=>navigate(id)}><Icon name={icons[id]}/>{title}</button>)}</nav></aside><main className={`content section-${section}`} aria-busy={loading}>
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
     {section==='home'?<div className="home-grid"><section className="panel upcoming"><h2>Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><MatchInfo row={row} summaryOnly action={<button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/></article>)}</div></section><div className="home-right"><section className="panel ranking"><h2>Bảng xếp hạng</h2>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</section></div></div>:
     section==='copy'?<CopySheet rows={rows} catalog={catalog} user={user} source={copySource} onSource={value=>{setLoading(true);setCopySource(value);}} loading={loading} busy={busy||loading} onSave={save}/>:section==='settings'?<SettingsPanel user={user}/>:<>
