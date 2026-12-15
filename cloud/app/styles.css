@@ -511,9 +511,6 @@ tbody tr:hover {
 .ranking h2 {
   color:#1d4ed8
 }
-.home-tickets h2 {
-  color:#15803d
-}
 .home-scroll {
   overflow:auto;
   flex:1;
@@ -525,7 +522,7 @@ tbody tr:hover {
   gap:16px
 }
 .home-right>.panel {
-  height:calc(50% - 8px)
+  height:100%
 }
 .home-grid .table-scroll {
   flex:1
@@ -843,9 +840,6 @@ tbody tr:hover {
   }
   .home-right>.panel {
     height:400px
-  }
-  .home-right>.home-tickets {
-    height:600px
   }
   .home-grid h2 {
     font-size:18px

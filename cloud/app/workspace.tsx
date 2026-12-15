@@ -42,8 +42,7 @@ export default function Workspace(){
   const [menuOpen,setMenuOpen]=useState(false),[filterOpen,setFilterOpen]=useState(false);
   const [team,setTeam]=useState(''),[dateFrom,setDateFrom]=useState(''),[dateTo,setDateTo]=useState('');
   const [statuses,setStatuses]=useState([1,2,3,4]);
-  const [ranking,setRanking]=useState<Row[]>([]),[homeTickets,setHomeTickets]=useState<Row[]>([]);
-  const [ticketUser,setTicketUser]=useState(''),[ticketClear,setTicketClear]=useState('0'),[ticketResult,setTicketResult]=useState('0');
+  const [ranking,setRanking]=useState<Row[]>([]);
   const [reportMatches,setReportMatches]=useState<Row[]>([]),[reportMatch,setReportMatch]=useState('');
   const [reportType,setReportType]=useState('0'),[reportClear,setReportClear]=useState('0'),[reportResult,setReportResult]=useState('2'),[reportUser,setReportUser]=useState('');
   const [webImport,setWebImport]=useState<'matches'|'results'|null>(null);
@@ -71,12 +70,12 @@ export default function Workspace(){
       const [cat,data,home]=await Promise.all([
         api('catalog'),
         ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{user_id:reportUser||(user!.admin?-1:user!.id),match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
-        next==='home'?Promise.all([api('standings'),api('tickets',{user_id:ticketUser||user!.id,clear:ticketClear,result:ticketResult})]):Promise.resolve(null),
+        next==='home'?api('standings'):Promise.resolve(null),
       ]);
       if(requestId!==loadId.current)return;setCatalog(cat);
       const result=next==='teams'?cat.teams:next==='seasons'?cat.seasons:data;
       if(requestId!==loadId.current)return;setRows(current=>background?reconcileRows(current,Array.isArray(result)?result:[],row=>listRowKey(next,row)):Array.isArray(result)?result:[]);if(!background)setPage(0);
-      if(home){setRanking(home[0]);setHomeTickets(home[1]);}
+      if(home)setRanking(home);
     }catch(e){if(requestId===loadId.current)setError((e as Error).message);}finally{if(requestId===loadId.current)setLoading(false);}
   }
   useEffect(()=>{if(user&&section==='tickets')api('report-matches').then(setReportMatches).catch(e=>setError(e.message));},[user,section]);
@@ -88,7 +87,6 @@ export default function Workspace(){
     }
     void load();
   },[user,section,season,copySource]); // Refresh only on navigation or explicit filter changes.
-  useEffect(()=>{if(user&&section==='home'){let active=true;api('tickets',{user_id:ticketUser||user.id,clear:ticketClear,result:ticketResult}).then(t=>{if(active)setHomeTickets(t);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};}},[ticketUser,ticketClear,ticketResult]);
   function persistLogin(form:HTMLFormElement,enabled:boolean){
     const fields=new FormData(form);
     try{
@@ -229,7 +227,7 @@ export default function Workspace(){
   const groups=section==='champions'?Array.from(new Map(filtered.map(r=>[`${r.season}|${r.time}`,r])).values()):filtered;
   return <div className="shell"><header className="topbar"><div className="breadcrumb"><button className="menu-toggle ghost" aria-label="Mở menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><Icon name="bars"/></button>{section!=='home'&&<><button className="breadcrumb-home ghost" onClick={()=>navigate('home')}><Icon name="house-chimney"/><span>Trang chủ</span></button><span className="separator">/</span></>}<span>{title}</span></div><div className="account"><span>Chào, <b>{user.name}</b></span><button className="logout" onClick={logout}>THOÁT</button></div></header><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}<aside className={menuOpen?'open':''}><nav>{sections.filter(([id])=>user.admin||!['teams','seasons'].includes(id)).map(([id,title])=><button key={id} className={`${section===id?'active ':''}${id==='teams'||(!user.admin&&id==='settings')?'nav-bottom':''}`} onClick={()=>navigate(id)}><Icon name={icons[id]}/>{title}</button>)}</nav></aside><main className={`content section-${section}`} aria-busy={loading}>
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
-    {section==='home'?<div className="home-grid"><section className="panel upcoming"><h2>Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><div className="card-line"><span className="host">{row.host_name?`Cái: ${clean(row.host_name)}`:''}</span><button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button></div><div className="card-line"><span className="positive">{clean(row.season_name||row.season)}</span><span className="blue">{display(row.time).replaceAll('/','-')}</span></div><h3>{clean(row.home)}{row.bet_print_type!=='champion'&&<> <span role="img" aria-label="đối đầu" title="Đối đầu">⚔</span> {clean(row.way)}</>}</h3></article>)}</div></section><div className="home-right"><section className="panel ranking"><h2>Bảng xếp hạng</h2>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</section><section className="panel home-tickets"><h2>Danh sách vé cược</h2><div className="ticket-filters"><select aria-label="Người dùng" value={ticketUser||user.id} onChange={e=>setTicketUser(e.target.value)}>{user.admin&&<option value="-1">Tất cả</option>}{(user.admin?catalog.allUsers:catalog.users.filter(u=>u.id===user.id)).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select><select aria-label="Thanh toán" value={ticketClear} onChange={e=>setTicketClear(e.target.value)}><option value="0">Chưa TT</option><option value="1">Đã TT</option><option value="2">Cả hai</option></select><select aria-label="Kết quả" value={ticketResult} onChange={e=>setTicketResult(e.target.value)}><option value="0">Chưa có</option><option value="1">Đã có</option><option value="2">Cả hai</option></select></div><TicketLedger rows={homeTickets} user={user} compact/></section></div></div>:
+    {section==='home'?<div className="home-grid"><section className="panel upcoming"><h2>Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><div className="card-line"><span className="host">{row.host_name?`Cái: ${clean(row.host_name)}`:''}</span><button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button></div><div className="card-line"><span className="positive">{clean(row.season_name||row.season)}</span><span className="blue">{display(row.time).replaceAll('/','-')}</span></div><h3>{clean(row.home)}{row.bet_print_type!=='champion'&&<> <span role="img" aria-label="đối đầu" title="Đối đầu">⚔</span> {clean(row.way)}</>}</h3></article>)}</div></section><div className="home-right"><section className="panel ranking"><h2>Bảng xếp hạng</h2>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</section></div></div>:
     section==='copy'?<CopySheet rows={rows} catalog={catalog} user={user} source={copySource} onSource={value=>{setLoading(true);setCopySource(value);}} loading={loading} busy={busy||loading} onSave={save}/>:section==='settings'?<SettingsPanel user={user}/>:<>
     {(isMatch||section==='tickets')&&<section className="filter"><button className="filter-toggle" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}><span><Icon name="filter"/> Bộ lọc</span><Icon name={filterOpen?'chevron-up':'chevron-down'}/></button>{filterOpen&&<form className="filter-body" onSubmit={e=>{e.preventDefault();setFilterOpen(false);void load();}}>
       <div className="filter-grid">
