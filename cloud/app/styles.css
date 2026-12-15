@@ -1905,20 +1905,19 @@ tbody tr:hover {
 .ranking-legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;position:sticky;top:0;z-index:1;background:var(--surface,white);padding:10px 0;font-size:12px;color:var(--muted,#4b5563)}
 .ranking-legend>span{display:inline-flex;align-items:center;gap:6px}
 .ranking-legend>span:last-child{margin-left:auto}
-.ranking-swatch{width:10px;height:10px;display:inline-block;border-radius:2px}
-.ranking-swatch.money_win,.ranking-bar.money_win{background:#2563eb}
-.ranking-swatch.balance,.ranking-bar.balance{background:#d97706}
+.ranking-metric-switch{display:inline-flex;gap:2px;padding:3px;background:var(--soft-gray,#f3f4f6);border-radius:8px}
+.ranking-metric-switch button{padding:6px 10px;border:0;border-radius:6px;background:transparent;color:var(--muted,#4b5563);font-size:12px;white-space:nowrap}
+.ranking-metric-switch button[aria-pressed=true]{background:var(--surface,white);color:var(--blue-strong,#1d4ed8);box-shadow:0 1px 4px #0f172a18}
+.ranking-bar.money_win{background:#2563eb}
+.ranking-bar.balance{background:#d97706}
 .ranking-chart-list{list-style:none;padding:0;margin:0}
-.ranking-chart-person{padding:8px 0;border-bottom:1px solid var(--border,#e5e7eb)}
-.ranking-chart-person>strong{display:block;font-size:13px;overflow-wrap:anywhere;margin-bottom:4px}
-.ranking-chart-metric{display:grid;grid-template-columns:48px minmax(0,1fr) 112px;gap:8px;align-items:center;min-height:22px;font-size:12px}
-.ranking-metric-label.money_win{color:var(--blue-strong,#1d4ed8)}
-.ranking-metric-label.balance{color:var(--heading,#111827)}
+.ranking-chart-person{display:grid;grid-template-columns:minmax(60px,120px) minmax(0,1fr) 112px;gap:8px;align-items:center;min-height:41px;padding:8px 0;border-bottom:1px solid var(--border,#e5e7eb);font-size:12px}
+.ranking-chart-person>strong{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ranking-bar-track{position:relative;height:16px;background:var(--soft-gray,#f3f4f6);border-radius:3px}
 .ranking-bar-track:after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted,#6b7280)}
 .ranking-bar{position:absolute;top:2px;bottom:2px;border-radius:2px}
 .ranking-chart-value{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:767px){.ranking-heading{padding-right:12px;gap:4px}.ranking-heading button{padding:6px 8px;font-size:12px}.ranking-chart{padding-inline:12px}.ranking-chart-metric{grid-template-columns:42px minmax(0,1fr) 96px;gap:5px;font-size:11px}}
+@media(max-width:767px){.ranking-heading{padding-right:12px;gap:4px}.ranking-heading button{padding:6px 8px;font-size:12px}.ranking-chart{padding-inline:12px}.ranking-chart-person{grid-template-columns:minmax(56px,80px) minmax(0,1fr) 96px;gap:5px;font-size:11px}.ranking-chart-person>strong{font-size:12px}}
 @media(max-width:767px){
  .football-info{padding:14px}
  .football-teams{gap:10px;padding-top:20px}

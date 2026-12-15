@@ -8,17 +8,19 @@ const metrics=[['money_win','Lãi/lỗ'],['balance','Số dư']] as const;
 
 export default function RankingPanel({rows,children}:{rows:Standing[];children:ReactNode}){
  const [chart,setChart]=useState(false);
- const limit=Math.max(1,...rows.flatMap(row=>metrics.map(([key])=>Math.abs(amount(row[key])))));
+ const [metric,setMetric]=useState<'money_win'|'balance'>('money_win');
+ const metricLabel=metrics.find(([key])=>key===metric)![1];
+ const limit=Math.max(1,...rows.map(row=>Math.abs(amount(row[metric]))));
  return <section className="panel ranking">
   <div className="ranking-heading"><h2>Bảng xếp hạng</h2><button type="button" className="small" aria-pressed={chart} aria-label={chart?'Chuyển sang bảng xếp hạng':'Chuyển sang biểu đồ xếp hạng'} onClick={()=>setChart(value=>!value)}><i aria-hidden="true" className={`fa-solid fa-${chart?'table':'chart-bar'}`}/> {chart?'Bảng':'Biểu đồ'}</button></div>
-  {chart?<div className="ranking-chart" aria-label="Biểu đồ Lãi/lỗ và Số dư từng người">
-   <div className="ranking-legend">{metrics.map(([key,label])=><span key={key}><i className={`ranking-swatch ${key}`}/>{label}</span>)}<span>Âm ← 0 → Dương</span></div>
-   {!rows.length?<div className="empty">Chưa có dữ liệu xếp hạng.</div>:<ul className="ranking-chart-list">{rows.map((row,index)=><li key={index} className="ranking-chart-person">
-    <strong>{String(row.name??'')}</strong>
-    {metrics.map(([key,label])=>{const value=amount(row[key]),width=Math.abs(value)/limit*50;return <div key={key} className="ranking-chart-metric" aria-label={`${String(row.name??'')}, ${label}: ${format(value)}`}>
-     <span className={`ranking-metric-label ${key}`}>{label}</span><div className="ranking-bar-track" aria-hidden="true"><span className={`ranking-bar ${key}`} style={{left:`${value<0?50-width:50}%`,width:`${width}%`}}/></div><span className="ranking-chart-value">{format(value)}</span>
-    </div>;})}
-   </li>)}</ul>}
+  {chart?<div className="ranking-chart" aria-label={`Biểu đồ ${metricLabel} từng người`}>
+   <div className="ranking-legend"><div className="ranking-metric-switch" role="group" aria-label="Giá trị biểu đồ">{metrics.map(([key,label])=><button type="button" key={key} aria-pressed={metric===key} onClick={()=>setMetric(key)}>{label}</button>)}</div><span>Âm ← 0 → Dương</span></div>
+   {!rows.length?<div className="empty">Chưa có dữ liệu xếp hạng.</div>:<ul className="ranking-chart-list">{rows.map((row,index)=>{
+    const name=String(row.name??''),value=amount(row[metric]),width=Math.abs(value)/limit*50;
+    return <li key={index} className="ranking-chart-person" aria-label={`${name}, ${metricLabel}: ${format(value)}`}>
+     <strong title={name}>{name}</strong><div className="ranking-bar-track" aria-hidden="true"><span className={`ranking-bar ${metric}`} style={{left:`${value<0?50-width:50}%`,width:`${width}%`}}/></div><span className="ranking-chart-value">{format(value)}</span>
+    </li>;
+   })}</ul>}
   </div>:children}
  </section>;
 }
