@@ -18,7 +18,7 @@ export default function RankingPanel({rows,children}:{rows:Standing[];children:R
    {!rows.length?<div className="empty">Chưa có dữ liệu xếp hạng.</div>:<ul className="ranking-chart-list">{rows.map((row,index)=>{
     const name=String(row.name??''),value=amount(row[metric]),width=Math.abs(value)/limit*50;
     return <li key={index} className="ranking-chart-person" aria-label={`${name}, ${metricLabel}: ${format(value)}`}>
-     <strong title={name}>{name}</strong><div className="ranking-bar-track" aria-hidden="true"><span className={`ranking-bar ${metric}`} style={{left:`${value<0?50-width:50}%`,width:`${width}%`}}/></div><span className="ranking-chart-value">{format(value)}</span>
+     <strong title={name} className={amount(row.money_win)<0?'negative':'positive'}>{name}</strong><div className="ranking-bar-track" aria-hidden="true"><span className={`ranking-bar ${metric}`} style={{left:`${value<0?50-width:50}%`,width:`${width}%`}}/></div><span className={`ranking-chart-value ${value<0?'negative':'positive'}`}>{format(value)}</span>
     </li>;
    })}</ul>}
   </div>:children}
