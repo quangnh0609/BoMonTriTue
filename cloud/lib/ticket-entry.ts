@@ -6,7 +6,10 @@ export function ticketEntryLabel(kind:string,code:string,label:string){
  const quote=/\s*\(tỷ lệ ([^)]+)\)$/i.exec(label);
  const name=quote?label.slice(0,quote.index):label;
  const price=/\s*\(([+-]?\d+(?:[.,]\d+)?)\)$/.exec(name);
- const title=price?name.slice(0,price.index):name;
+ const rawTitle=price?name.slice(0,price.index):name;
+ const title=kind==='football'&&/^71\.[HW]$/.test(code)
+  ? rawTitle.replace(/^giao bóng\s*[.·:]\s*/i,'')
+  : rawTitle;
  const rate=Number((price?.[1]??quote?.[1]??'').replace(',','.'));
  return isOneXTwo(kind,code)&&Number.isFinite(rate)&&rate>0
   ? title+' ('+Number(rate.toFixed(2))+')'

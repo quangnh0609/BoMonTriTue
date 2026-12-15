@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import {ticketEntryLabel,updateTicketAmounts} from '../lib/ticket-entry.ts';
 import {ticketXml} from '../lib/validation.ts';
 
+test('serve labels show the team and action without the repeated market prefix',()=>{
+ for(const side of ['H','W']){
+  assert.equal(ticketEntryLabel('football',`71.${side}`,'Giao bóng. ABC giao bóng (tỷ lệ 0.90)'),'ABC giao bóng');
+  assert.equal(ticketEntryLabel('football',`71.${side}`,'ABC giao bóng'),'ABC giao bóng');
+ }
+});
+
 test('1X2 preserves all stakes and displays each quoted price once',()=>{
  for(const period of ['41','42','43']){
   let amounts:Record<string,string>={};
