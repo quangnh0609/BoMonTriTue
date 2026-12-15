@@ -40,11 +40,18 @@ export default function Workspace(){
   useEffect(()=>{const update=()=>{++loadId.current;setRows([]);setSection(sectionFromPath(window.location.pathname));setMenuOpen(false);};update();window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
   const [user,setUser]=useState<User|null>(null),[checking,setChecking]=useState(true);
   useEffect(()=>{
+    // Keep the pre-paint theme while the session request is pending.
+    if(checking)return;
     let dark=false;
-    if(user)try{dark=localStorage.getItem(`theme:user:${user.id}`)==='dark';}catch{/* Use light mode when storage is unavailable. */}
+    try{
+      if(user){
+        localStorage.setItem('theme:active-user',String(user.id));
+        dark=localStorage.getItem(`theme:user:${user.id}`)==='dark';
+      }else localStorage.removeItem('theme:active-user');
+    }catch{/* Use light mode when storage is unavailable. */}
     setDarkMode(dark);
     document.documentElement.dataset.theme=dark?'dark':'light';
-  },[user?.id]);
+  },[user?.id,checking]);
   function toggleTheme(){
     if(!user)return;
     const dark=!darkMode;
