@@ -1862,15 +1862,17 @@ tbody tr:hover {
 .football-teams h3{flex:1;min-width:0;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
 .football-teams h3:first-child{text-align:right}
 .football-teams>span{font-size:10px;letter-spacing:1px;color:#94a3b8;background:#f1f5f9;padding:8px;border-radius:50%}
-.football-host{display:flex;justify-content:center;gap:6px;color:#64748b;font-size:12px;font-weight:400;margin-bottom:16px}
+.football-meta{min-width:0;flex:1}
+.football-badges{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:50%;min-width:0}
+.football-host{display:inline-flex;align-items:baseline;gap:5px;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
 .football-periods{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
 .football-period{flex:1 1 150px;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
 .football-period h4{font-size:13px;color:#1d4ed8;margin:0 0 14px}
 .football-market+.football-market{margin-top:14px}
 .football-market h5{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;margin:0 0 7px;font-weight:600}
-.football-market dl{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.football-odd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 100%;background:white;border:1px solid #e8edf3;border-radius:6px;padding:7px 8px;min-width:0}
-.football-odd dt{font-size:12px;font-weight:400;overflow-wrap:anywhere;min-width:0}
+.football-market dl{display:flex;gap:6px;margin:0}
+.football-odd{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;background:white;border:1px solid #e8edf3;border-radius:6px;padding:7px 3px;min-width:0}
+.football-odd dt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .football-odd dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums;color:#0f172a;flex-shrink:0}
 .football-odd.unavailable dd{color:#94a3b8}
 
@@ -1880,9 +1882,10 @@ tbody tr:hover {
 .section-home .home-grid>.home-right{width:100%;height:auto;min-height:0}
 .section-home .home-right>.ranking{height:auto;min-height:0;overflow:hidden}
 .section-home .home-grid h2{font-size:16px;line-height:20px;padding:10px 12px}
-.section-home .ranking .table-scroll{flex:none;max-height:252px;overflow:auto;overscroll-behavior:contain}
+.section-home .ranking h2{font-size:20px;line-height:24px;padding:16px}
+.section-home .ranking .table-scroll{flex:none;max-height:287px;overflow:auto;overscroll-behavior:contain}
 .section-home .ranking table{width:100%;table-layout:fixed}
-.section-home .ranking :is(th,td){height:36px;box-sizing:border-box;padding:8px 10px;line-height:19px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.section-home .ranking :is(th,td){height:41px;box-sizing:border-box;padding:8px 12px;line-height:24px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .section-home .ranking th{z-index:1}
 .section-home .ranking .empty{padding:12px}
 @media(max-width:767px){
@@ -1890,6 +1893,7 @@ tbody tr:hover {
  .football-teams{gap:10px;padding-top:20px}
  .football-teams h3{font-size:17px}
  .football-period{padding:10px;flex-basis:130px}
- .section-home .ranking :is(th,td){padding:8px 5px;font-size:12px}
+ .section-home .ranking h2{font-size:18px;line-height:22px}
+ .section-home .ranking :is(th,td){padding:8px 5px}
  .section-home .home-grid{padding:8px;gap:8px}
 }

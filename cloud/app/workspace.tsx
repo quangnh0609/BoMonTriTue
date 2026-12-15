@@ -252,13 +252,15 @@ export default function Workspace(){
 }
 function FootballMatchInfo({row}:{row:Row}){
  const home=clean(row.home_name||row.home),away=clean(row.way_name||row.way);
+ const host=clean(row.host_name);
+ const hostColors=[['#dbeafe','#1e40af'],['#fce7f3','#9d174d'],['#dcfce7','#166534'],['#fef3c7','#92400e'],['#ede9fe','#5b21b6'],['#cffafe','#155e75'],['#ffedd5','#9a3412'],['#fae8ff','#86198f']];
+ const hostHash=Array.from(host.toLocaleUpperCase('vi')).reduce((hash,char)=>(hash*31+char.codePointAt(0)!)>>>0,0);
+ const [hostBackground,hostColor]=hostColors[hostHash%hostColors.length];
  const status=clean(row.statusname||row.status_name)||({1:'Trực tiếp',2:'Sắp tới',3:'Chờ kết quả',4:'Chưa tất toán',5:'Kết thúc'} as Record<string,string>)[row.status];
- const groups=[{title:'Bàn thắng',icon:'futbol',markets:[['Tài bàn','goal_over_under'],['Chấp chủ nhà','goal_handicap']]},{title:'Phạt góc',icon:'flag',markets:[['Tài góc','conner_over_under'],['Chấp chủ nhà','conner_handicap']]},{title:'Thẻ phạt',icon:'clone',markets:[['Tài thẻ','card_over_under'],['Chấp chủ nhà','card_handicap']]},{title:'Thắng / Hòa / Thua',icon:'trophy',markets:[[home,'euro_home'],['Hòa','euro_draw'],[away,'euro_way']]}];
+ const groups=[{title:'Bàn thắng',icon:'futbol',markets:[['Tài bàn','goal_over_under'],['Chấp chủ nhà','goal_handicap']]},{title:'Phạt góc',icon:'flag',markets:[['Tài góc','conner_over_under'],['Chấp chủ nhà','conner_handicap']]},{title:'Thẻ phạt',icon:'clone',markets:[['Tài thẻ','card_over_under'],['Chấp chủ nhà','card_handicap']]},{title:'1X2',icon:'trophy',markets:[[home,'euro_home'],['Hòa','euro_draw'],[away,'euro_way']]}];
  return <div className="football-info">
-  <header className="football-header"><span className="football-season"><Icon name="trophy"/>{clean(row.season_name||row.season)||'Chưa có giải đấu'}</span><span className={`football-status state-${row.status}`}>{status}</span></header>
-  <div className="football-time"><Icon name="clock"/>{display(row.time||row.match_time)}</div>
+  <header className="football-header"><div className="football-meta"><span className="football-season"><Icon name="trophy"/>{clean(row.season_name||row.season)||'Chưa có giải đấu'}</span><div className="football-time"><Icon name="clock"/>{display(row.time||row.match_time)}</div></div><div className="football-badges"><span className={`football-status state-${row.status}`}>{status}</span>{host&&<span className="football-host" style={{backgroundColor:hostBackground,color:hostColor}}><Icon name="user"/> Cái: {host}</span>}</div></header>
   <div className="football-teams"><h3>{home}</h3><span>VS</span><h3>{away}</h3></div>
-  {row.host_name&&<div className="football-host"><Icon name="user"/> Cái: {clean(row.host_name)}</div>}
   <div className="football-periods">{[['h1','Hiệp 1'],['ft','Cả trận']].map(([part,title])=><section className="football-period" key={part} aria-label={title}><h4>{title}</h4>{groups.map(group=><div className="football-market" key={group.title}><h5><Icon name={group.icon}/>{group.title}</h5><dl>{group.markets.map(([name,key])=>{const value=row[`${part}_${key}`];return <div className={`football-odd ${value==null?'unavailable':''}`} key={key}><dt>{name}</dt><dd>{value==null?'—':`${key.includes('handicap')&&Number(value)>0?'+':''}${decimalText(value)}`}</dd></div>;})}</dl></div>)}</section>)}</div>
  </div>;
 }
