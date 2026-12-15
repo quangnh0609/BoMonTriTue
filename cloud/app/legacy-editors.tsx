@@ -1,6 +1,7 @@
 'use client';
 import {useState,useRef} from 'react';
 import {betRowStyle,betLabel} from '@/lib/bet-presentation';
+import {ticketEntryLabel,updateTicketAmounts} from '@/lib/ticket-entry';
 import {gameOdds} from '@/lib/domain';
 import {SearchSelect,LinePicker,NumericInput} from './input-controls';
 import {cleanText,moneyText} from './legacy-panels';
@@ -27,9 +28,10 @@ export function ChampionResultFields({values:v}:{values:Row}){return <table clas
 export function TicketEntryFields({values:v,codes,users,busy,onUser}:{values:Row;codes:Row[];users:Row[];busy:boolean;onUser:(id:number)=>Promise<void>}){
  const [amounts,setAmounts]=useState<Record<string,string>>(()=>Object.fromEntries(codes.map(c=>[c.code,String(c.money??0)])));
  function ticketName(c:Row){
-  const name=cleanText(c.code_name||c.name||c.code).replace(/\s*\(tỷ lệ [^)]+\)$/i,'');
-  return betLabel(name.replace(/\s*\([+-]?\d+(?:[.,]\d+)?\)$/,''));
+  return betLabel(ticketEntryLabel(v.kind,c.code,cleanText(c.code_name||c.name||c.code)));
  }
- function set(code:string,value:string){const group=v.kind==='esport'?code.split('.').slice(0,2).join('.'):code.split('.')[0];setAmounts(current=>{const next={...current,[code]:value};if(Number(value)>0&&v.kind!=='champion')for(const other of codes){const key=v.kind==='esport'?String(other.code).split('.').slice(0,2).join('.'):String(other.code).split('.')[0];if(other.code!==code&&key===group)next[other.code]='0';}return next;});}
+ function set(code:string,value:string){
+  setAmounts(current=>updateTicketAmounts(current,v.kind,code,value));
+ }
  return <div className="ticket-entry"><div className="form-grid">{v.canChooseBettor&&<label className="field"><span>Người cược *</span><SearchSelect title="Người cược" value={String(v.user_id)} onChange={id=>{if(id)void onUser(Number(id));}} required options={users.map(u=>({value:String(u.id),label:u.fullName||u.name}))}/></label>}<label className="field" style={v.canChooseBettor?undefined:{gridColumn:"1 / -1"}}><span>Trận đấu *</span><input value={cleanText(v.title||v.match||v.season)} readOnly/></label></div><div className="ticket-options"><table><thead><tr><th>Vé cược</th><th>Tiền cược</th></tr></thead><tbody>{codes.map(c=><tr key={c.code} style={betRowStyle(c.code)}><td>{ticketName(c)}</td><td><div className="money-stepper"><button type="button" className="danger" aria-label={`Giảm tiền ${c.code}`} disabled={busy} onClick={()=>set(c.code,String(Math.max(0,Number(amounts[c.code]||0)-50000)))}>−</button><input name={`money:${c.code}`} aria-label={`Số tiền ${ticketName(c)}`} inputMode="numeric" autoComplete="off" value={moneyText(amounts[c.code])} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} onChange={e=>{const raw=e.target.value.replace(/\s/g,'');if(/^\d{0,12}$/.test(raw))set(c.code,raw);}}/><button type="button" className="bet" aria-label={`Tăng tiền ${c.code}`} disabled={busy} onClick={()=>set(c.code,String(Math.min(999999999999,Number(amounts[c.code]||0)+50000)))}>+</button></div></td></tr>)}</tbody></table></div>{!codes.length&&<div className="empty">Không có kèo để nhập.</div>}</div>;
 }
