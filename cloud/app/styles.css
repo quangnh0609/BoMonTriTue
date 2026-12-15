@@ -1847,9 +1847,9 @@ tbody tr:hover {
 
 /* Football fixtures: grouped markets instead of a comparison table. */
 .section-matches .match-grid{margin-top:20px;gap:20px}
-.section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:hidden;color:#1e293b;border:1px solid #dce5ef;box-shadow:0 3px 14px #0f172a08}
-.section-matches .match-card>.actions{order:2;justify-content:flex-start;margin:0;padding:14px 18px;border-top:1px solid #e2e8f0;background:#fafbfd;gap:8px}
-.section-matches .match-card>.actions button{padding:7px 10px;border-radius:7px;font-weight:600}
+.section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid #dce5ef;box-shadow:0 3px 14px #0f172a08}
+.section-matches .match-card>.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:0;margin:0;padding:10px;border-bottom:1px solid #e2e8f0;background:#fafbfd;gap:5px}
+.section-matches .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
 .football-info{padding:18px}
 .football-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px}
 .football-season{display:flex;gap:7px;align-items:baseline;color:#64748b;overflow-wrap:anywhere;min-width:0}
@@ -1875,6 +1875,7 @@ tbody tr:hover {
 .football-odd dt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .football-odd dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums;color:#0f172a;flex-shrink:0}
 .football-odd.unavailable dd{color:#94a3b8}
+.section-matches .football-info :is(.football-season,.football-time,.football-status,.football-teams>span,.football-period h4,.football-market h5,.football-odd dd){color:inherit}
 
 /* Keep six ranking rows at the bottom and give fixtures the remaining space. */
 .section-home .home-grid{display:grid;grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 64px);gap:12px;padding:12px;min-height:0}
