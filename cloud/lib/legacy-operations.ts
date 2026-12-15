@@ -28,6 +28,14 @@ export async function legacyOperation(action:string,b:Body,user:User):Promise<un
   case 'ticket-bulk-clear':{
    const target=b.user_id==null?user.id:id(b.user_id),match=text(b.match,32),champion=String(b.code)==='46';if(!match)throw new HttpError(400,'Chọn trận cần thanh toán.');
    return transaction(async tx=>{
+    if(b.kind==='football'){
+     if(!user.admin)await query("SELECT bmt.require_owner('football',jsonb_build_object('match',@match::text),@actor::integer)",{match,actor:user.id},tx);
+     await query(`UPDATE bmt.bet_ticket t SET clear='1'
+       WHERE t.user_id=@target AND t.match=@match AND t.clear IS DISTINCT FROM '1'
+       AND EXISTS(SELECT 1 FROM bmt.vbet_ticket_settled r WHERE r.kind='football'
+        AND r.match=t.match AND r.code=t.code AND r.ticket=t.ticket AND r.user_id=t.user_id AND r.result<>'')`,{target,match},tx);
+     return [{msg:'Đã thanh toán các vé có kết quả của người chơi trong trận.'}];
+    }
     const owner=champion?await query('SELECT 1 FROM bmt.bet_champion WHERE season=@season AND time=@time::timestamp AND user_host=@actor LIMIT 1',{season:text(b.season,16),time:text(b.time,40),actor:user.id},tx):await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND user_host=@actor UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE match_id=@match AND created_by=@actor',{match,actor:user.id},tx);
     if(!user.admin&&!owner.length)throw new HttpError(403,'Chỉ nhà cái hoặc quản trị viên được thanh toán.');
     if(champion)await query("UPDATE bmt.bet_ticket_champion t SET clear='1' FROM bmt.bet_champion c WHERE t.id=c.id AND t.user_id=@target AND c.season=@season AND c.time=@time::timestamp AND c.result_win IS NOT NULL",{target,season:text(b.season,16),time:text(b.time,40)},tx);
