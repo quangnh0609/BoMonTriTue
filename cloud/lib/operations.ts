@@ -1,4 +1,5 @@
 import 'server-only';
+import {ticketTeamNames} from './ticket-team-names';
 import {copyBettingSql} from './copy-betting';
 import {validDecimal} from './decimal';
 import {odds,gameOdds,scoreFields} from './domain';
@@ -14,6 +15,11 @@ function date(b:Body,key:string){const value=str(b,key);if(!value)return null;if
 function array(b:Body,key:string,max=200){if(!Array.isArray(b[key])||!b[key].length||b[key].length>max)throw new HttpError(400,'Danh sách dữ liệu không hợp lệ.');return b[key] as Body[];}
 function checkedDate(b:Body,key:string){const value=date(b,key);if(!value)throw new HttpError(400,'Nhập thời gian.');return value;}
 async function ownerPayment(user:User,paymentId:number){if(user.admin)return;if(!(await query('SELECT 1 ok FROM bmt.bet_payment WHERE id=@id AND user_host=@actor',{id:paymentId,actor:user.id})).length)throw new HttpError(403,'Bạn không có quyền sửa dòng này.');}
+async function namedTicketReport(params:Params){
+ const rows=await procedure('bet_ticket_result',params);
+ const teams=await query('SELECT team,team_name FROM bmt.bet_team');
+ return ticketTeamNames(rows,teams);
+}
 export async function operate(action:string,b:Body,user:User):Promise<unknown>{
  function decimals(row:Body,keys:readonly string[],digits:number){for(const key of keys){if(!validDecimal(row[key],digits))throw new HttpError(400,digits===0?'Kết quả bóng đá phải là số nguyên.':`Chỉ được nhập tối đa ${digits} chữ số thập phân.`);if(typeof row[key]==='string')row[key]=(row[key] as string).replace(',','.');}}
  if(action==='match-save')decimals(b,['h1','h2','ft'].flatMap(part=>odds.map(key=>`${part}_${key}`)),2);
@@ -44,11 +50,11 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    const kind=str(b,'kind'),match=str(b,'match'),season=str(b,'season');
    const owned=kind==='champion'?await query('SELECT 1 FROM bmt.bet_champion WHERE season=@season AND time=@time::timestamp AND user_host=@actor LIMIT 1',{season,time:checkedDate(b,'time'),actor:user.id}):await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND user_host=@actor UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE match_id=@match AND created_by=@actor',{match,actor:user.id});
    const target=user.admin||owned.length?0:user.id;
-   return procedure('bet_ticket_result',{user_id:target,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{}),...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
+   return namedTicketReport({user_id:target,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{}),...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
   }
   case 'tickets':{
    const target=b.user_id==null?user.id:['-1','0'].includes(String(b.user_id))?Number(b.user_id):id(b.user_id);if(target!==user.id)requireAdmin(user);
-   return procedure('bet_ticket_result',{user_id:target,match:str(b,'match'),season:str(b,'season'),type: str(b,'type')==='1'?'1':'0',clear:/^[012]$/.test(str(b,'clear'))?str(b,'clear'):'2',result:/^[012]$/.test(str(b,'result'))?str(b,'result'):'2',df:date(b,'datefrom'),dt:date(b,'dateto')});
+   return namedTicketReport({user_id:target,match:str(b,'match'),season:str(b,'season'),type: str(b,'type')==='1'?'1':'0',clear:/^[012]$/.test(str(b,'clear'))?str(b,'clear'):'2',result:/^[012]$/.test(str(b,'result'))?str(b,'result'):'2',df:date(b,'datefrom'),dt:date(b,'dateto')});
   }
   case 'standings':return(await procedure('bet_ticket_result',{user_id:0,type:'1',clear:'2',result:'2'})).map(r=>({...r,name:r.name,rate_of_win:0})).sort((a,b)=>Number(b.money_win)-Number(a.money_win));
   case 'report-matches':return query("SELECT match,name,time,season FROM bmt.vbet_match_total UNION ALL SELECT match_id AS match,coalesce(h.team_name,e.home)||' vs '||coalesce(w.team_name,e.way) AS name,match_time AS time,season FROM bmt.bet_esport_match e LEFT JOIN bmt.bet_team h ON h.team=e.home LEFT JOIN bmt.bet_team w ON w.team=e.way ORDER BY time DESC");
