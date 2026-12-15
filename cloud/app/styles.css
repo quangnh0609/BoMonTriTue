@@ -1898,3 +1898,18 @@ tbody tr:hover {
  .section-home .ranking :is(th,td){padding:8px 5px}
  .section-home .home-grid{padding:8px;gap:8px}
 }
+
+/* Home fixtures reuse the match summary without markets or a status badge. */
+.section-home .home-scroll{padding:12px;display:flex;flex-direction:column;gap:12px}
+.section-home .bet-item{padding:0;border:1px solid #dce5ef;border-radius:12px;background:white;box-shadow:0 3px 14px #0f172a08;color:#15803d}
+.section-home .bet-item .football-info{padding:16px}
+.section-home .bet-item .football-teams{padding:18px 0 2px}
+.section-home .bet-item .football-teams h3{color:inherit;text-transform:none;font-size:19px;line-height:1.4;margin:0;text-align:left}
+.section-home .bet-item .football-teams h3:first-child{text-align:right}
+.section-home .bet-item .football-teams h3:only-child{text-align:center}
+.section-home .bet-item :is(.football-season,.football-time,.football-teams>span){color:inherit}
+@media(max-width:767px){
+ .section-home .home-scroll{padding:8px;gap:8px}
+ .section-home .bet-item .football-info{padding:14px}
+ .section-home .bet-item .football-teams h3{font-size:17px}
+}

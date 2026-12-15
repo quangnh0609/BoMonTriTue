@@ -29,6 +29,11 @@ try{
   await expect(page.locator('.football-odd dd').filter({hasText:'2.75'})).toHaveCount(1);
   await page.screenshot({path:`test-results/layout/matches-${width}.png`,fullPage:true});
   await page.goto('http://127.0.0.1:3001/home.aspx');
+  await expect(page.locator('.bet-item .football-header')).toHaveCount(15);
+  await expect(page.locator('.bet-item .football-periods,.bet-item .football-status')).toHaveCount(0);
+  await expect(page.locator('.bet-item .football-host').first()).toHaveText('Cái: TEST');
+  await expect(page.locator('.bet-item .football-teams h3').first()).toHaveText('Manchester United');
+  await expect(page.locator('.bet-item button').first()).toHaveText('Cược');
   await expect(page.locator('.ranking tbody tr')).toHaveCount(10);
   await expect(page.locator('.ranking tbody td').first()).toHaveCSS('font-size','16px');
   await expect(page.locator('.ranking th').first()).toHaveCSS('font-size','16px');
