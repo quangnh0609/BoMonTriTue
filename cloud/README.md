@@ -1,5 +1,7 @@
 # Bộ Môn Trí Tuệ — Vercel + Neon PostgreSQL
 
+Bản đồ mã nguồn: [CODEMAP.md](CODEMAP.md) — kiến trúc, luồng UI/API/SQL, migration, test và [chỉ mục từng file](docs/codemap-files.md). Tạo lại chỉ mục bằng `node scripts/generate-codemap.mjs`.
+
 Ứng dụng Next.js / React / TypeScript chạy cả giao diện và API trên Vercel. Database đích là Neon PostgreSQL, project **BoMonTriTue**, database **neondb**, Singapore. Không cần IIS hoặc backend ASP.NET riêng.
 
 Bản hiện tại dùng schema **bmt** trên Neon, cập nhật từ gói export server ngày 14/12/2026. Xem [chi tiết cập nhật](migration/REFRESH.md). Database SQL Server đang dùng và schema `public` trên Neon không bị thay đổi. Chưa chuyển người dùng production và chưa deploy lên Vercel.

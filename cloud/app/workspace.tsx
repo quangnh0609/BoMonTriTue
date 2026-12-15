@@ -47,7 +47,7 @@ export default function Workspace(){
   const [reportMatches,setReportMatches]=useState<Row[]>([]),[reportMatch,setReportMatch]=useState('');
   const [reportType,setReportType]=useState('0'),[reportClear,setReportClear]=useState('0'),[reportResult,setReportResult]=useState('2'),[reportUser,setReportUser]=useState('');
   const [webImport,setWebImport]=useState<'matches'|'results'|null>(null);
-  const [savePassword,setSavePassword]=useState(false);
+  const [savePassword,setSavePassword]=useState(true);
   const [loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [search,setSearch]=useState(''),[season,setSeason]=useState(''),[modal,setModal]=useState<Modal|null>(null);
   const [codes,setCodes]=useState<Row[]>([]),[busy,setBusy]=useState(false),[page,setPage]=useState(0);
@@ -57,9 +57,11 @@ export default function Workspace(){
     const password=loginForm.current.elements.namedItem('password') as HTMLInputElement;
     try{
       const savedUser=localStorage.getItem('login_saved_user'),savedPass=localStorage.getItem('login_saved_pass');
-      if(savedUser&&savedPass){username.value=savedUser;password.value=savedPass;setSavePassword(true);password.focus();return;}
+      const enabled=localStorage.getItem('login_save_password')!=='false';
+      setSavePassword(enabled);
+      if(enabled&&savedUser&&savedPass){username.value=savedUser;password.value=savedPass;password.focus();return;}
     }catch{/* Storage restrictions must not prevent signing in. */}
-    setSavePassword(false);(username.value?password:username).focus();
+    (username.value?password:username).focus();
   },[checking,user]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),4000);return()=>clearTimeout(timer);},[notice]);
   useEffect(()=>{fetch('/api/auth',{cache:'no-store'}).then(async r=>{if(r.ok){setUser(await r.json());if(window.location.pathname==='/login.aspx')window.history.replaceState({},'','/home.aspx');}else if(r.status!==401)setError('Chưa kết nối được database. Kiểm tra cấu hình kết nối.');}).catch(()=>setError('Không kết nối được ứng dụng.')).finally(()=>setChecking(false));},[]);
@@ -87,13 +89,18 @@ export default function Workspace(){
     void load();
   },[user,section,season,copySource]); // Refresh only on navigation or explicit filter changes.
   useEffect(()=>{if(user&&section==='home'){let active=true;api('tickets',{user_id:ticketUser||user.id,clear:ticketClear,result:ticketResult}).then(t=>{if(active)setHomeTickets(t);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};}},[ticketUser,ticketClear,ticketResult]);
+  function persistLogin(form:HTMLFormElement,enabled:boolean){
+    const fields=new FormData(form);
+    try{
+      localStorage.setItem('login_save_password',String(enabled));
+      if(enabled){localStorage.setItem('login_saved_user',String(fields.get('username')??'').trim());localStorage.setItem('login_saved_pass',String(fields.get('password')??''));}
+      else{localStorage.removeItem('login_saved_user');localStorage.removeItem('login_saved_pass');}
+    }catch{setError('Trình duyệt không cho phép lưu mật khẩu trên thiết bị này. Bạn vẫn có thể đăng nhập.');}
+  }
   async function login(e:FormEvent<HTMLFormElement>){
     e.preventDefault();setBusy(true);setError('');
     const fields=Object.fromEntries(new FormData(e.currentTarget));
-    try{
-      if(savePassword){localStorage.setItem('login_saved_user',String(fields.username).trim());localStorage.setItem('login_saved_pass',String(fields.password));}
-      else{localStorage.removeItem('login_saved_user');localStorage.removeItem('login_saved_pass');}
-    }catch{/* Signing in still works when browser storage is unavailable. */}
+    persistLogin(e.currentTarget,savePassword);
     try{
       const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});const b=await r.json();
       if(!r.ok)throw new Error(b.error);
@@ -190,7 +197,7 @@ export default function Workspace(){
     }catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
   if(checking)return <main className="loading">Đang tải...</main>;
-  if(!user)return <main className="login"><form ref={loginForm} onSubmit={login} className="login-card"><h2>ĐĂNG NHẬP</h2><Field name="username" title="Tên đăng nhập" placeholder="USERNAME" required autoComplete="username" onInput={e=>{e.currentTarget.value=e.currentTarget.value.toUpperCase();}}/><Field name="password" title="Mật khẩu" placeholder="••••••••" type="password" required autoComplete={savePassword?"current-password":"off"}/><div className="login-options"><label><input type="checkbox" name="remember" defaultChecked/>Ghi nhớ đăng nhập</label><label><input type="checkbox" checked={savePassword} onChange={e=>setSavePassword(e.target.checked)}/>Lưu mật khẩu</label></div>{error&&<p role="alert" className="error">{error}</p>}<button disabled={busy}>{busy?'Đang đăng nhập…':'ĐĂNG NHẬP'}</button></form></main>;
+  if(!user)return <main className="login"><form ref={loginForm} onInput={e=>{if(savePassword)persistLogin(e.currentTarget,true);}} onSubmit={login} className="login-card"><h2>ĐĂNG NHẬP</h2><Field name="username" title="Tên đăng nhập" placeholder="USERNAME" required autoComplete="username" onInput={e=>{e.currentTarget.value=e.currentTarget.value.toUpperCase();}}/><Field name="password" title="Mật khẩu" placeholder="••••••••" type="password" required autoComplete={savePassword?"current-password":"off"}/><div className="login-options"><label><input type="checkbox" name="remember" defaultChecked/>Ghi nhớ đăng nhập</label><label><input type="checkbox" checked={savePassword} onChange={e=>{const enabled=e.target.checked;setSavePassword(enabled);if(loginForm.current)persistLogin(loginForm.current,enabled);}}/>Lưu mật khẩu</label></div>{error&&<p role="alert" className="error">{error}</p>}<button disabled={busy}>{busy?'Đang đăng nhập…':'ĐĂNG NHẬP'}</button></form></main>;
   const filtered=rows.filter(r=>Object.values(r).some(v=>clean(v).toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')))&&(!['matches','esports'].includes(section)||statuses.includes(Number(r.status))));
   const columns=section==='payments'?['host_name','user_name','money','datetime','clear']:section==='tickets'?['ticket_name','money','money_win',...(user.showFee?['fee']:[])]:section==='copy'?['match','code_name','money']:section==='teams'?['team','team_name','is_active']:section==='seasons'?['season','season_name','is_active']:['name','money_win','balance','fee'];
   const title=sections.find(s=>s[0]===section)?.[1];

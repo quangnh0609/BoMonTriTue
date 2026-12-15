@@ -1,0 +1,4262 @@
+{
+  "format": "bmt-codemap-v1",
+  "scope": "Static first-party files in cloud; excludes dependencies, build outputs, secrets and private data. Regex inventory is a navigation aid, not a complete call graph.",
+  "files": 139,
+  "totalLines": 19349,
+  "records": [
+    {
+      "path": ".env.example",
+      "lines": 11,
+      "sha256": "7dbf711f7389e79efdf57fa7d3020a561fa2ad4969afeaa1b11cc49315a7d0d0",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": ".gitignore",
+      "lines": 12,
+      "sha256": "72ee522170744275a86ad5ce6565f0d28f8f6c87230ff413a023c88d73be0eb8",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "AGENTS.md",
+      "lines": 17,
+      "sha256": "a88ee6ff03e0224bf7fbd2c8047bddea8500b0f4bc8cd367bf7ba2378308cc75",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "README.md",
+      "lines": 122,
+      "sha256": "fea8a4855694ce9909bff78ee7337eeb51c26036542e141c23f4ffecc8756fdf",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "UI-PARITY.md",
+      "lines": 32,
+      "sha256": "3a836e38ee8d3f56d2d230d4b39f0f0bbb20583f2306fce4b62432671abd1dc3",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/api/auth/route.ts",
+      "lines": 32,
+      "sha256": "688d1759ded05117c68247c06b2c04f7fc89c52c0dcb82c5dc20737489e62899",
+      "imports": [
+        {
+          "specifier": "node:crypto",
+          "line": 1
+        },
+        {
+          "specifier": "next/headers",
+          "line": 2
+        },
+        {
+          "specifier": "next/server",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/auth",
+          "line": 4,
+          "target": "lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/db",
+          "line": 5,
+          "target": "lib/db.ts"
+        },
+        {
+          "specifier": "@/lib/validation",
+          "line": 6,
+          "target": "lib/validation.ts"
+        },
+        {
+          "specifier": "@/lib/login-limit",
+          "line": 7,
+          "target": "lib/login-limit.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "GET",
+          "line": 10
+        },
+        {
+          "name": "POST",
+          "line": 14
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/api/data/route.ts",
+      "lines": 25,
+      "sha256": "8ca1e3ef3784d7f780c9dd6aee249a280cb9d4bd5ec3d75b196598d4103dd467",
+      "imports": [
+        {
+          "specifier": "next/server",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/auth",
+          "line": 2,
+          "target": "lib/auth.ts"
+        },
+        {
+          "specifier": "@/lib/operations",
+          "line": 3,
+          "target": "lib/operations.ts"
+        },
+        {
+          "specifier": "@/lib/validation",
+          "line": 4,
+          "target": "lib/validation.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "POST",
+          "line": 8
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/input-controls.tsx",
+      "lines": 91,
+      "sha256": "bed926b94d8bbe5ba0ddf856c197575cab85529f02c04049afac02e3b2d960a7",
+      "imports": [
+        {
+          "specifier": "react",
+          "line": 2
+        },
+        {
+          "specifier": "react-dom",
+          "line": 3
+        },
+        {
+          "specifier": "../lib/decimal",
+          "line": 5,
+          "target": "lib/decimal.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "NumericInput",
+          "line": 10
+        },
+        {
+          "name": "validate",
+          "line": 17
+        },
+        {
+          "name": "usePopup",
+          "line": 33
+        },
+        {
+          "name": "update",
+          "line": 37
+        },
+        {
+          "name": "scroll",
+          "line": 45
+        },
+        {
+          "name": "outside",
+          "line": 49
+        },
+        {
+          "name": "SearchSelect",
+          "line": 53
+        },
+        {
+          "name": "choose",
+          "line": 62
+        },
+        {
+          "name": "LinePicker",
+          "line": 72
+        },
+        {
+          "name": "show",
+          "line": 77
+        },
+        {
+          "name": "choose",
+          "line": 79
+        },
+        {
+          "name": "LegacyDateInput",
+          "line": 86
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/layout.tsx",
+      "lines": 7,
+      "sha256": "630b64ef65ca38a7e25b79d2ad167736ac059d044a548cfb200bb3348486100d",
+      "imports": [
+        {
+          "specifier": "next",
+          "line": 1
+        },
+        {
+          "specifier": "./styles.css",
+          "line": 2,
+          "target": "app/styles.css"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "Layout",
+          "line": 5
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/legacy-editors.tsx",
+      "lines": 37,
+      "sha256": "3a2bd066d0220d368192fc0211b8a336ceb3b5221ff4cacd0e4ac56a566fcb3a",
+      "imports": [
+        {
+          "specifier": "react",
+          "line": 2
+        },
+        {
+          "specifier": "@/lib/bet-presentation",
+          "line": 3,
+          "target": "lib/bet-presentation.ts"
+        },
+        {
+          "specifier": "@/lib/ticket-entry",
+          "line": 4,
+          "target": "lib/ticket-entry.ts"
+        },
+        {
+          "specifier": "@/lib/domain",
+          "line": 5,
+          "target": "lib/domain.ts"
+        },
+        {
+          "specifier": "./input-controls",
+          "line": 6,
+          "target": "app/input-controls.tsx"
+        },
+        {
+          "specifier": "./legacy-panels",
+          "line": 7,
+          "target": "app/legacy-panels.tsx"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "FootballResultFields",
+          "line": 9
+        },
+        {
+          "name": "EsportOddsFields",
+          "line": 13
+        },
+        {
+          "name": "field",
+          "line": 15
+        },
+        {
+          "name": "EsportResultFields",
+          "line": 18
+        },
+        {
+          "name": "ChampionFields",
+          "line": 23
+        },
+        {
+          "name": "ChampionResultFields",
+          "line": 27
+        },
+        {
+          "name": "TicketEntryFields",
+          "line": 28
+        },
+        {
+          "name": "ticketName",
+          "line": 30
+        },
+        {
+          "name": "set",
+          "line": 33
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/legacy-panels.tsx",
+      "lines": 48,
+      "sha256": "4e94274c846fd7082e4edc7cba6131c829e6b0d618de79c171825a059a84f6a5",
+      "imports": [
+        {
+          "specifier": "@/lib/bet-presentation",
+          "line": 2,
+          "target": "lib/bet-presentation.ts"
+        },
+        {
+          "specifier": "react",
+          "line": 3
+        },
+        {
+          "specifier": "./input-controls",
+          "line": 4,
+          "target": "app/input-controls.tsx"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "dateText",
+          "line": 8
+        },
+        {
+          "name": "legacyApi",
+          "line": 9
+        },
+        {
+          "name": "I",
+          "line": 10
+        },
+        {
+          "name": "SettingsPanel",
+          "line": 11
+        },
+        {
+          "name": "submit",
+          "line": 14
+        },
+        {
+          "name": "TicketLedger",
+          "line": 21
+        },
+        {
+          "name": "PaymentHistory",
+          "line": 43
+        },
+        {
+          "name": "PaymentRows",
+          "line": 46
+        },
+        {
+          "name": "PaymentFields",
+          "line": 48
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/page.tsx",
+      "lines": 2,
+      "sha256": "f5bd7c3a1b05b04fa07183f9147b0a66716f8fef503c33c1471ca8a3e62719af",
+      "imports": [
+        {
+          "specifier": "./workspace",
+          "line": 1,
+          "target": "app/workspace.tsx"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "Page",
+          "line": 2
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/popup-body.tsx",
+      "lines": 11,
+      "sha256": "11c3c03a85626ebfe3608c1e7e857534de9b09995fd24b7d9a63c57e57348da4",
+      "imports": [
+        {
+          "specifier": "react",
+          "line": 2
+        }
+      ],
+      "symbols": [
+        {
+          "name": "PopupBody",
+          "line": 6
+        },
+        {
+          "name": "collect",
+          "line": 8
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/styles.css",
+      "lines": 1852,
+      "sha256": "734da71cd33435b52c55ba4020eb45f9c9bc68d47eae0911dd929f48e380b469",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/web-import-dialog.tsx",
+      "lines": 68,
+      "sha256": "0ba499ba84654a60cd113e84527f42015aee28dd15fba727564a8d943e28c205",
+      "imports": [
+        {
+          "specifier": "./popup-body",
+          "line": 2,
+          "target": "app/popup-body.tsx"
+        },
+        {
+          "specifier": "react",
+          "line": 3
+        },
+        {
+          "specifier": "./input-controls",
+          "line": 4,
+          "target": "app/input-controls.tsx"
+        },
+        {
+          "specifier": "./legacy-panels",
+          "line": 5,
+          "target": "app/legacy-panels.tsx"
+        },
+        {
+          "specifier": "../lib/web-preview-edits",
+          "line": 6,
+          "target": "lib/web-preview-edits.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "webTime",
+          "line": 8
+        },
+        {
+          "name": "WebImportDialog",
+          "line": 9
+        },
+        {
+          "name": "run",
+          "line": 11
+        },
+        {
+          "name": "chooseSource",
+          "line": 15
+        },
+        {
+          "name": "search",
+          "line": 16
+        },
+        {
+          "name": "preview",
+          "line": 17
+        },
+        {
+          "name": "confirmPreview",
+          "line": 19
+        },
+        {
+          "name": "create",
+          "line": 20
+        },
+        {
+          "name": "loadScores",
+          "line": 21
+        },
+        {
+          "name": "onKeys",
+          "line": 26
+        },
+        {
+          "name": "WebOddsPreview",
+          "line": 43
+        },
+        {
+          "name": "mappingNeeds",
+          "line": 53
+        },
+        {
+          "name": "WebCatalogMapping",
+          "line": 64
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "app/workspace.tsx",
+      "lines": 342,
+      "sha256": "9ccefe9dc77d32bd6ccab135ed0f04a13391f22c67ecb474583df0e43de80f5a",
+      "imports": [
+        {
+          "specifier": "react",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/list-updates",
+          "line": 3,
+          "target": "lib/list-updates.ts"
+        },
+        {
+          "specifier": "../lib/decimal",
+          "line": 4,
+          "target": "lib/decimal.ts"
+        },
+        {
+          "specifier": "@/lib/bet-presentation",
+          "line": 5,
+          "target": "lib/bet-presentation.ts"
+        },
+        {
+          "specifier": "./web-import-dialog",
+          "line": 6,
+          "target": "app/web-import-dialog.tsx"
+        },
+        {
+          "specifier": "./legacy-panels",
+          "line": 7,
+          "target": "app/legacy-panels.tsx"
+        },
+        {
+          "specifier": "./legacy-editors",
+          "line": 8,
+          "target": "app/legacy-editors.tsx"
+        },
+        {
+          "specifier": "./input-controls",
+          "line": 9,
+          "target": "app/input-controls.tsx"
+        },
+        {
+          "specifier": "@/lib/domain",
+          "line": 10,
+          "target": "lib/domain.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "Icon",
+          "line": 19
+        },
+        {
+          "name": "display",
+          "line": 22
+        },
+        {
+          "name": "timeInput",
+          "line": 28
+        },
+        {
+          "name": "api",
+          "line": 29
+        },
+        {
+          "name": "Workspace",
+          "line": 35
+        },
+        {
+          "name": "load",
+          "line": 66
+        },
+        {
+          "name": "persistLogin",
+          "line": 90
+        },
+        {
+          "name": "login",
+          "line": 97
+        },
+        {
+          "name": "logout",
+          "line": 107
+        },
+        {
+          "name": "save",
+          "line": 108
+        },
+        {
+          "name": "openTicket",
+          "line": 151
+        },
+        {
+          "name": "ticketPopupAction",
+          "line": 160
+        },
+        {
+          "name": "showTickets",
+          "line": 176
+        },
+        {
+          "name": "edit",
+          "line": 177
+        },
+        {
+          "name": "navigate",
+          "line": 202
+        },
+        {
+          "name": "rowActions",
+          "line": 203
+        },
+        {
+          "name": "renderTable",
+          "line": 214
+        },
+        {
+          "name": "newItem",
+          "line": 219
+        },
+        {
+          "name": "OddsTable",
+          "line": 252
+        },
+        {
+          "name": "CopySheet",
+          "line": 256
+        },
+        {
+          "name": "change",
+          "line": 266
+        },
+        {
+          "name": "submit",
+          "line": 277
+        },
+        {
+          "name": "PrintOdds",
+          "line": 285
+        },
+        {
+          "name": "EsportDetails",
+          "line": 288
+        },
+        {
+          "name": "Field",
+          "line": 297
+        },
+        {
+          "name": "ResultSelect",
+          "line": 298
+        },
+        {
+          "name": "Editor",
+          "line": 300
+        },
+        {
+          "name": "pick",
+          "line": 303
+        },
+        {
+          "name": "field",
+          "line": 304
+        },
+        {
+          "name": "submit",
+          "line": 305
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "database/schema.sql",
+      "lines": 3043,
+      "sha256": "3ccb6d54eb5dcb7bb9e946cc513526624eabcfff21c5b3c29d47fa156fe2e77e",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "ff_NumberFormat",
+          "line": 13
+        },
+        {
+          "kind": "function",
+          "name": "ff_Inlist",
+          "line": 61
+        },
+        {
+          "kind": "function",
+          "name": "[dbo].[bet_check_right]",
+          "line": 86
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_season]",
+          "line": 113
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_team]",
+          "line": 130
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[userinfo2]",
+          "line": 147
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_esport_match]",
+          "line": 235
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_esport_game]",
+          "line": 256
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_ticket_esport]",
+          "line": 321
+        },
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_esport_match]",
+          "line": 342
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_match_total]",
+          "line": 444
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_match]",
+          "line": 525
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_ticket]",
+          "line": 553
+        },
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_match_total_for_web]",
+          "line": 576
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_payment]",
+          "line": 644
+        },
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_payment]",
+          "line": 663
+        },
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_match_total]",
+          "line": 674
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_code]",
+          "line": 749
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_host]",
+          "line": 764
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_champion]",
+          "line": 778
+        },
+        {
+          "kind": "table",
+          "name": "[dbo].[bet_ticket_champion]",
+          "line": 799
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_champion_insert]",
+          "line": 848
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_champion_code]",
+          "line": 874
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_setting]",
+          "line": 903
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ucChangePass]",
+          "line": 923
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_user]",
+          "line": 949
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champion_insert]",
+          "line": 970
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champion_delete]",
+          "line": 1043
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_esport_match_save]",
+          "line": 1070
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_login]",
+          "line": 1155
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champions]",
+          "line": 1171
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champion_result]",
+          "line": 1208
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_esport_match_delete]",
+          "line": 1240
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_insert]",
+          "line": 1275
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_delete]",
+          "line": 1536
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_result_update]",
+          "line": 1561
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_esport_code]",
+          "line": 1620
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_code]",
+          "line": 1708
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_clear]",
+          "line": 1810
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_result]",
+          "line": 1948
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_esport_matches]",
+          "line": 1988
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_result]",
+          "line": 2012
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_match]",
+          "line": 2442
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_insert]",
+          "line": 2462
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_esport_insert]",
+          "line": 2499
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_delete]",
+          "line": 2552
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_copy]",
+          "line": 2610
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_print]",
+          "line": 2849
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_matches]",
+          "line": 2941
+        },
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_table]",
+          "line": 2973
+        },
+        {
+          "kind": "trigger",
+          "name": "bet_match_total_insert",
+          "line": 2999
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "database/source-columns.json",
+      "lines": 2657,
+      "sha256": "364a90205c8dff2781e2bc37d7f0e487e4d2becd5343f4fd72f79df9a75e7fb0",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/auth.ts",
+      "lines": 24,
+      "sha256": "30e5195dd542a61a88f85448c36b03cec3a52f54e6be1d103d7b7d8abf8eca0e",
+      "imports": [
+        {
+          "specifier": "server-only",
+          "line": 1
+        },
+        {
+          "specifier": "next/headers",
+          "line": 2
+        },
+        {
+          "specifier": "./db",
+          "line": 3,
+          "target": "lib/db.ts"
+        },
+        {
+          "specifier": "./validation",
+          "line": 4,
+          "target": "lib/validation.ts"
+        },
+        {
+          "specifier": "./session-token",
+          "line": 5,
+          "target": "lib/session-token.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "currentUser",
+          "line": 8
+        },
+        {
+          "name": "setSession",
+          "line": 18
+        },
+        {
+          "name": "requireAdmin",
+          "line": 22
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "userinfo2"
+      ]
+    },
+    {
+      "path": "lib/bet-presentation.ts",
+      "lines": 10,
+      "sha256": "607e77bf5cb5204036ce6999852f024a6865e9f569e63695d900e54d368e2301",
+      "imports": [
+        {
+          "specifier": "./decimal",
+          "line": 1,
+          "target": "lib/decimal.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "betRowStyle",
+          "line": 2
+        },
+        {
+          "name": "betLabel",
+          "line": 8
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/copy-betting.ts",
+      "lines": 5,
+      "sha256": "aa89fd1045c71120df799cec25303c2672426bd48e67f8902b15754dcd35456d",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "vbet_esport_market",
+        "vbet_esport_match",
+        "vbet_match_total",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "lib/db.ts",
+      "lines": 50,
+      "sha256": "58988d117ccd02a0ba5f40e0b5fd634b9163ab6723b3b676d34bcc40be1c0bf2",
+      "imports": [
+        {
+          "specifier": "server-only",
+          "line": 1
+        },
+        {
+          "specifier": "./ticket-report-order",
+          "line": 2,
+          "target": "lib/ticket-report-order.ts"
+        },
+        {
+          "specifier": "pg",
+          "line": 3
+        }
+      ],
+      "symbols": [
+        {
+          "name": "database",
+          "line": 9
+        },
+        {
+          "name": "normalize",
+          "line": 18
+        },
+        {
+          "name": "query",
+          "line": 26
+        },
+        {
+          "name": "transaction",
+          "line": 35
+        },
+        {
+          "name": "procedure",
+          "line": 40
+        },
+        {
+          "name": "command",
+          "line": 45
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_login",
+        "bet_ticket_result"
+      ]
+    },
+    {
+      "path": "lib/decimal.ts",
+      "lines": 15,
+      "sha256": "afe92370239b76ba4de81c01d33a1fc9e66ad93dcd77525b9429959eaf2abef9",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "decimalText",
+          "line": 2
+        },
+        {
+          "name": "decimalDraft",
+          "line": 7
+        },
+        {
+          "name": "validDecimal",
+          "line": 10
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/domain.ts",
+      "lines": 33,
+      "sha256": "76cf485233f57a08331f8588ab6aa998a1c8cf6494c18497c3537bcc37d4b484",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "label",
+          "line": 25
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/esport-end-game.ts",
+      "lines": 19,
+      "sha256": "dcf74d961ae3d893b5bc970c7c6745c7e159858c7cb53f875e3620182459596d",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "completeEsportResults",
+          "line": 4
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/legacy-operations.ts",
+      "lines": 51,
+      "sha256": "27ef9740e34a9641d6f86116aa01a992c15789961c4d03bd7ea50918e0e92a0f",
+      "imports": [
+        {
+          "specifier": "server-only",
+          "line": 1
+        },
+        {
+          "specifier": "./web-import",
+          "line": 2,
+          "target": "lib/web-import.ts"
+        },
+        {
+          "specifier": "./db",
+          "line": 3,
+          "target": "lib/db.ts"
+        },
+        {
+          "specifier": "./auth",
+          "line": 4,
+          "target": "lib/auth.ts"
+        },
+        {
+          "specifier": "./validation",
+          "line": 5,
+          "target": "lib/validation.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "legacyOperation",
+          "line": 7
+        }
+      ],
+      "actions": [
+        {
+          "name": "settings",
+          "line": 10
+        },
+        {
+          "name": "cutoff-save",
+          "line": 11
+        },
+        {
+          "name": "account-password",
+          "line": 15
+        },
+        {
+          "name": "catalog-rename",
+          "line": 20
+        },
+        {
+          "name": "catalog-delete",
+          "line": 24
+        },
+        {
+          "name": "ticket-bulk-clear",
+          "line": 28
+        },
+        {
+          "name": "match-result-clear",
+          "line": 46
+        }
+      ],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_",
+        "bet_champion",
+        "bet_esport_match",
+        "bet_match",
+        "bet_match_total",
+        "bet_ticket",
+        "bet_ticket_champion",
+        "bet_ticket_esport",
+        "bet_ticket_tracking_cutoff",
+        "bet_ticket_tracking_cutoff_append",
+        "require_owner",
+        "save_result",
+        "userinfo2",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "lib/list-updates.ts",
+      "lines": 19,
+      "sha256": "4d41015b7371683e9d1b48e6b0b336734161bcd49beb50fe26a305e1fe043032",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "reconcileRows",
+          "line": 3
+        },
+        {
+          "name": "listRowKey",
+          "line": 12
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/login-limit.ts",
+      "lines": 16,
+      "sha256": "2d861a0cd1a941de0ab084a0ee373cf9315a15cf263675e424f21981726213ae",
+      "imports": [
+        {
+          "specifier": "server-only",
+          "line": 1
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 2
+        },
+        {
+          "specifier": "./db",
+          "line": 3,
+          "target": "lib/db.ts"
+        },
+        {
+          "specifier": "./validation",
+          "line": 4,
+          "target": "lib/validation.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "limitLogin",
+          "line": 5
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "cloud_login_attempt"
+      ]
+    },
+    {
+      "path": "lib/operations.ts",
+      "lines": 118,
+      "sha256": "1f70c595dbbb1288434c77aa1a144ac2a4d7a0dc4ee6a5ad233fc7858fbb5343",
+      "imports": [
+        {
+          "specifier": "server-only",
+          "line": 1
+        },
+        {
+          "specifier": "./copy-betting",
+          "line": 2,
+          "target": "lib/copy-betting.ts"
+        },
+        {
+          "specifier": "./decimal",
+          "line": 3,
+          "target": "lib/decimal.ts"
+        },
+        {
+          "specifier": "./domain",
+          "line": 4,
+          "target": "lib/domain.ts"
+        },
+        {
+          "specifier": "./esport-end-game",
+          "line": 5,
+          "target": "lib/esport-end-game.ts"
+        },
+        {
+          "specifier": "./legacy-operations",
+          "line": 6,
+          "target": "lib/legacy-operations.ts"
+        },
+        {
+          "specifier": "./db",
+          "line": 7,
+          "target": "lib/db.ts"
+        },
+        {
+          "specifier": "./auth",
+          "line": 8,
+          "target": "lib/auth.ts"
+        },
+        {
+          "specifier": "./validation",
+          "line": 9,
+          "target": "lib/validation.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "required",
+          "line": 12
+        },
+        {
+          "name": "date",
+          "line": 13
+        },
+        {
+          "name": "array",
+          "line": 14
+        },
+        {
+          "name": "checkedDate",
+          "line": 15
+        },
+        {
+          "name": "ownerPayment",
+          "line": 16
+        },
+        {
+          "name": "operate",
+          "line": 17
+        },
+        {
+          "name": "decimals",
+          "line": 18
+        }
+      ],
+      "actions": [
+        {
+          "name": "match-save",
+          "line": 19
+        },
+        {
+          "name": "esport-save",
+          "line": 20
+        },
+        {
+          "name": "champion-save",
+          "line": 21
+        },
+        {
+          "name": "match-result",
+          "line": 22
+        },
+        {
+          "name": "esport-result",
+          "line": 23
+        },
+        {
+          "name": "catalog",
+          "line": 26
+        },
+        {
+          "name": "home",
+          "line": 30
+        },
+        {
+          "name": "matches",
+          "line": 40
+        },
+        {
+          "name": "esports",
+          "line": 41
+        },
+        {
+          "name": "champions",
+          "line": 42
+        },
+        {
+          "name": "match-tickets",
+          "line": 43
+        },
+        {
+          "name": "tickets",
+          "line": 49
+        },
+        {
+          "name": "standings",
+          "line": 53
+        },
+        {
+          "name": "report-matches",
+          "line": 54
+        },
+        {
+          "name": "match-status",
+          "line": 55
+        },
+        {
+          "name": "match-detail",
+          "line": 56
+        },
+        {
+          "name": "match-result-fields",
+          "line": 57
+        },
+        {
+          "name": "match-scores",
+          "line": 58
+        },
+        {
+          "name": "esport-info",
+          "line": 64
+        },
+        {
+          "name": "esport-detail",
+          "line": 65
+        },
+        {
+          "name": "ticket-codes",
+          "line": 66
+        },
+        {
+          "name": "ticket-save",
+          "line": 67
+        },
+        {
+          "name": "match-save",
+          "line": 68
+        },
+        {
+          "name": "esport-save",
+          "line": 69
+        },
+        {
+          "name": "champion-save",
+          "line": 70
+        },
+        {
+          "name": "match-result",
+          "line": 71
+        },
+        {
+          "name": "esport-result",
+          "line": 71
+        },
+        {
+          "name": "champion-result",
+          "line": 71
+        },
+        {
+          "name": "match-result",
+          "line": 72
+        },
+        {
+          "name": "esport-result",
+          "line": 72
+        },
+        {
+          "name": "match-delete",
+          "line": 82
+        },
+        {
+          "name": "esport-delete",
+          "line": 82
+        },
+        {
+          "name": "champion-delete",
+          "line": 82
+        },
+        {
+          "name": "match-delete",
+          "line": 83
+        },
+        {
+          "name": "esport-delete",
+          "line": 83
+        },
+        {
+          "name": "ticket-delete",
+          "line": 87
+        },
+        {
+          "name": "ticket-clear",
+          "line": 87
+        },
+        {
+          "name": "ticket-delete",
+          "line": 87
+        },
+        {
+          "name": "password",
+          "line": 88
+        },
+        {
+          "name": "catalog-save",
+          "line": 89
+        },
+        {
+          "name": "payments",
+          "line": 95
+        },
+        {
+          "name": "payment-users",
+          "line": 96
+        },
+        {
+          "name": "payment-save",
+          "line": 97
+        },
+        {
+          "name": "payment-delete",
+          "line": 106
+        },
+        {
+          "name": "copy",
+          "line": 107
+        },
+        {
+          "name": "copy-save",
+          "line": 111
+        }
+      ],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_",
+        "bet_champion",
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_match",
+        "bet_match_total",
+        "bet_payment",
+        "bet_season",
+        "bet_team",
+        "bet_ticket",
+        "bet_ticket_champion",
+        "bet_ticket_esport",
+        "business_now",
+        "delete_match",
+        "require_owner",
+        "save_result",
+        "schema_migration",
+        "ticket_codes",
+        "ticket_command",
+        "userinfo2",
+        "vbet_esport_match",
+        "vbet_match_total",
+        "vbet_payment"
+      ]
+    },
+    {
+      "path": "lib/session-token.ts",
+      "lines": 15,
+      "sha256": "e36e2e4ea29381e1e81cfd7361fecfd0077ca439e41e73acebf666dc3cfceccf",
+      "imports": [
+        {
+          "specifier": "jose",
+          "line": 1
+        }
+      ],
+      "symbols": [
+        {
+          "name": "sessionKey",
+          "line": 2
+        },
+        {
+          "name": "signSession",
+          "line": 6
+        },
+        {
+          "name": "verifySession",
+          "line": 10
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/ticket-entry.ts",
+      "lines": 24,
+      "sha256": "c293f1caa90eecbdba86e2dd79cd7c1b0145b0782c0188f29d8d68f1d6b0c491",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "isOneXTwo",
+          "line": 1
+        },
+        {
+          "name": "ticketEntryLabel",
+          "line": 5
+        },
+        {
+          "name": "updateTicketAmounts",
+          "line": 16
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/ticket-report-order.ts",
+      "lines": 29,
+      "sha256": "1bfeb34e6a30a02250df0cd96d9d1da03c345f2c625675ea864aad77779996ac",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "game",
+          "line": 4
+        },
+        {
+          "name": "marketOrder",
+          "line": 5
+        },
+        {
+          "name": "orderTicketReport",
+          "line": 18
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/validation.ts",
+      "lines": 39,
+      "sha256": "8266f172daf4ff68bfd4f703715d4ae391c18ebcd6701aa7c751dd4a604bab5a",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "text",
+          "line": 5
+        },
+        {
+          "name": "id",
+          "line": 9
+        },
+        {
+          "name": "legacyReportFilter",
+          "line": 14
+        },
+        {
+          "name": "escapeXml",
+          "line": 21
+        },
+        {
+          "name": "ticketXml",
+          "line": 24
+        },
+        {
+          "name": "requireOrigin",
+          "line": 37
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/web-import.ts",
+      "lines": 99,
+      "sha256": "723833271e95af1d0a6917a24fda480baf2cbf2c4cfb72502eaf968bc14f12c4",
+      "imports": [
+        {
+          "specifier": "server-only",
+          "line": 1
+        },
+        {
+          "specifier": "./web-preview-edits",
+          "line": 2,
+          "target": "lib/web-preview-edits.ts"
+        },
+        {
+          "specifier": "jose",
+          "line": 3
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 4
+        },
+        {
+          "specifier": "./db",
+          "line": 5,
+          "target": "lib/db.ts"
+        },
+        {
+          "specifier": "./auth",
+          "line": 6,
+          "target": "lib/auth.ts"
+        },
+        {
+          "specifier": "./validation",
+          "line": 7,
+          "target": "lib/validation.ts"
+        },
+        {
+          "specifier": "./web-market-adapter",
+          "line": 8,
+          "target": "lib/web-market-adapter.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "token",
+          "line": 14
+        },
+        {
+          "name": "receipt",
+          "line": 15
+        },
+        {
+          "name": "source",
+          "line": 16
+        },
+        {
+          "name": "provider",
+          "line": 17
+        },
+        {
+          "name": "leagues",
+          "line": 38
+        },
+        {
+          "name": "fixture",
+          "line": 39
+        },
+        {
+          "name": "getMarkets",
+          "line": 41
+        },
+        {
+          "name": "webImportOperation",
+          "line": 42
+        },
+        {
+          "name": "catalog",
+          "line": 56
+        }
+      ],
+      "actions": [
+        {
+          "name": "web-leagues",
+          "line": 44
+        },
+        {
+          "name": "web-search",
+          "line": 45
+        },
+        {
+          "name": "web-preview",
+          "line": 51
+        },
+        {
+          "name": "web-create",
+          "line": 52
+        },
+        {
+          "name": "web-result-list",
+          "line": 81
+        },
+        {
+          "name": "web-result-import",
+          "line": 82
+        }
+      ],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_",
+        "bet_api_football_fixture",
+        "bet_check_right",
+        "bet_match",
+        "bet_match_total",
+        "bet_web_import_receipt",
+        "require_owner",
+        "save_result",
+        "vbet_match_total"
+      ]
+    },
+    {
+      "path": "lib/web-market-adapter.ts",
+      "lines": 17,
+      "sha256": "8bdb90af278e3e5133737cbc6ddd5fb51f76bc2f064ce53dd4a18ae5b1275cfd",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "firstHalfLine",
+          "line": 5
+        },
+        {
+          "name": "selectMarkets",
+          "line": 6
+        },
+        {
+          "name": "footballBooks",
+          "line": 16
+        },
+        {
+          "name": "marketFields",
+          "line": 17
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "lib/web-preview-edits.ts",
+      "lines": 19,
+      "sha256": "d962afa19b7ff16b8ee6d4b41caf23c1ec3aeb35937bfd7899eb023f3bb4030b",
+      "imports": [
+        {
+          "specifier": "./web-market-adapter",
+          "line": 1,
+          "target": "lib/web-market-adapter.ts"
+        }
+      ],
+      "symbols": [
+        {
+          "name": "editPreviewMarkets",
+          "line": 4
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/REFRESH.md",
+      "lines": 50,
+      "sha256": "b623a222246e267882e5e6d77c6640cf18302765bf7fcc4bc88ee0a2bae9e973",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/SQL-MAPPING.md",
+      "lines": 56,
+      "sha256": "724edefd6c7bd6453aa493f3177786407d64bbc28e2963d7802cad7b4223b719",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_check_right",
+        "bet_login",
+        "bet_ticket_result",
+        "change_password",
+        "delete_match",
+        "ff_inlist",
+        "save_champion",
+        "save_esport",
+        "save_match",
+        "save_result",
+        "save_ticket",
+        "ticket_codes",
+        "ticket_command",
+        "vbet_esport_market",
+        "vbet_esport_match",
+        "vbet_football_market",
+        "vbet_match_total",
+        "vbet_ticket_basis"
+      ]
+    },
+    {
+      "path": "migration/VERIFICATION.json",
+      "lines": 99,
+      "sha256": "0f18e50b10b449d6eaacfe097c4837fbdad95b64465f3867ec07d795f9b28c7f",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/neon/001-schema.sql",
+      "lines": 331,
+      "sha256": "e6bfd0adbfeacc81f57a65654da081fd287dc5cd9cfa25b9cfa35f7643a7428d",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.business_now",
+          "line": 4
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_champion\"",
+          "line": 6
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_code\"",
+          "line": 19
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_esport_game\"",
+          "line": 26
+        },
+        {
+          "kind": "index",
+          "name": "\"uq_bet_esport_game\"",
+          "line": 77
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_esport_match\"",
+          "line": 79
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_host\"",
+          "line": 92
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_match\"",
+          "line": 98
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_match_total\"",
+          "line": 117
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_payment\"",
+          "line": 190
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_season\"",
+          "line": 200
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_team\"",
+          "line": 209
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_ticket\"",
+          "line": 218
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_ticket_champion\"",
+          "line": 229
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"bet_ticket_esport\"",
+          "line": 238
+        },
+        {
+          "kind": "index",
+          "name": "\"ix_bet_ticket_esport_match_code\"",
+          "line": 247
+        },
+        {
+          "kind": "table",
+          "name": "bmt.\"userinfo2\"",
+          "line": 249
+        },
+        {
+          "kind": "table",
+          "name": "bmt.cloud_login_attempt",
+          "line": 330
+        },
+        {
+          "kind": "table",
+          "name": "bmt.migration_import",
+          "line": 331
+        }
+      ],
+      "sqlReferences": [
+        "business_now",
+        "cloud_login_attempt",
+        "migration_import"
+      ]
+    },
+    {
+      "path": "migration/neon/010-business.sql",
+      "lines": 131,
+      "sha256": "f373ac01989488b8ce8cd3b634ae4b353211078994b89f777c8d4f77baf8ccc8",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.is_admin",
+          "line": 3
+        },
+        {
+          "kind": "function",
+          "name": "bmt.bet_check_right",
+          "line": 6
+        },
+        {
+          "kind": "function",
+          "name": "bmt.ff_inlist",
+          "line": 9
+        },
+        {
+          "kind": "function",
+          "name": "bmt.ff_numberformat",
+          "line": 12
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_esport_market",
+          "line": 14
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_ticket_basis",
+          "line": 56
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_ticket_settled",
+          "line": 75
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_payment",
+          "line": 102
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_match_total",
+          "line": 106
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_match_total_for_web",
+          "line": 117
+        },
+        {
+          "kind": "view",
+          "name": "bmt.vbet_esport_match",
+          "line": 119
+        }
+      ],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_check_right",
+        "bet_code",
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_match",
+        "bet_match_total",
+        "bet_payment",
+        "bet_season",
+        "bet_team",
+        "bet_ticket",
+        "bet_ticket_champion",
+        "bet_ticket_esport",
+        "business_now",
+        "ff_inlist",
+        "ff_numberformat",
+        "is_admin",
+        "userinfo2",
+        "vbet_esport_market",
+        "vbet_esport_match",
+        "vbet_match_total",
+        "vbet_match_total_for_web",
+        "vbet_payment",
+        "vbet_ticket_basis",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "migration/neon/015-report.sql",
+      "lines": 74,
+      "sha256": "96b9baa89c79fd82e9750c7b6fdccdb6c3c36604cb2b576d47c34a3a20ffe820",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.bet_ticket_result",
+          "line": 1
+        }
+      ],
+      "sqlReferences": [
+        "bet_ticket_result",
+        "userinfo2",
+        "vbet_esport_market",
+        "vbet_match_total",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "migration/neon/020-trigger.sql",
+      "lines": 9,
+      "sha256": "4ebabb543eadabea4af5af1d5953f43a901bbbf5b269c2f938d4bd33f91acab4",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.refresh_match_total",
+          "line": 1
+        },
+        {
+          "kind": "trigger",
+          "name": "bet_match_total_insert",
+          "line": 9
+        }
+      ],
+      "sqlReferences": [
+        "bet_match",
+        "bet_match_total",
+        "refresh_match_total"
+      ]
+    },
+    {
+      "path": "migration/neon/025-commands.sql",
+      "lines": 119,
+      "sha256": "743961a53f4a9b0de7bb6b9c357b58f5655f78e8fc922bd3afb1c7daa050537e",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.input_numeric",
+          "line": 2
+        },
+        {
+          "kind": "function",
+          "name": "bmt.require_catalog",
+          "line": 3
+        },
+        {
+          "kind": "function",
+          "name": "bmt.require_owner",
+          "line": 8
+        },
+        {
+          "kind": "function",
+          "name": "bmt.bet_login",
+          "line": 16
+        },
+        {
+          "kind": "function",
+          "name": "bmt.change_password",
+          "line": 23
+        },
+        {
+          "kind": "function",
+          "name": "bmt.save_match",
+          "line": 31
+        },
+        {
+          "kind": "function",
+          "name": "bmt.save_esport",
+          "line": 75
+        },
+        {
+          "kind": "function",
+          "name": "bmt.save_champion",
+          "line": 97
+        }
+      ],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_check_right",
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_login",
+        "bet_match",
+        "bet_match_total",
+        "bet_season",
+        "bet_team",
+        "bet_ticket_champion",
+        "business_now",
+        "change_password",
+        "input_numeric",
+        "is_admin",
+        "require_catalog",
+        "require_owner",
+        "save_champion",
+        "save_esport",
+        "save_match",
+        "userinfo2"
+      ]
+    },
+    {
+      "path": "migration/neon/030-tickets.sql",
+      "lines": 84,
+      "sha256": "1538e15426b4ba0eb0fd5df1a8a537a4d9dfa1c539545f41ef52f23e26f90986",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "view",
+          "name": "bmt.vbet_football_market",
+          "line": 1
+        },
+        {
+          "kind": "function",
+          "name": "bmt.ticket_codes",
+          "line": 12
+        },
+        {
+          "kind": "function",
+          "name": "bmt.save_ticket",
+          "line": 24
+        },
+        {
+          "kind": "function",
+          "name": "bmt.ticket_command",
+          "line": 55
+        }
+      ],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_check_right",
+        "bet_code",
+        "bet_match",
+        "bet_payment",
+        "bet_team",
+        "bet_ticket",
+        "bet_ticket_champion",
+        "bet_ticket_esport",
+        "business_now",
+        "input_numeric",
+        "is_admin",
+        "require_owner",
+        "save_ticket",
+        "ticket_codes",
+        "ticket_command",
+        "userinfo2",
+        "vbet_esport_market",
+        "vbet_esport_match",
+        "vbet_football_market",
+        "vbet_match_total",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "migration/neon/035-results.sql",
+      "lines": 56,
+      "sha256": "db1a4eca333c259888e781115d45a0024b54112a458601ced9376f73b12e75f3",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.game_outcome",
+          "line": 2
+        },
+        {
+          "kind": "function",
+          "name": "bmt.save_result",
+          "line": 10
+        },
+        {
+          "kind": "function",
+          "name": "bmt.delete_match",
+          "line": 42
+        }
+      ],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_check_right",
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_match",
+        "bet_ticket",
+        "bet_ticket_champion",
+        "bet_ticket_esport",
+        "delete_match",
+        "game_outcome",
+        "input_numeric",
+        "require_owner",
+        "save_result"
+      ]
+    },
+    {
+      "path": "migration/neon/040-casefold-keys.sql",
+      "lines": 10,
+      "sha256": "65b3d21247aaed1f5105258735d9fffbfccc3cdc43ac2493016ef7c255aa3699",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "index",
+          "name": "\"bet_code_casefold_key\"",
+          "line": 2
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_esport_match_casefold_key\"",
+          "line": 3
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_match_casefold_key\"",
+          "line": 4
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_match_total_casefold_key\"",
+          "line": 5
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_season_casefold_key\"",
+          "line": 6
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_team_casefold_key\"",
+          "line": 7
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_ticket_casefold_key\"",
+          "line": 8
+        },
+        {
+          "kind": "index",
+          "name": "\"bet_ticket_esport_casefold_key\"",
+          "line": 9
+        },
+        {
+          "kind": "index",
+          "name": "\"userinfo2_casefold_key\"",
+          "line": 10
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/neon/050-migration-ledger.sql",
+      "lines": 5,
+      "sha256": "73a45846a89ac1b14d3c559a47bd628df0cdf87d8753075512d4353fb58ff314",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "table",
+          "name": "bmt.schema_migration",
+          "line": 1
+        }
+      ],
+      "sqlReferences": [
+        "schema_migration"
+      ]
+    },
+    {
+      "path": "migration/neon/060-latest-source-tables.schema.sql",
+      "lines": 17,
+      "sha256": "6b6d7418013a89114f02d8df67ed1b9d4872bf2585a7ca171c0a5db4549172b7",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "table",
+          "name": "bmt.bet_api_football_fixture",
+          "line": 3
+        },
+        {
+          "kind": "index",
+          "name": "bet_api_football_fixture_casefold_key",
+          "line": 7
+        },
+        {
+          "kind": "table",
+          "name": "bmt.bet_ticket_tracking_cutoff",
+          "line": 9
+        }
+      ],
+      "sqlReferences": [
+        "bet_api_football_fixture",
+        "bet_ticket_tracking_cutoff"
+      ]
+    },
+    {
+      "path": "migration/neon/061-tracking-cutoff-report.sql",
+      "lines": 115,
+      "sha256": "036361127ad45778d68457053fcb3729725bcdcb2025eafbf3a578d51c82cbda",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.tracking_cutoff",
+          "line": 2
+        },
+        {
+          "kind": "function",
+          "name": "bmt.parse_report_datetime",
+          "line": 10
+        },
+        {
+          "kind": "function",
+          "name": "bmt.bet_ticket_tracking_cutoff_append",
+          "line": 21
+        },
+        {
+          "kind": "function",
+          "name": "bmt.bet_ticket_result",
+          "line": 33
+        }
+      ],
+      "sqlReferences": [
+        "bet_ticket_result",
+        "bet_ticket_tracking_cutoff",
+        "bet_ticket_tracking_cutoff_append",
+        "parse_report_datetime",
+        "tracking_cutoff",
+        "userinfo2",
+        "vbet_esport_market",
+        "vbet_match_total",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "migration/neon/070-explicit-game-numbers.sql",
+      "lines": 24,
+      "sha256": "15ab3aebda7fd6296968f1fbd8ccf843ecb10e04f3ed8024279eaa1637734956",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "bmt.save_esport",
+          "line": 2
+        }
+      ],
+      "sqlReferences": [
+        "bet_esport_game",
+        "bet_esport_match",
+        "business_now",
+        "input_numeric",
+        "require_catalog",
+        "require_owner",
+        "save_esport"
+      ]
+    },
+    {
+      "path": "migration/neon/071-web-import-receipts.sql",
+      "lines": 8,
+      "sha256": "fcac9f6d7e2a8a5d36b3cff0f26ed21ac6f4731e86cb23a129e13a6fdc3c804f",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "table",
+          "name": "bmt.bet_web_import_receipt",
+          "line": 1
+        }
+      ],
+      "sqlReferences": [
+        "bet_web_import_receipt",
+        "business_now"
+      ]
+    },
+    {
+      "path": "migration/neon/080-load-performance.sql",
+      "lines": 37,
+      "sha256": "682eb89834b35ed2724fe8f3b54b35a1ce8033a7ab098152a847558212e7269f",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "view",
+          "name": "bmt.vbet_esport_match",
+          "line": 7
+        }
+      ],
+      "sqlReferences": [
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_season",
+        "bet_team",
+        "bet_ticket_esport",
+        "bet_ticket_result",
+        "business_now",
+        "userinfo2",
+        "vbet_esport_match",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "migration/sqlserver/20261214/bet_ticket_result.sql",
+      "lines": 477,
+      "sha256": "9504b87d8a2ff3b14977dae8956294491184a7b41e2182717bcb935300e9d535",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_result]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/20261214/bet_ticket_tracking_cutoff_append.sql",
+      "lines": 29,
+      "sha256": "17187ec54e67e0c556b94ae737ea71170ac61d4bfcac7d12ab6b21fa7e9f7005",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "dbo.bet_ticket_tracking_cutoff_append",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/20261214/relational-metadata.json",
+      "lines": 426,
+      "sha256": "d57f0e23c4bd824cb86e1643a80d6bb1ca9d36d9f74e6579156515934be68950",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/20261214/source-columns.json",
+      "lines": 3551,
+      "sha256": "d923bcc1d92929230732fb6f2445c3cd8409a53209c4cbbb88e2f9ffc6b2e6f1",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_champion_delete.sql",
+      "lines": 21,
+      "sha256": "39f81ecb24ff1abe01f0ac62958a1dd21348ecc17ce54fc0c232c3a5ec59f70c",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champion_delete]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_champion_insert.sql",
+      "lines": 67,
+      "sha256": "6f8d4c69053151bdecb2b6c3858a88500c73346804b18a480c3ead7fc4276387",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champion_insert]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_champion_result.sql",
+      "lines": 25,
+      "sha256": "12c538708dc871079a8bbd17c20357e76767b00ab20480c7fa672244ebf61f72",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champion_result]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_champions.sql",
+      "lines": 32,
+      "sha256": "4551c0799599f78201b267c39451cc627ab4b402fca8d3e9aaf1210e96c9eaf5",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_champions]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_check_right.sql",
+      "lines": 22,
+      "sha256": "52131de366e17d122012899097dbfb955480556dfc12181638d568eabf50b25e",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "[dbo].[bet_check_right]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_esport_match_delete.sql",
+      "lines": 29,
+      "sha256": "7dc9f5a2a5a7a1d16ef4af3ac3adcdf806c39a927d0eace24fbac61b1251f9f0",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_esport_match_delete]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_esport_match_save.sql",
+      "lines": 79,
+      "sha256": "c6bc5f9bd0ea0bd080baabf94c22b34bdf45c08348f0aadfb4cba6d18245c906",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_esport_match_save]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_esport_matches.sql",
+      "lines": 17,
+      "sha256": "538e4c83cdaafc16c802154105c957d80296f2876596ebae89345e4ef0de18ce",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_esport_matches]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_login.sql",
+      "lines": 10,
+      "sha256": "3d1017c0c96d7c72d47517f4fc7aa236a736f7a5338b75a44884a8501c559123",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_login]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_match_delete.sql",
+      "lines": 20,
+      "sha256": "d78f96858f5c6a53ec20c72aff7bd4577e54cedac57a458c5e10fd4ebb9d8c28",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_delete]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_match_insert.sql",
+      "lines": 255,
+      "sha256": "2716f3e597f9b4dc35709575bab5d4bbfbc5b010b6bd551426801404c0c82274",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_insert]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_match_result.sql",
+      "lines": 34,
+      "sha256": "b4f04d99ebc9467f583d71861a7573b07c34dc881fb31b8eaa22222386af45ef",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_result]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_match_result_update.sql",
+      "lines": 52,
+      "sha256": "2c64997020d4308a28d23603af673a2895daae5574b8cfa0d3432af5c1b42d7e",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_match_result_update]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_match_total_insert.sql",
+      "lines": 42,
+      "sha256": "4db69bed3964dd9f14553395ddb6c1e46a8628c746379d7eff0d0b978c0d6515",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "trigger",
+          "name": "bet_match_total_insert",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_matches.sql",
+      "lines": 25,
+      "sha256": "4fc4f7726a9ebf68235fe056f9ebfd233bcd6d5f85cef93e109114862da7674c",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_matches]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_print.sql",
+      "lines": 86,
+      "sha256": "01edc965809048373e43df0647d5293c7b3db5ad5cd5e6f53f464787fc73effa",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_print]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_setting.sql",
+      "lines": 14,
+      "sha256": "606ed0fac3662b7b5449805642b520937c31f0f987979c85a84a9f54fb0a46ed",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_setting]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_table.sql",
+      "lines": 21,
+      "sha256": "39c01eb005b2fdc8ab707abf4f5ab2f8c378183efd010559b64e0f7c40dbcded",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_table]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_champion_code.sql",
+      "lines": 22,
+      "sha256": "f3ecf61d79c3486a0fc04c678abc7d9340ae49138083927a682aa1c67f3a71f9",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_champion_code]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_champion_insert.sql",
+      "lines": 20,
+      "sha256": "ce781247a5db7f904bcaf86eb4bf3379bad6aeb17fd0bd7afea017c1b2bd4f1d",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_champion_insert]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_clear.sql",
+      "lines": 133,
+      "sha256": "20ceff77eb71b7a430efe86dc1cbe45389cddf8acbc1d34ec12a3efd240bf53f",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_clear]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_code.sql",
+      "lines": 95,
+      "sha256": "79d8957dc48c2cf27ec8426a8da398b390c924cb00d1ddbd6374fbaec36e0ac2",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_code]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_copy.sql",
+      "lines": 233,
+      "sha256": "90e9f5a6a93d4e63daf58d07515b5b809ef4e8f54058fc95b6c59c30e878d62b",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_copy]",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_delete.sql",
+      "lines": 53,
+      "sha256": "b6a45f1c42747ffc30b0aa2ab47e4418129aa0776101c42201a6a6c848d9e885",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_delete]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_esport_code.sql",
+      "lines": 83,
+      "sha256": "c19c6e6f75fd62859976e142365aace410f8c21a32f70b619053e12cd16da87e",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_esport_code]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_esport_insert.sql",
+      "lines": 47,
+      "sha256": "709ead7cbe1494ba176b56d44edb92f65d06b3136f1711fb309c13b1c157a122",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_esport_insert]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_insert.sql",
+      "lines": 31,
+      "sha256": "2aad51aa2399014dbd1a512056c5e17a96c4e1002a5f06b8ea162e4661007159",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_insert]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_match.sql",
+      "lines": 14,
+      "sha256": "b11f20e8710ca958e6345f20ff4632e0ad5056db329f71a2c4c6656f249d2dcc",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_match]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_result.sql",
+      "lines": 424,
+      "sha256": "42b57cf73ad2330447123a25bb88822d7e9ea917665493a6d6e883ce07261301",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_result]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ticket_user.sql",
+      "lines": 15,
+      "sha256": "909de971246af4fa57c0cfcddf1b6763a98682013fe2dd31ad7eaac9f1e6bba6",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ticket_user]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/bet_ucChangePass.sql",
+      "lines": 20,
+      "sha256": "3efc4075071fcf27f04a42e761ab39de6997365ae3523469160bd23b4372a6ad",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "proc",
+          "name": "[dbo].[bet_ucChangePass]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/ff_Inlist.sql",
+      "lines": 19,
+      "sha256": "f8af73811d1c31c009d052a9499794844d1852085bfae15d264c06449f17d87c",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "ff_Inlist",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/ff_NumberFormat.sql",
+      "lines": 42,
+      "sha256": "9507bc9788159d719ca85536013a69408e025d3be62735c9a2ccee71a5517c5f",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "function",
+          "name": "ff_NumberFormat",
+          "line": 1
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/vbet_esport_match.sql",
+      "lines": 97,
+      "sha256": "4a6e5e92555d784eeaaca96ee4cb973f830d644729d2864c8f4a027f0f0e32a4",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_esport_match]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/vbet_match_total.sql",
+      "lines": 70,
+      "sha256": "b777f4c0d6073a7b8b367a19dd04e73729f99c3d0fc5b87ddd2fcc166227d6a2",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_match_total]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/vbet_match_total_for_web.sql",
+      "lines": 63,
+      "sha256": "6f76e2e6602a8acba4dc43bd62db9342d855dd289e95fd25faff53a84b0274f0",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_match_total_for_web]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/modules/vbet_payment.sql",
+      "lines": 5,
+      "sha256": "b489c197e3fb54382d68510872cfd7b84576a147e742d6b36487bbab8e0d2452",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [
+        {
+          "kind": "view",
+          "name": "[dbo].[vbet_payment]",
+          "line": 2
+        }
+      ],
+      "sqlReferences": []
+    },
+    {
+      "path": "migration/sqlserver/relational-metadata.json",
+      "lines": 341,
+      "sha256": "6725962eaa7ae1b635344395c10cfdfb9266336bc7e07cc23dffc8d88cb6eb9a",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "next-env.d.ts",
+      "lines": 7,
+      "sha256": "0f70629890b72a0a82e91972cc032c04b658b26c265373cb711cf576bfbf8fcc",
+      "imports": [
+        {
+          "specifier": "./.next/dev/types/routes.d.ts",
+          "line": 3,
+          "target": null
+        },
+        {
+          "specifier": "./.next/dev/types/root-params.d.ts",
+          "line": 4,
+          "target": null
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "next.config.ts",
+      "lines": 15,
+      "sha256": "8c2b6888f2058e204957cc107747a3f716168d3434669ed150e647f8c5d4a3bb",
+      "imports": [
+        {
+          "specifier": "next",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "package.json",
+      "lines": 36,
+      "sha256": "f26eaddcfeac91b5ad788dd278dfca1382fa6537ae962c1974b8dfd1545e9689",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/Export-BmtForNeon.ps1",
+      "lines": 165,
+      "sha256": "f1f7a5961e4c82a187bd8e0ad0b7dc4044a8e761f346a72b2f72fe6f4076ccce",
+      "imports": [],
+      "symbols": [
+        {
+          "name": "Quote-Identifier",
+          "line": 41
+        },
+        {
+          "name": "New-Command",
+          "line": 42
+        },
+        {
+          "name": "Read-Rows",
+          "line": 49
+        },
+        {
+          "name": "Write-Json",
+          "line": 64
+        },
+        {
+          "name": "Write-JsonLines",
+          "line": 68
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/Push-BmtZipToNeon.ps1",
+      "lines": 97,
+      "sha256": "154a0bf4279930d2ea8ba38e9e44a00ac45d1a7ab887906c9ad9f3c49478058e",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/apply-load-performance.mjs",
+      "lines": 81,
+      "sha256": "8ed5f8a36505b2d842fb2d2c7f8aa7aa7d99eb311e1c1b2c35202fd816a05642",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 3
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 4
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 5
+        }
+      ],
+      "symbols": [
+        {
+          "name": "snapshot",
+          "line": 44
+        },
+        {
+          "name": "benchmark",
+          "line": 51
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/apply-neon-business.mjs",
+      "lines": 19,
+      "sha256": "62a84a774dc5bf3fc348152eda96d0dc75814c8b59b86b36e571cd1a9be67e82",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 2
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 3
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/audit-load-performance.mjs",
+      "lines": 37,
+      "sha256": "fe5408d2d631979461905da3dc09cad4cccf8203411e4b538bb625c8888eadc2",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/check-database.mjs",
+      "lines": 14,
+      "sha256": "862be634f41614feea151c3bac5d4044112fd1b5868bb0728b2e05464989dc88",
+      "imports": [
+        {
+          "specifier": "mssql",
+          "line": 2
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/copy-stability-smoke.mjs",
+      "lines": 37,
+      "sha256": "1129daf567e8d6fb0afaae13f92bc8f959f42896c897c5d4116ff7f7e3495162",
+      "imports": [
+        {
+          "specifier": "@playwright/test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/copy-ui-smoke.mjs",
+      "lines": 73,
+      "sha256": "a6ab7463c7518816304cd9cbffa6fcac03a353c928f7f09750b03bfcc67575ae",
+      "imports": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 1
+        },
+        {
+          "specifier": "@playwright/test",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/export-schema.ps1",
+      "lines": 37,
+      "sha256": "c84edb53cb0ee646357871c46abfc15b7c0f144652ab18329929f7e73efb2255",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/export-sqlserver-data.mjs",
+      "lines": 39,
+      "sha256": "423025f389b7df3c985d52a171620a403eba2222db0f75c42e69b78581831800",
+      "imports": [
+        {
+          "specifier": "mssql",
+          "line": 3
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 4
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 5
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 6
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/full-parity-smoke.mjs",
+      "lines": 55,
+      "sha256": "e0e5637fa0224897f32f98835b4e2bbc3e25c4ad9e90edc30db7d98a8a2b5251",
+      "imports": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "@playwright/test",
+          "line": 3
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 4
+        }
+      ],
+      "symbols": [
+        {
+          "name": "nav",
+          "line": 23
+        },
+        {
+          "name": "snap",
+          "line": 24
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/generate-casefold-indexes.mjs",
+      "lines": 10,
+      "sha256": "87552288a0524175dd22801a41b3e0b8c0e472f23797da12d2e2cecd471171dc",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/generate-codemap.mjs",
+      "lines": 57,
+      "sha256": "f58f88485fc1a64aeb52c768253542d301651a6a521b97555680949e4fd2f7f8",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 2
+        },
+        {
+          "specifier": "node:path",
+          "line": 3
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 4
+        }
+      ],
+      "symbols": [
+        {
+          "name": "walk",
+          "line": 10
+        }
+      ],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/generate-postgres-commands.mjs",
+      "lines": 116,
+      "sha256": "ee402c1bab0a4bca89b600b00cd2a089f1361b442e1d8ed82255eab695e54074",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_check_right",
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_login",
+        "bet_match",
+        "bet_match_total",
+        "bet_season",
+        "bet_team",
+        "bet_ticket_champion",
+        "business_now",
+        "change_password",
+        "input_numeric",
+        "is_admin",
+        "require_catalog",
+        "require_owner",
+        "save_champion",
+        "save_esport",
+        "save_match",
+        "userinfo2"
+      ]
+    },
+    {
+      "path": "scripts/generate-postgres-results.mjs",
+      "lines": 58,
+      "sha256": "b3c6b6a9e391a5db9bdce8f961f34a223d8621db4eb34d6719e96570a7e9877a",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_check_right",
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_match",
+        "bet_ticket",
+        "bet_ticket_champion",
+        "bet_ticket_esport",
+        "delete_match",
+        "game_outcome",
+        "input_numeric",
+        "require_owner",
+        "save_result"
+      ]
+    },
+    {
+      "path": "scripts/generate-postgres-schema.mjs",
+      "lines": 46,
+      "sha256": "b3238f3747e12511e36a2a9a65dd9328288df54866a387a492ab438dc8d214bc",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_match",
+        "bet_match_total",
+        "business_now",
+        "cloud_login_attempt",
+        "migration_import",
+        "refresh_match_total"
+      ]
+    },
+    {
+      "path": "scripts/generate-tracking-cutoff-migration.mjs",
+      "lines": 56,
+      "sha256": "5869563df371ace4f179c666d935fdc4cfb7e6a6f57e97f1aa2b44e00bfff3eb",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_ticket_tracking_cutoff",
+        "bet_ticket_tracking_cutoff_append",
+        "parse_report_datetime",
+        "tracking_cutoff",
+        "userinfo2"
+      ]
+    },
+    {
+      "path": "scripts/import-neon.mjs",
+      "lines": 66,
+      "sha256": "23db265a74b0d3ac821c1ee7b275aea44caf6cabbe099e0bcd1ca2ff4af197d4",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 2
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 3
+        },
+        {
+          "specifier": "node:path",
+          "line": 4
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/input-controls-smoke.mjs",
+      "lines": 45,
+      "sha256": "6bc38f8f5e8d65ff4522b9391ef399a1b0f0be0e7e6269ace9069c612cfb227a",
+      "imports": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "@playwright/test",
+          "line": 3
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 4
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/inspect-legacy.ps1",
+      "lines": 20,
+      "sha256": "47e201f090d079ac885859957e68d868a0a119805a0294bf8317a5d74e812a74",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/neon-import-targets.mjs",
+      "lines": 14,
+      "sha256": "f5fddaad69995fe6ccb9ccff6bd9f4e285d45c1a19b7af17f548710dc02f1d4a",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 1
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/prepare-neon-env.mjs",
+      "lines": 11,
+      "sha256": "b43cfa81739a0b12a2b2a428ff84f84ccda7582dbf43948cf89504d22cfc19c8",
+      "imports": [
+        {
+          "specifier": "node:fs/promises",
+          "line": 1
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 2
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/prepare-sqlserver-env.ps1",
+      "lines": 27,
+      "sha256": "e842efdcfb6e46ee3f06ec906a4de057e5107b0bdec9a734fe0a4bbe4eb71a58",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/saved-login-smoke.mjs",
+      "lines": 24,
+      "sha256": "6593b929d725cf97b841c66b3bf8dc1ff45c16a6e24e936642f533994c5a583b",
+      "imports": [
+        {
+          "specifier": "@playwright/test",
+          "line": 2
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 3
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/smoke-test.mjs",
+      "lines": 52,
+      "sha256": "8bf233b58169b4163c2d485770955055fe7bf1bf2ecb96645b15b8e96b8dd9d0",
+      "imports": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "mssql",
+          "line": 3
+        },
+        {
+          "specifier": "../lib/session-token.ts",
+          "line": 4,
+          "target": "lib/session-token.ts"
+        },
+        {
+          "specifier": "@playwright/test",
+          "line": 5
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 6
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/ticket-mobile-layout.mjs",
+      "lines": 49,
+      "sha256": "107826e299ec4993ff5bf873fa023ca47ff1cce9255aff100cb6e5cdbb0e39fc",
+      "imports": [
+        {
+          "specifier": "@playwright/test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/ui-smoke-test.mjs",
+      "lines": 67,
+      "sha256": "57e841faf30fa45afaa6a988c85e86bbf74c45e351090a445ca166fe17a580d3",
+      "imports": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        },
+        {
+          "specifier": "node:module",
+          "line": 4
+        },
+        {
+          "specifier": "pg",
+          "line": 5
+        },
+        {
+          "specifier": "@playwright/test",
+          "line": 6
+        },
+        {
+          "specifier": "../lib/session-token.ts",
+          "line": 7,
+          "target": "lib/session-token.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/verify-neon.mjs",
+      "lines": 53,
+      "sha256": "e87fe58d84392108f4c3dd2b85524278215f8eae8285e350ee52d90d2acdb0cb",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 1
+        },
+        {
+          "specifier": "mssql",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 2
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 2
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "scripts/verify-portable-neon.mjs",
+      "lines": 73,
+      "sha256": "1fb905e1f1a73b29f9c76fe2ecd0ce5986c2ca2982dafa3b39c8959a6dca5aa7",
+      "imports": [
+        {
+          "specifier": "pg",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 2
+        },
+        {
+          "specifier": "node:path",
+          "line": 3
+        },
+        {
+          "specifier": "node:crypto",
+          "line": 4
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tests/copy-betting.test.ts",
+      "lines": 32,
+      "sha256": "8f2937b361e52715c262a2da6375a374543f5cb7e9ecfabc55125fd7d28e9a77",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        },
+        {
+          "specifier": "@electric-sql/pglite",
+          "line": 4
+        },
+        {
+          "specifier": "../lib/copy-betting.ts",
+          "line": 5,
+          "target": "lib/copy-betting.ts"
+        },
+        {
+          "specifier": "../lib/validation.ts",
+          "line": 6,
+          "target": "lib/validation.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_code",
+        "bet_season",
+        "bet_team",
+        "bet_ticket",
+        "save_match",
+        "save_ticket",
+        "userinfo2"
+      ]
+    },
+    {
+      "path": "tests/decimal.test.ts",
+      "lines": 27,
+      "sha256": "b0f336531307f87940dae7beadcdc96a791754c088792d9096af538705b84723",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/decimal.ts",
+          "line": 3,
+          "target": "lib/decimal.ts"
+        },
+        {
+          "specifier": "../lib/web-preview-edits.ts",
+          "line": 4,
+          "target": "lib/web-preview-edits.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tests/legacy-parity.test.ts",
+      "lines": 41,
+      "sha256": "859f0dfbf8908e39ac9c4d140502ee68542e3809342686175fa2edaf9b686d79",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/esport-end-game.ts",
+          "line": 3,
+          "target": "lib/esport-end-game.ts"
+        },
+        {
+          "specifier": "../lib/web-market-adapter.ts",
+          "line": 4,
+          "target": "lib/web-market-adapter.ts"
+        },
+        {
+          "specifier": "../lib/web-preview-edits.ts",
+          "line": 9,
+          "target": "lib/web-preview-edits.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tests/list-updates.test.ts",
+      "lines": 22,
+      "sha256": "c2eda8f2fa9429571732aac70dbb3b1d92408543ef54e22af7426de61faaa16c",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/list-updates.ts",
+          "line": 3,
+          "target": "lib/list-updates.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tests/load-performance.test.ts",
+      "lines": 35,
+      "sha256": "55e75a9f062bf30fcce567bbb0dba93e1824ae631ffea18d8b3ee969cb48d619",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        },
+        {
+          "specifier": "@electric-sql/pglite",
+          "line": 4
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_esport_game",
+        "bet_esport_match",
+        "bet_ticket_esport",
+        "business_now",
+        "vbet_esport_market",
+        "vbet_esport_match",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "tests/postgres-business.test.ts",
+      "lines": 83,
+      "sha256": "7377fac1d1f2b987c2fed78157a8ea41ae2cf013ea00ee75e3adf43ed262e93c",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        },
+        {
+          "specifier": "@electric-sql/pglite",
+          "line": 4
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_champion",
+        "bet_code",
+        "bet_esport_game",
+        "bet_login",
+        "bet_match",
+        "bet_match_total",
+        "bet_payment",
+        "bet_season",
+        "bet_team",
+        "bet_ticket_result",
+        "bet_ticket_tracking_cutoff_append",
+        "business_now",
+        "parse_report_datetime",
+        "save_result",
+        "ticket_command",
+        "tracking_cutoff",
+        "userinfo2",
+        "vbet_ticket_settled"
+      ]
+    },
+    {
+      "path": "tests/schema-replacement.test.ts",
+      "lines": 37,
+      "sha256": "b3363829e8e097f102b632724deadd46ccbaf22af63971dc95f53fa3c96f116d",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "node:fs/promises",
+          "line": 3
+        },
+        {
+          "specifier": "@electric-sql/pglite",
+          "line": 4
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": [
+        "bet_team"
+      ]
+    },
+    {
+      "path": "tests/security.test.ts",
+      "lines": 29,
+      "sha256": "2ef2af8727014f2aaaa712e0732ae120d386c9f833f841ded5a17aa5c4d139a8",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/validation.ts",
+          "line": 3,
+          "target": "lib/validation.ts"
+        },
+        {
+          "specifier": "../lib/session-token.ts",
+          "line": 4,
+          "target": "lib/session-token.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tests/ticket-entry.test.ts",
+      "lines": 25,
+      "sha256": "f05aee5e89555427330e6b9947a09b0eef1d632270dcb8d86aa2eb490efebdfc",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/ticket-entry.ts",
+          "line": 3,
+          "target": "lib/ticket-entry.ts"
+        },
+        {
+          "specifier": "../lib/validation.ts",
+          "line": 4,
+          "target": "lib/validation.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tests/ticket-report-order.test.ts",
+      "lines": 22,
+      "sha256": "50f99c9fd669577c6dee224ebfbe6740d43fa2f44002bba44b919e50e9cc49ea",
+      "imports": [
+        {
+          "specifier": "node:test",
+          "line": 1
+        },
+        {
+          "specifier": "node:assert/strict",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/ticket-report-order.ts",
+          "line": 3,
+          "target": "lib/ticket-report-order.ts"
+        }
+      ],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "tsconfig.json",
+      "lines": 42,
+      "sha256": "5bbd383310903ffd959c530d9d1ef444a9ced780a371d5d2b9d4df241a2acd67",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    },
+    {
+      "path": "vercel.json",
+      "lines": 1,
+      "sha256": "8512f0bd73e8d78622b79073c25798238f02cadbb715090ec4cedb63c56b3d32",
+      "imports": [],
+      "symbols": [],
+      "actions": [],
+      "sqlObjects": [],
+      "sqlReferences": []
+    }
+  ]
+}
