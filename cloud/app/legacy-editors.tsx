@@ -13,13 +13,12 @@ const dragons=[['tech','Công nghệ'],['chemtech','Hóa kỹ'],['wind','Gió'],
 export function EsportOddsFields({values:v}:{values:Row}){
  const [active,setActive]=useState(6),[rates,setRates]=useState(false),[games,setGames]=useState<Row[]>(()=>Array.from({length:6},(_,i)=>{
   const existing=v.games?.find((g:Row)=>Number(g.game_no)===i+1);
-  if(v.edit||v.games?.length)return {...existing};
+  if(v.edit||v.games?.length||i!==0)return {...existing};
   const defaults:Row={};
-  for(const [,, ,over,under] of rateGroups.filter((_,group)=>i!==5||group<2)){
+  for(const [,,,over,under] of rateGroups){
    defaults[over]=0.9;defaults[under]=0.9;
   }
-  if(i!==5)for(const [key] of pairs){defaults[`${key}_home_win`]=0.9;defaults[`${key}_way_win`]=0.9;}
-  if(i===0)for(const [key] of dragons)defaults[`first_dragon_${key}_win`]=5.5;
+  for(const [key] of dragons)defaults[`first_dragon_${key}_win`]=5.5;
   return defaults;
  }));
  function field(index:number,key:string,title:string,line=false){const name=`game:${index}:${key}`;return <label className="field"><span>{title}</span>{line?<LinePicker name={name} aria-label={`${index===5?'BO x':`Game ${index+1}`} ${title}`} value={games[index][key]??''} onValueChange={value=>setGames(current=>current.map((g,i)=>i===index?{...g,[key]:value}:g))}/>:<NumericInput name={name} aria-label={`${index===5?'BO x':`Game ${index+1}`} ${title}`} step="any" value={games[index][key]??''} onChange={e=>setGames(current=>current.map((g,i)=>i===index?{...g,[key]:e.target.value}:g))}/>}</label>;}
