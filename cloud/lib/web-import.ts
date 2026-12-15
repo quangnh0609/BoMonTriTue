@@ -55,11 +55,12 @@ export async function webImportOperation(action:string,b:Row,user:User):Promise<
   return transaction(async tx=>{const outcomes=[];for(const data of signed){const f=data.fixture as Fixture;let markets:Market[];try{markets=editPreviewMarkets(data.markets as Market[],b.edits??{},`${f.source}:${f.id}`);}catch(e){throw new HttpError(400,(e as Error).message);}if(!f||!markets?.length||Date.parse(f.kickoff)<=Date.now())throw new HttpError(400,'Xem trước không còn hợp lệ.');await query('SELECT pg_advisory_xact_lock(hashtext(@key))',{key:`web-import:${f.source}:${f.id}`},tx);const old=await query('SELECT match FROM bmt.bet_web_import_receipt WHERE source=@source AND external_id=@id',{source:f.source,id:f.id},tx);const linked=f.source==='api-football'?await query('SELECT match FROM bmt.bet_api_football_fixture WHERE fixture_id=@id::bigint',{id:f.id},tx):[];if(old.length||linked.length){outcomes.push({name:f.home+' – '+f.away,msg:'Trận đã tồn tại, không tạo lại.'});continue;}
     async function catalog(kind:'team'|'season',name:string,side:string){
      const alias=f.source==='api-football'?'api_football_name':'the_odds_api_name',id=`${f.source}:${f.id}:${side}`;
-     const choice=text(b.mapping?.[id],16);
-     const same=await query(`SELECT ${kind} code FROM bmt.bet_${kind} WHERE (lower(${kind}_name)=lower(@name) OR lower(${alias})=lower(@name)) AND is_active`,{name},tx);
+     // The dialog omits entries that already match one active catalog item.
+     const choice=text(b.mapping?.[id]??'',16);
+     const same=await query(`SELECT ${kind} code FROM bmt.bet_${kind} WHERE (lower(trim(${kind}_name))=lower(trim(@name)) OR lower(trim(${alias}))=lower(trim(@name))) AND is_active`,{name},tx);
      let chosen=choice==='__new__'?'':choice|| (same.length===1?String(same[0].code):'');
      if(choice==='__new__'){
-      const code=text(b.newCodes?.[id],16);
+      const code=text(b.newCodes?.[id]??'',16);
       if(!/^[A-Za-z0-9_-]{1,16}$/.test(code))throw new HttpError(400,`Nhập mã cho ${name}: 1–16 ký tự, gồm chữ không dấu, số, dấu - hoặc _.`);
       await query('SELECT pg_advisory_xact_lock(hashtext(@key))',{key:'web-catalog:'+kind+':'+code.toLowerCase()},tx);
       const exists=await query(`SELECT ${kind}_name name FROM bmt.bet_${kind} WHERE lower(${kind})=lower(@code)`,{code},tx);
@@ -72,7 +73,10 @@ export async function webImportOperation(action:string,b:Row,user:User):Promise<
      if(!valid.length)throw new HttpError(400,'Đội hoặc giải đấu không còn sử dụng.');
      return String(valid[0].code);
     }
-    const season=await catalog('season',f.league,'season'),home=await catalog('team',f.home,'home'),way=await catalog('team',f.away,'way');const result=await command('save_match',{season,home,way,time:localTime(f.kickoff),...marketFields(markets)},user.id,tx);const serve=markets.find(m=>m.code==='71');if(serve)await query("UPDATE bmt.bet_match SET handicap=@line,home_win=@home,way_win=@away WHERE match=@match AND code='71'",{line:serve.line??0,home:serve.home,away:serve.away,match:result.match},tx);await query('INSERT INTO bmt.bet_web_import_receipt(source,external_id,match,imported_by) VALUES(@source,@external,@match,@actor)',{source:f.source,external:f.id,match:result.match,actor:user.id},tx);if(f.source==='api-football')await query('INSERT INTO bmt.bet_api_football_fixture(match,fixture_id) VALUES(@match,@id::bigint)',{match:result.match,id:f.id},tx);outcomes.push({name:f.home+' – '+f.away,msg:'Đã tạo trận.',match:result.match});}return {outcomes};});
+    const season=await catalog('season',f.league,'season'),home=await catalog('team',f.home,'home'),way=await catalog('team',f.away,'way');const result=await command('save_match',{season,home,way,time:localTime(f.kickoff),...marketFields(markets)},user.id,tx);
+    // Legacy save_match can emit H2 corner/card handicaps from H1 prices alone.
+    await query("DELETE FROM bmt.bet_match WHERE match=@match AND code IN ('02','12','22','32','42','52','62')",{match:result.match},tx);
+    const serve=markets.find(m=>m.code==='71');if(serve)await query("UPDATE bmt.bet_match SET handicap=@line,home_win=@home,way_win=@away WHERE match=@match AND code='71'",{line:serve.line??0,home:serve.home,away:serve.away,match:result.match},tx);await query('INSERT INTO bmt.bet_web_import_receipt(source,external_id,match,imported_by) VALUES(@source,@external,@match,@actor)',{source:f.source,external:f.id,match:result.match,actor:user.id},tx);if(f.source==='api-football')await query('INSERT INTO bmt.bet_api_football_fixture(match,fixture_id) VALUES(@match,@id::bigint)',{match:result.match,id:f.id},tx);outcomes.push({name:f.home+' – '+f.away,msg:'Đã tạo trận.',match:result.match});}return {outcomes};});
  }
  if(action==='web-result-list')return {matches:await query(`SELECT f.match,f.fixture_id,v.name,v.time,v.statusname FROM bmt.bet_api_football_fixture f JOIN bmt.vbet_match_total v ON v.match=f.match WHERE (@admin OR v.user_host=@actor) AND v.status IN(1,3,4) ORDER BY v.time DESC`,{admin:user.admin,actor:user.id})};
  if(action==='web-result-import'){

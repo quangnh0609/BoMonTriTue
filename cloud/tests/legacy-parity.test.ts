@@ -2,6 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {completeEsportResults} from '../lib/esport-end-game.ts';
 import {firstHalfLine,footballBooks,selectMarkets,marketFields} from '../lib/web-market-adapter.ts';
+test('web import never maps second-half markets to full-time fields',()=>{
+ const markets=['02','12','22','32','42','52','62'].map(code=>({code,name:'H2',bookmaker:'Book',line:1,home:.9,away:.9,draw:3}));
+ assert.deepEqual(marketFields(markets),{});
+});
 import {editPreviewMarkets} from '../lib/web-preview-edits.ts';
 
 test('IIS preview matrix adds missing markets, clears lines and validates all three 1X2 prices',()=>{

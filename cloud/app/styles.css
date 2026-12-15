@@ -913,9 +913,6 @@ tbody tr:hover {
   .home-grid .empty {
     padding:40px 12px
   }
-  .upcoming:has(.empty) {
-    min-height:200px
-  }
   .bet-item {
     padding:12px
   }
@@ -1639,7 +1636,45 @@ tbody tr:hover {
 .web-import .popup-body>.dialog-footer{padding:16px 20px 20px;background:white;border:0}
 .ticket-entry tbody tr,.copy-sheet tbody tr{background:white}
 .ticket-entry tbody tr:hover,.copy-sheet tbody tr:hover{filter:brightness(.98)}
-@media(max-width:1023px){.section-home{overflow:auto}.home-grid{height:auto}.home-grid>.upcoming{height:450px;min-height:450px;max-height:450px}.upcoming:has(.empty){min-height:450px}.home-grid>.home-right{height:auto}}
+@media screen {
+  .dialog.ticket .popup-fields,
+  .dialog.ticket .ticket-entry {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .dialog.ticket .ticket-entry>.form-grid {flex:none}
+  .dialog.ticket .ticket-options td,
+  .dialog.ticket .ticket-options .money-stepper input {
+    font-size:clamp(16px, 2.2vw, 18px);
+    line-height:1.4;
+  }
+  .dialog.ticket .ticket-options td:first-child {overflow-wrap:anywhere}
+  .dialog.ticket .ticket-options {
+    overflow:auto;
+    overscroll-behavior:contain;
+    min-height:64px;
+  }
+  .dialog.ticket .ticket-options th {
+    position:sticky;
+    top:0;
+    z-index:1;
+  }
+}
+@media(max-width:1023px){.section-home{overflow:auto}.home-grid{height:auto}.home-grid>.upcoming{height:450px;min-height:450px;max-height:450px}.home-grid>.home-right{height:auto}}
+@media(max-width:767px) {
+  .home-grid>.upcoming:has(.home-scroll>.empty>p) {
+    height:auto;
+    min-height:0;
+    max-height:none
+  }
+  .upcoming .home-scroll>.empty {
+    padding:16px 12px
+  }
+  .upcoming .empty p {
+    margin-top:8px
+  }
+}
 @media(max-width:767px){.popup-fields{padding:12px}.dialog.ticket .dialog-body{padding:0}.popup-form>.dialog-footer,.password-form>.dialog-footer{padding:12px;gap:8px}.popup-form>.dialog-footer button{padding:10px 14px}.web-import .dialog-body.popup-body{padding:0}}
 @media print{.popup-form,.popup-fields,.dialog-body.popup-body{overflow:visible!important;display:block!important;max-height:none!important}}
 
@@ -1797,4 +1832,21 @@ tbody tr:hover {
   .shell .section-tickets .ticket-ledger th {font-size:12px}
   .shell .section-tickets .ticket-ledger td.number {font-size:12px}
   .shell .section-tickets .ticket-ledger .ticket-mobile-fee {font-size:11px}
+}
+@media screen {
+  .shell:has(.section-matches) .dialog.ticket-list .dialog-head h2 {font-size:20px}
+  .dialog.ticket-list .popup-fields:has(.host-total) {display:flex;flex-direction:column;overflow:hidden}
+  .dialog.ticket-list .ticket-ledger:has(.host-total) {overflow-y:auto;overscroll-behavior:contain}
+  .dialog.ticket-list thead:has(.host-total) {position:sticky;top:0;z-index:1;background:white}
+  .dialog.ticket-list .host-total {background:#f5f5f5}
+  .dialog.ticket-list .settle-player {display:grid;justify-items:center;gap:2px;margin:auto;padding:3px 0;font-size:11px;white-space:nowrap}
+  .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger th {font-size:16px}
+  .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger td {font-size:18px}
+}
+@media screen and (max-width:767px) {
+  .shell:has(.section-matches) .dialog.ticket-list .dialog-head h2 {font-size:18px}
+  .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger th {font-size:14px}
+  .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger td {font-size:16px}
+  .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger td.number {font-size:14px}
+  .shell:has(.section-matches) .dialog.ticket-list .ticket-money-col {width:82px}
 }
