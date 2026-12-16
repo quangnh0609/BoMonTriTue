@@ -2045,3 +2045,19 @@ tbody tr:hover {
     }
   }
 }
+
+.section-matches .web-import-actions {flex:1;align-items:center}
+.section-matches .toggle-groups {margin-left:auto}
+.match-group-heading {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  background:var(--surface,#fff);
+  color:inherit;
+  border:1px solid var(--border,#e5e7eb);
+  font-weight:700;
+  text-align:left;
+}
+.match-group-heading i {width:1em}
