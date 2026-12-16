@@ -1619,6 +1619,7 @@ tbody tr:hover {
 .section-home .home-tickets{margin:0 12px 12px;overflow:hidden}
 .home-tickets h2{text-align:center;font-size:20px;padding:16px;margin:0;text-transform:uppercase}
 .home-tickets .table-scroll{max-height:60dvh;overflow:auto}
+.home-tickets .ticket-ledger th{position:sticky;top:0;z-index:1;background:var(--soft,#f8fafc)}
 .home-tickets select{min-width:0}
 .home-grid{height:calc(100dvh - 64px);min-height:0;box-sizing:border-box}
 .home-grid>.upcoming{height:100%;min-height:0;overflow:hidden}

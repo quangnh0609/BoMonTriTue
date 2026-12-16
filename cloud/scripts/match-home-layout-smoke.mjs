@@ -52,6 +52,11 @@ try{
   await request;
   const ledger=tickets.locator('tbody tr');
   await expect(ledger).toHaveCount(30);
+  const header=tickets.locator('thead th').first();
+  const initialTop=(await header.boundingBox()).y;
+  await tickets.locator('.ticket-ledger').evaluate(el=>{el.scrollTop=200;});
+  assert.ok(await tickets.locator('.ticket-ledger').evaluate(el=>el.scrollTop>0));
+  assert.ok(Math.abs((await header.boundingBox()).y-initialTop)<1);
   await tickets.getByRole('button',{name:'Sau →'}).click();
   await expect(ledger).toHaveCount(1);
   await expect(ledger.first()).toContainText('Ticket 31');
