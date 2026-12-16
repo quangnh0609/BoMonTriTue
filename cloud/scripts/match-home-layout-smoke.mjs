@@ -43,6 +43,13 @@ try{
   assert.ok(layout.rankingTop>=layout.upcomingBottom,JSON.stringify(layout));
   assert.ok(Math.abs(layout.scrollHeight-(layout.head+6*layout.firstRowHeight))<=2,JSON.stringify(layout));
   await page.screenshot({path:`test-results/layout/home-${width}.png`,fullPage:true});
+  const tickets=page.locator('.home-tickets');
+  assert.ok((await tickets.boundingBox()).y>=layout.rankingBottom);
+  await tickets.scrollIntoViewIfNeeded();
+  await expect(tickets.getByLabel('Người dùng')).toHaveValue('7');
+  const request=page.waitForRequest(req=>req.method()==='POST'&&req.postDataJSON()?.action==='tickets'&&req.postData().includes('"-1"'));
+  await tickets.getByLabel('Người dùng').selectOption('-1');
+  await request;
  }
  console.log('PASS: grouped match details and bottom ranking with six visible rows at 375, 768 and 1440px.');
 }finally{await browser.close();}

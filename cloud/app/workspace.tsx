@@ -34,6 +34,56 @@ async function api(action:string,values:Row={}) {
   if(!response.ok) throw new Error(body.error||'Không thực hiện được thao tác.');
   return body.data;
 }
+function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]}){
+  const panel=useRef<HTMLElement>(null);
+  const [visible,setVisible]=useState(false);
+  const [target,setTarget]=useState(String(user.id));
+  const [clear,setClear]=useState('0'),[result,setResult]=useState('0');
+  const [tickets,setTickets]=useState<Row[]|null>(null);
+  const [error,setError]=useState('');
+  const options=useMemo(()=>[...users].sort((a,b)=>
+    (a.fullName||a.name).localeCompare(b.fullName||b.name,'vi')), [users]);
+  useEffect(()=>{
+    if(!window.IntersectionObserver){setVisible(true);return;}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){
+        setVisible(true);
+        observer.disconnect();
+      }
+    },{rootMargin:'120px'});
+    observer.observe(panel.current!);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
+    if(!visible)return;
+    let active=true;
+    setTickets(null);
+    setError('');
+    api('tickets',{user_id:target,type:'0',clear,result})
+      .then(rows=>{if(active)setTickets(rows);})
+      .catch(e=>{if(active)setError(e.message);});
+    return ()=>{active=false;};
+  },[visible,target,clear,result,ranking]);
+  return <section ref={panel} className="panel home-tickets">
+    <h2>Danh sách vé cược</h2>
+    <div className="ticket-filters">
+      <select aria-label="Người dùng" value={target} onChange={e=>setTarget(e.target.value)}>
+        <option value="-1">Tất cả</option>
+        {options.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}
+      </select>
+      <select aria-label="Thanh toán" value={clear} onChange={e=>setClear(e.target.value)}>
+        <option value="0">Chưa TT</option><option value="1">Đã TT</option><option value="2">Cả hai</option>
+      </select>
+      <select aria-label="Kết quả" value={result} onChange={e=>setResult(e.target.value)}>
+        <option value="0">Chưa có</option><option value="1">Đã có</option><option value="2">Cả hai</option>
+      </select>
+    </div>
+    {error?<p className="error" role="alert">{error}</p>:tickets?
+      <TicketLedger rows={tickets} user={user} compact showFee={user.showFee}/>:
+      <div className="empty">Đang tải...</div>}
+  </section>;
+}
+
 export default function Workspace(){
   const [darkMode,setDarkMode]=useState(false);
   const loginForm=useRef<HTMLFormElement>(null);
@@ -262,7 +312,7 @@ export default function Workspace(){
 
   return <div className="shell"><header className="topbar"><div className="breadcrumb"><button className="menu-toggle ghost" aria-label="Mở menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><Icon name="bars"/></button>{section!=='home'&&<><button className="breadcrumb-home ghost" onClick={()=>navigate('home')}><Icon name="house-chimney"/><span>Trang chủ</span></button><span className="separator">/</span></>}<span>{title}</span></div><div className="account"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'} title={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'}><Icon name={darkMode?'sun':'moon'}/><span>{darkMode?'Sáng':'Tối'}</span></button><button className="logout" onClick={logout}>THOÁT</button></div></header><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}<aside className={menuOpen?'open':''}><nav>{sections.filter(([id])=>user.admin||!['teams','seasons'].includes(id)).map(([id,title])=><button key={id} className={`${section===id?'active ':''}${id==='teams'||(!user.admin&&id==='settings')?'nav-bottom':''}`} onClick={()=>navigate(id)}><Icon name={icons[id]}/>{title}</button>)}</nav></aside><main className={`content section-${section}`} aria-busy={loading}>
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
-    {section==='home'?<div className="home-grid"><section className="panel upcoming"><h2>Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><MatchInfo row={row} summaryOnly action={<button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/></article>)}</div></section><div className="home-right"><RankingPanel rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div>:
+    {section==='home'?<><div className="home-grid"><section className="panel upcoming"><h2>Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><MatchInfo row={row} summaryOnly action={<button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/></article>)}</div></section><div className="home-right"><RankingPanel rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div><HomeTickets key={user.id} user={user} users={catalog.allUsers} ranking={ranking}/></>:
     section==='copy'?<CopySheet rows={rows} catalog={catalog} user={user} source={copySource} onSource={value=>{setLoading(true);setCopySource(value);}} loading={loading} busy={busy||loading} onSave={save}/>:section==='settings'?<SettingsPanel user={user}/>:<>
     {(isMatch||section==='tickets')&&<section className="filter"><button className="filter-toggle" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}><span><Icon name="filter"/> Bộ lọc</span><Icon name={filterOpen?'chevron-up':'chevron-down'}/></button>{filterOpen&&<form className="filter-body" onSubmit={e=>{e.preventDefault();setFilterOpen(false);void load();}}>
       <div className="filter-grid">

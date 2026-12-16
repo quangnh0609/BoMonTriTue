@@ -1615,7 +1615,11 @@ tbody tr:hover {
 .web-import .score-outcome{color:var(--green-text,#15803d);font-size:14px;margin-top:6px}
 
 /* Bound the upcoming list; only its contents scroll when fixtures accumulate. */
-.section-home{overflow:hidden}
+.section-home{overflow:auto}
+.section-home .home-tickets{margin:0 12px 12px;overflow:hidden}
+.home-tickets h2{text-align:center;font-size:20px;padding:16px;margin:0;text-transform:uppercase}
+.home-tickets .table-scroll{max-height:60dvh;overflow:auto}
+.home-tickets select{min-width:0}
 .home-grid{height:calc(100dvh - 64px);min-height:0;box-sizing:border-box}
 .home-grid>.upcoming{height:100%;min-height:0;overflow:hidden}
 .home-grid>.home-right{min-height:0}
