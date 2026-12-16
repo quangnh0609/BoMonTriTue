@@ -398,7 +398,8 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
    part,title,
    groups:groups.map(group=>({
      ...group,
-     markets:group.markets.map(([name,key])=>({name,key,value:row[`${part}_${key}`]}))
+     columns:group.markets.length,
+     markets:group.markets.map(([name,key],index)=>({name,key,column:index+1,value:row[`${part}_${key}`]}))
        .filter(({value})=>value!=null && String(value).trim()!=='')
    })).filter(group=>group.markets.length>0)
  })).filter(period=>period.groups.length>0):[];
@@ -410,7 +411,8 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
       <h4>{period.title}</h4>
       {period.groups.map(group=><div className="football-market" key={group.title}>
         <h5><Icon name={group.icon}/>{group.title}</h5>
-        <dl>{group.markets.map(({name,key,value})=><div className="football-odd" key={key}>
+        <dl style={{gridTemplateColumns:`repeat(${group.columns}, minmax(0, 1fr))`}}>
+          {group.markets.map(({name,key,column,value})=><div className="football-odd" key={key} style={{gridColumn:column}}>
           <dt>{name}</dt><dd>{key.includes('handicap')&&Number(value)>0?'+':''}{decimalText(value)}</dd>
         </div>)}</dl>
       </div>)}
