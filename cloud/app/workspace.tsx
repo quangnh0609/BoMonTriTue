@@ -394,10 +394,28 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
  const [hostBackground,hostColor]=hostColors[hostHash%hostColors.length];
  const status=clean(row.statusname||row.status_name)||({1:'Trực tiếp',2:'Sắp tới',3:'Chờ kết quả',4:'Chưa tất toán',5:'Kết thúc'} as Record<string,string>)[row.status];
  const groups=[{title:'Bàn thắng',icon:'futbol',markets:[['Tài bàn','goal_over_under'],['Chấp chủ nhà','goal_handicap']]},{title:'Phạt góc',icon:'flag',markets:[['Tài góc','conner_over_under'],['Chấp chủ nhà','conner_handicap']]},{title:'Thẻ phạt',icon:'clone',markets:[['Tài thẻ','card_over_under'],['Chấp chủ nhà','card_handicap']]},{title:'1X2',icon:'trophy',markets:[[home,'euro_home'],['Hòa','euro_draw'],[away,'euro_way']]}];
+ const periods=showMarkets?[['h1','Hiệp 1'],['ft','Cả trận']].map(([part,title])=>({
+   part,title,
+   groups:groups.map(group=>({
+     ...group,
+     markets:group.markets.map(([name,key])=>({name,key,value:row[`${part}_${key}`]}))
+       .filter(({value})=>value!=null && String(value).trim()!=='')
+   })).filter(group=>group.markets.length>0)
+ })).filter(period=>period.groups.length>0):[];
  return <div className="football-info">
   <header className="football-header"><div className="football-meta"><span className="football-season"><Icon name="trophy"/>{clean(row.season_name||row.season)||'Chưa có giải đấu'}</span><div className="football-time"><Icon name="clock"/>{display(row.time||row.match_time)}</div></div><div className="football-badges">{action??<span className={`football-status state-${row.status}`}>{status}</span>}{host&&<span className="football-host" style={{backgroundColor:hostBackground,color:hostColor}}><Icon name="user"/> Cái: {host}</span>}</div></header>
   <div className="football-teams">{row.bet_print_type==='champion'?<h3>{clean(row.name||row.home)}</h3>:<><h3>{home}</h3><span>VS</span><h3>{away}</h3></>}</div>
-  {showMarkets&&<div className="football-periods">{[['h1','Hiệp 1'],['ft','Cả trận']].map(([part,title])=><section className="football-period" key={part} aria-label={title}><h4>{title}</h4>{groups.map(group=><div className="football-market" key={group.title}><h5><Icon name={group.icon}/>{group.title}</h5><dl>{group.markets.map(([name,key])=>{const value=row[`${part}_${key}`];return <div className={`football-odd ${value==null?'unavailable':''}`} key={key}><dt>{name}</dt><dd>{value==null?'—':`${key.includes('handicap')&&Number(value)>0?'+':''}${decimalText(value)}`}</dd></div>;})}</dl></div>)}</section>)}</div>}
+  {periods.length>0&&<div className="football-periods">
+    {periods.map(period=><section className="football-period" key={period.part} aria-label={period.title}>
+      <h4>{period.title}</h4>
+      {period.groups.map(group=><div className="football-market" key={group.title}>
+        <h5><Icon name={group.icon}/>{group.title}</h5>
+        <dl>{group.markets.map(({name,key,value})=><div className="football-odd" key={key}>
+          <dt>{name}</dt><dd>{key.includes('handicap')&&Number(value)>0?'+':''}{decimalText(value)}</dd>
+        </div>)}</dl>
+      </div>)}
+    </section>)}
+  </div>}
  </div>;
 }
 function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows:Row[];catalog:Catalog;user:User;source:string;onSource:(value:string)=>void;loading:boolean;busy:boolean;onSave:(action:string,values:Row)=>Promise<void>}){
