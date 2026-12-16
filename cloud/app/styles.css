@@ -1801,6 +1801,10 @@ tbody tr:hover {
 .filter .filter-status {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 10px}
 .filter .filter-status label {margin:0;gap:6px;font-size:13px}
 .filter-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.filter-options fieldset {min-width:0;margin:0;padding:0;border:0}
+.filter-options legend {padding:0;font-size:12px;font-weight:700;color:var(--text-secondary,#374151)}
+.filter-options label {display:flex;align-items:center;gap:5px;min-height:30px;font-size:13px;cursor:pointer}
+.filter-options input[type=radio] {flex:none;width:16px;height:16px;margin:0;padding:0;accent-color:#2563eb;cursor:pointer}
 .filter-footer {margin-top:10px}
 .filter .legacy-date-input {width:100%;min-width:0;height:38px}
 .filter .legacy-date-input>input:first-child {min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}

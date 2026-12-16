@@ -71,7 +71,17 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'ticket-codes':
   case 'ticket-save':{
    const bettor=b.user_id==null?user.id:id(b.user_id);
-   if(bettor!==user.id)requireAdmin(user);
+   if(bettor!==user.id&&!user.admin){
+    const actor=user.id;
+    const owned=b.kind==='champion'
+     ?await query('SELECT 1 FROM bmt.bet_champion WHERE season=@season AND time=@time::timestamp AND user_host=@actor LIMIT 1',{season:required(b,'season'),time:checkedDate(b,'time'),actor})
+     :b.kind==='esport'
+     ?await query('SELECT 1 FROM bmt.bet_esport_match WHERE match_id=@match AND created_by=@actor',{match:required(b,'match'),actor})
+     :b.kind==='football'
+     ?await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND user_host=@actor',{match:required(b,'match'),actor})
+     :[];
+    if(!owned.length)throw new HttpError(403,'Bạn không có quyền đặt cược hộ ở trận này.');
+   }
    const ticket:Body={...b,user_id:bettor};
    if(action==='ticket-save'){
     ticketXml(ticket.details);
