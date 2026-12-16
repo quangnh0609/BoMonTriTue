@@ -2006,3 +2006,42 @@ tbody tr:hover {
 .payment-history .payment-row.is-cleared {background:var(--yellow-soft,#ffffe0)}
 :root[data-theme="dark"] {--payment-date:#252b46}
 :root[data-theme="dark"] .payment-history {--red-text:#fca5a5}
+
+@media screen {
+  .content:is(.section-tickets,.section-matches,.section-champions,.section-esports,.section-payments) {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+
+    > .filter {flex:none}
+    > .filter .filter-body {max-height:45dvh;overflow-y:auto}
+    > .list-content {
+      display:flex;
+      flex-direction:column;
+      flex:1;
+      min-height:0;
+      width:100%;
+    }
+    > .list-content > :is(.list-heading,.toolbar,.pagination) {flex:none}
+    > .list-content > .list-heading:empty {display:none}
+    > .list-content > .match-grid {
+      min-height:0;
+      overflow-y:auto;
+      align-content:start;
+      margin-top:0;
+    }
+    > .list-content > .panel {display:flex;flex-direction:column;min-height:0}
+    > .list-content > .panel > .table-scroll > table > thead {
+      position:sticky;
+      top:0;
+      z-index:1;
+      background:var(--canvas,#f1f5f9);
+    }
+    @media (max-height:700px) {
+      > .filter .filter-body {max-height:32dvh}
+      > .filter .filter-toggle, > .list-content > .pagination {padding-block:6px}
+      > .list-content {padding-block:0}
+    }
+  }
+}
