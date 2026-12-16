@@ -64,7 +64,7 @@ export default function Workspace(){
   const [copySource,setCopySource]=useState('');
   const [menuOpen,setMenuOpen]=useState(false),[filterOpen,setFilterOpen]=useState(false);
   const [team,setTeam]=useState(''),[dateFrom,setDateFrom]=useState(''),[dateTo,setDateTo]=useState('');
-  const [collapsed,setCollapsed]=useState<number[]>([]);
+  const [collapsed,setCollapsed]=useState<number[]>([4,5]);
   const [statuses,setStatuses]=useState([1,2,3,4]);
   const [ranking,setRanking]=useState<Row[]>([]);
   const [reportMatches,setReportMatches]=useState<Row[]>([]),[reportMatch,setReportMatch]=useState('');
