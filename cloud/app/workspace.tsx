@@ -66,7 +66,7 @@ export default function Workspace(){
   const [statuses,setStatuses]=useState([1,2,3,4]);
   const [ranking,setRanking]=useState<Row[]>([]);
   const [reportMatches,setReportMatches]=useState<Row[]>([]),[reportMatch,setReportMatch]=useState('');
-  const [reportType,setReportType]=useState('0'),[reportClear,setReportClear]=useState('0'),[reportResult,setReportResult]=useState('2'),[reportUser,setReportUser]=useState('');
+  const [reportType,setReportType]=useState('0'),[reportClear,setReportClear]=useState('0'),[reportResult,setReportResult]=useState('2'),[reportUser,setReportUser]=useState('-1');
   const [webImport,setWebImport]=useState<'matches'|'results'|null>(null);
   const [savePassword,setSavePassword]=useState(true);
   const [loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -91,7 +91,7 @@ export default function Workspace(){
     try {
       const [cat,data,home]=await Promise.all([
         api('catalog'),
-        ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{user_id:reportUser||(user!.admin?-1:user!.id),match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
+        ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{user_id:reportUser,match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
         next==='home'?api('standings'):Promise.resolve(null),
       ]);
       if(requestId!==loadId.current)return;setCatalog(cat);
@@ -255,7 +255,7 @@ export default function Workspace(){
       <div className="filter-grid">
         {section==='tickets'?<label className="field filter-match"><span>Trận đấu</span><SearchSelect title="Trận đấu" value={reportMatch} onChange={setReportMatch} placeholder="Tìm trận đấu…" options={reportMatches.map(r=>({value:clean(r.match),label:`${clean(r.name)} ${display(r.time)}`}))}/></label>:<label className="field"><span>Đội</span><SearchSelect title="Đội" value={team} onChange={setTeam} placeholder="-- Chọn đội --" options={catalog.teams.map(t=>({value:clean(t.team),label:clean(t.team_name)}))}/></label>}
         <label className="field"><span>Giải đấu</span><SearchSelect title="Giải đấu" value={season} onChange={setSeason} placeholder="-- Chọn giải đấu --" options={catalog.seasons.map(t=>({value:clean(t.season),label:clean(t.season_name)}))}/></label>
-        {section==='tickets'&&<label className="field"><span>Người cược</span><select aria-label="Người cược" value={reportUser||(user.admin?-1:user.id)} onChange={e=>setReportUser(e.target.value)}>{user.admin&&<option value="-1">Tất cả</option>}{(user.admin?catalog.allUsers:catalog.users.filter(u=>u.id===user.id)).map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label>}
+        {section==='tickets'&&<label className="field"><span>Người cược</span><select aria-label="Người cược" value={reportUser} onChange={e=>setReportUser(e.target.value)}><option value="-1">Tất cả</option>{catalog.allUsers.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label>}
         <div className="filter-dates">
           <label className="field"><span>Từ ngày</span><LegacyDateInput name="dateFrom" title="Từ ngày" dateOnly value={dateFrom} onValueChange={setDateFrom}/></label>
           <label className="field"><span>Đến ngày</span><LegacyDateInput name="dateTo" title="Đến ngày" dateOnly value={dateTo} onValueChange={setDateTo}/></label>

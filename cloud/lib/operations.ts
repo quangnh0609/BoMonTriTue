@@ -49,12 +49,10 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'champions':return query(`SELECT c.*,s.season_name,t.team_name,coalesce(u.comment,'') host_name,CASE WHEN c.time_lock>=bmt.business_now() THEN 1 ELSE 2 END status FROM bmt.bet_champion c LEFT JOIN bmt.bet_season s ON s.season=c.season LEFT JOIN bmt.bet_team t ON t.team=c.team LEFT JOIN bmt.userinfo2 u ON u.id=c.user_host WHERE (@season='' OR c.season=@season) AND (@team='' OR c.team=@team) AND (@df::timestamp IS NULL OR c.time>=@df::timestamp) AND (@dt::timestamp IS NULL OR c.time<=@dt::timestamp) AND (c.time_lock>=bmt.business_now() OR EXISTS(SELECT 1 FROM bmt.bet_champion c2 JOIN bmt.bet_ticket_champion v ON v.id=c2.id WHERE c2.season=c.season AND c2.time=c.time AND coalesce(v.clear,'0')='0')) ORDER BY status,c.time DESC,c.id`,filters);
   case 'match-tickets':{
    const kind=str(b,'kind'),match=str(b,'match'),season=str(b,'season');
-   const owned=kind==='champion'?await query('SELECT 1 FROM bmt.bet_champion WHERE season=@season AND time=@time::timestamp AND user_host=@actor LIMIT 1',{season,time:checkedDate(b,'time'),actor:user.id}):await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND user_host=@actor UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE match_id=@match AND created_by=@actor',{match,actor:user.id});
-   const target=user.admin||owned.length?0:user.id;
-   return namedTicketReport({user_id:target,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{}),...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
+   return namedTicketReport({user_id:0,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{}),...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
   }
   case 'tickets':{
-   const target=b.user_id==null?user.id:['-1','0'].includes(String(b.user_id))?Number(b.user_id):id(b.user_id);if(target!==user.id)requireAdmin(user);
+   const target=b.user_id==null?-1:['-1','0'].includes(String(b.user_id))?Number(b.user_id):id(b.user_id);
    return namedTicketReport({user_id:target,match:str(b,'match'),season:str(b,'season'),type: str(b,'type')==='1'?'1':'0',clear:/^[012]$/.test(str(b,'clear'))?str(b,'clear'):'2',result:/^[012]$/.test(str(b,'result'))?str(b,'result'):'2',df:date(b,'datefrom'),dt:date(b,'dateto')});
   }
   case 'standings':return(await procedure('bet_ticket_result',{user_id:0,type:'1',clear:'2',result:'2'})).map(r=>({...r,name:r.name,rate_of_win:0})).sort((a,b)=>Number(b.money_win)-Number(a.money_win));
