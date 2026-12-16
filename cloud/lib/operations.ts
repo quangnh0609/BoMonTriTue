@@ -68,8 +68,17 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   }
   case 'esport-info':return query('SELECT match_id,season,home,way,match_time,created_by FROM bmt.bet_esport_match WHERE match_id=@match',{match:required(b,'match')});
   case 'esport-detail':return query('SELECT * FROM bmt.bet_esport_game WHERE match_id=@match ORDER BY game_no',{match:required(b,'match')});
-  case 'ticket-codes':return(await query('SELECT * FROM bmt.ticket_codes(@p::jsonb,@actor::integer)',{p:JSON.stringify(b),actor:user.id})).map(r=>r.ticket_codes);
-  case 'ticket-save':ticketXml(b.details);return [await command('save_ticket',b,user.id)];
+  case 'ticket-codes':
+  case 'ticket-save':{
+   const bettor=b.user_id==null?user.id:id(b.user_id);
+   if(bettor!==user.id)requireAdmin(user);
+   const ticket:Body={...b,user_id:bettor};
+   if(action==='ticket-save'){
+    ticketXml(ticket.details);
+    return [await command('save_ticket',ticket,user.id)];
+   }
+   return(await query('SELECT * FROM bmt.ticket_codes(@p::jsonb,@actor::integer)',{p:JSON.stringify(ticket),actor:user.id})).map(r=>r.ticket_codes);
+  }
   case 'match-save':required(b,'season');required(b,'home');required(b,'way');checkedDate(b,'time');return [await command('save_match',b,user.id)];
   case 'esport-save':{required(b,'season');required(b,'home');required(b,'way');checkedDate(b,'match_time');const games=array(b,'games',10);if(games.some((g,i)=>g.game_no!=null&&Number(g.game_no)!==i+1)&&!(await query("SELECT 1 FROM bmt.schema_migration WHERE version='070-explicit-game-numbers.sql'")).length)throw new HttpError(503,'Lưu BO x/Game riêng đang chờ quản trị viên kích hoạt. Các dữ liệu hiện có được giữ nguyên.');return [await command('save_esport',b,user.id)];}
   case 'champion-save':required(b,'season');checkedDate(b,'time');checkedDate(b,'time_lock');array(b,'details',100);return [await command('save_champion',b,user.id)];
