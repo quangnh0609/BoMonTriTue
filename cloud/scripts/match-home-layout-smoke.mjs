@@ -6,7 +6,7 @@ try{
  const page=await browser.newPage();
  const user={id:7,name:'TEST',admin:true};
  const match={match:'fixture-1',status:2,season:'PREMIER',season_name:'Premier League',home:'Manchester United',way:'Wolverhampton Wanderers',host_name:'TEST',time:'2026-12-16T20:00:00Z',h1_goal_over_under:1.25,ft_goal_over_under:2.75,h1_goal_handicap:0,ft_goal_handicap:-0.5,ft_euro_home:1.95,ft_euro_draw:3.2,ft_euro_way:4.1};
- await page.route('**/api/**',route=>{if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});const {action}=route.request().postDataJSON();const data=action==='catalog'?{teams:[],seasons:[],users:[user],allUsers:[user]}:action==='standings'?Array.from({length:10},(_,i)=>({name:`Player ${i+1}`,money_win:10000,balance:200000})):action==='home'?Array.from({length:15},(_,i)=>({...match,match:String(i)})):action==='matches'?[match]:action==='tickets'?Array.from({length:31},(_,i)=>({ticket_name:'Ticket '+(i+1),ticket:String(i),money:100,money_win:0})):[];return route.fulfill({json:{data}});});
+ await page.route('**/api/**',route=>{if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});const {action}=route.request().postDataJSON();const data=action==='catalog'?{teams:[],seasons:[],users:[user],allUsers:[user]}:action==='standings'?Array.from({length:10},(_,i)=>({name:`Player ${i+1}`,money_win:10000,balance:200000})):action==='home'?Array.from({length:15},(_,i)=>({...match,bet_print_type:i===14?'esport':i===13?'champion':'match',match:String(i)})):action==='matches'?[match]:action==='tickets'?Array.from({length:31},(_,i)=>({ticket_name:'Ticket '+(i+1),ticket:String(i),money:100,money_win:0})):[];return route.fulfill({json:{data}});});
  await mkdir('test-results/layout',{recursive:true});
  for(const width of [320,375,768,1440]){
   await page.setViewportSize({width,height:900});
@@ -29,8 +29,13 @@ try{
   await expect(page.locator('.football-odd dd').filter({hasText:'2.75'})).toHaveCount(1);
   await page.screenshot({path:`test-results/layout/matches-${width}.png`,fullPage:true});
   await page.goto('http://127.0.0.1:3001/home.aspx');
+  await expect(page.locator('.bet-item .football-periods')).toHaveCount(13);
+  const fixture=page.locator('.bet-item').first();
+  await expect(fixture.locator('.football-period')).toHaveCount(2);
+  await expect(fixture.locator('.football-odd')).toHaveCount(18);
+  await expect(fixture.locator('.football-odd dd').filter({hasText:'2.75'})).toHaveCount(1);
   await expect(page.locator('.bet-item .football-header')).toHaveCount(15);
-  await expect(page.locator('.bet-item .football-periods,.bet-item .football-status')).toHaveCount(0);
+  await expect(page.locator('.bet-item .football-status')).toHaveCount(0);
   await expect(page.locator('.bet-item .football-host').first()).toHaveText('Cái: TEST');
   await expect(page.locator('.bet-item .football-teams h3').first()).toHaveText('Manchester United');
   await expect(page.locator('.bet-item button').first()).toHaveText('Cược');
