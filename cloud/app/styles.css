@@ -1890,7 +1890,12 @@ tbody tr:hover {
 .football-market h5{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--slate-soft,#64748b);margin:0 0 7px;font-weight:600}
 .football-market dl{display:grid;gap:6px;margin:0}
 .football-odd{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;background:var(--surface,white);border:1px solid var(--border-odd,#e8edf3);border-radius:6px;padding:7px 3px;min-width:0}
-.football-odd dt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.football-odd .odd-name{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.football-odd:has(.odd-label){padding-top:14px}
+.football-odd .odd-label{position:absolute;top:2px;left:4px;font-size:10px;line-height:11px;font-weight:700;color:#1d4ed8}
+.football-odd .odd-label.handicap{color:#b45309}
+:root[data-theme="dark"] .odd-label{color:#93c5fd}
+:root[data-theme="dark"] .odd-label.handicap{color:#fdba74}
 .football-odd dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums;color:var(--text-strong,#0f172a);flex-shrink:0}
 .section-matches .football-info :is(.football-season,.football-time,.football-status,.football-teams>span,.football-period h4,.football-market h5,.football-odd dd){color:inherit}
 

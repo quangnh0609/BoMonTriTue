@@ -2,6 +2,14 @@ import {chromium,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 async function checkMarketColumns(container){
+ const labels=container.locator('.football-odd .odd-label');
+ await expect(labels).toHaveText(['O/U','H','H','O/U','O/U','H']);
+ assert.ok(await labels.evaluateAll(items=>items.every(item=>{
+   const cell=item.closest('.football-odd');
+   const number=cell.querySelector('dd').getBoundingClientRect();
+   const box=cell.getBoundingClientRect();
+   return item.getBoundingClientRect().bottom<=number.top&&Math.abs(number.left+number.width/2-box.left-box.width/2)<1;
+ })));
  const [full,rightOnly,leftOnly]=await container.locator('.football-period').first().locator('dl').evaluateAll(rows=>
    rows.map(row=>Array.from(row.children,cell=>cell.getBoundingClientRect().toJSON())));
  for(const [actual,expected] of [[rightOnly[0],full[1]],[leftOnly[0],full[0]]]){

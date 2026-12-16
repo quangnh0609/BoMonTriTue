@@ -413,7 +413,12 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
         <h5><Icon name={group.icon}/>{group.title}</h5>
         <dl style={{gridTemplateColumns:`repeat(${group.columns}, minmax(0, 1fr))`}}>
           {group.markets.map(({name,key,column,value})=><div className="football-odd" key={key} style={{gridColumn:column}}>
-          <dt>{name}</dt><dd>{key.includes('handicap')&&Number(value)>0?'+':''}{decimalText(value)}</dd>
+          <dt>
+            <span className="odd-name">{name}</span>
+            {key.endsWith('_over_under')&&<span aria-hidden="true" className="odd-label" title="Tài xỉu">O/U</span>}
+            {key.endsWith('_handicap')&&<span aria-hidden="true" className="odd-label handicap" title="Cược chấp">H</span>}
+          </dt>
+          <dd>{key.includes('handicap')&&Number(value)>0?'+':''}{decimalText(value)}</dd>
         </div>)}</dl>
       </div>)}
     </section>)}
