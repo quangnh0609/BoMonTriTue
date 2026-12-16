@@ -6,7 +6,7 @@ try{
  const page=await browser.newPage();
  const user={id:7,name:'TEST',admin:true};
  const match={match:'fixture-1',status:2,season:'PREMIER',season_name:'Premier League',home:'Manchester United',way:'Wolverhampton Wanderers',host_name:'TEST',time:'2026-12-16T20:00:00Z',h1_goal_over_under:1.25,ft_goal_over_under:2.75,h1_goal_handicap:0,ft_goal_handicap:-0.5,ft_euro_home:1.95,ft_euro_draw:3.2,ft_euro_way:4.1};
- await page.route('**/api/**',route=>{if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});const {action}=route.request().postDataJSON();const data=action==='catalog'?{teams:[],seasons:[],users:[user],allUsers:[user]}:action==='standings'?Array.from({length:10},(_,i)=>({name:`Player ${i+1}`,money_win:10000,balance:200000})):action==='home'?Array.from({length:15},(_,i)=>({...match,match:String(i)})):action==='matches'?[match]:[];return route.fulfill({json:{data}});});
+ await page.route('**/api/**',route=>{if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});const {action}=route.request().postDataJSON();const data=action==='catalog'?{teams:[],seasons:[],users:[user],allUsers:[user]}:action==='standings'?Array.from({length:10},(_,i)=>({name:`Player ${i+1}`,money_win:10000,balance:200000})):action==='home'?Array.from({length:15},(_,i)=>({...match,match:String(i)})):action==='matches'?[match]:action==='tickets'?Array.from({length:31},(_,i)=>({ticket_name:'Ticket '+(i+1),ticket:String(i),money:100,money_win:0})):[];return route.fulfill({json:{data}});});
  await mkdir('test-results/layout',{recursive:true});
  for(const width of [320,375,768,1440]){
   await page.setViewportSize({width,height:900});
@@ -50,6 +50,14 @@ try{
   const request=page.waitForRequest(req=>req.method()==='POST'&&req.postDataJSON()?.action==='tickets'&&req.postData().includes('"-1"'));
   await tickets.getByLabel('Người dùng').selectOption('-1');
   await request;
+  const ledger=tickets.locator('tbody tr');
+  await expect(ledger).toHaveCount(30);
+  await tickets.getByRole('button',{name:'Sau →'}).click();
+  await expect(ledger).toHaveCount(1);
+  await expect(ledger.first()).toContainText('Ticket 31');
+  await tickets.getByLabel('Kết quả').selectOption('1');
+  await expect(ledger).toHaveCount(30);
+  await expect(tickets.getByRole('button',{name:'← Trước'})).toBeDisabled();
  }
  console.log('PASS: grouped match details and bottom ranking with six visible rows at 375, 768 and 1440px.');
 }finally{await browser.close();}

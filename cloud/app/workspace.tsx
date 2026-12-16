@@ -40,6 +40,13 @@ function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]})
   const [target,setTarget]=useState(String(user.id));
   const [clear,setClear]=useState('0'),[result,setResult]=useState('0');
   const [tickets,setTickets]=useState<Row[]|null>(null);
+  const [page,setPage]=useState(0);
+  const pageSize=30;
+  const pageCount=Math.ceil((tickets?.length??0)/pageSize);
+  function changePage(next:number){
+    setPage(next);
+    panel.current?.scrollIntoView({block:'start'});
+  }
   const [error,setError]=useState('');
   const options=useMemo(()=>[...users].sort((a,b)=>
     (a.fullName||a.name).localeCompare(b.fullName||b.name,'vi')), [users]);
@@ -58,6 +65,7 @@ function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]})
     if(!visible)return;
     let active=true;
     setTickets(null);
+    setPage(0);
     setError('');
     api('tickets',{user_id:target,type:'0',clear,result})
       .then(rows=>{if(active)setTickets(rows);})
@@ -79,7 +87,14 @@ function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]})
       </select>
     </div>
     {error?<p className="error" role="alert">{error}</p>:tickets?
-      <TicketLedger rows={tickets} user={user} compact showFee={user.showFee}/>:
+      <>
+        <TicketLedger key={page} rows={tickets.slice(page*pageSize,(page+1)*pageSize)} user={user} compact showFee={user.showFee}/>
+        {pageCount>1&&<nav className="pagination" aria-label="Phân trang danh sách vé cược">
+          <button disabled={page===0} onClick={()=>changePage(page-1)}>← Trước</button>
+          <span aria-live="polite">Trang {page+1} / {pageCount}</span>
+          <button disabled={page+1>=pageCount} onClick={()=>changePage(page+1)}>Sau →</button>
+        </nav>}
+      </>:
       <div className="empty">Đang tải...</div>}
   </section>;
 }
