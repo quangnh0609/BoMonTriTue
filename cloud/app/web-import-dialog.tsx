@@ -19,6 +19,7 @@ export default function WebImportDialog({mode='matches',catalog,onClose,onDone}:
  function confirmPreview(){try{for(const r of previews)editPreviewMarkets(r.markets,edits,key(r));setError('');if(mappingNeeds(previews,catalog).length)setStep('mapping');else void create();}catch(e){setError((e as Error).message);}}
  async function create(){const missing=mappingNeeds(previews,catalog).find(n=>!mapping[n.id]||mapping[n.id]==='__new__'&&!/^[A-Za-z0-9_-]{1,16}$/.test(newCodes[n.id]||''));if(missing){setError(`Chọn cách xử lý hoặc nhập mã hợp lệ cho ${missing.name} trước khi tiếp tục.`);return;}await run(async()=>{const r=await legacyApi('web-create',{previews:previews.map(p=>p.previewToken),mapping,edits,newCodes});setOutcomes(r.outcomes);setStep('done');onDone();});}
  async function loadScores(){await run(async()=>{const r=await legacyApi('web-result-list');setMatches(r.matches);setSelected([]);setOutcomes([]);});}
+ const linkedMatches=step==='scores'?matches.filter(m=>m.fixture_id).map(m=>m.match):[];
  const dialogRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(mode==='results')void loadScores();},[]);
  useEffect(()=>{const old=document.body.style.overflow,opener=document.activeElement as HTMLElement|null;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;opener?.focus();};},[]);
@@ -36,15 +37,15 @@ export default function WebImportDialog({mode='matches',catalog,onClose,onDone}:
  {step==='mapping'&&<><WebCatalogMapping previews={previews} catalog={catalog} mapping={mapping} newCodes={newCodes} setMapping={setMapping} setNewCodes={setNewCodes}/><footer className="dialog-footer"><button className="cancel" disabled={busy} onClick={()=>setStep('preview')}>Quay lại</button><button disabled={busy} onClick={create}>Tiếp tục tạo trận</button></footer></>}
  {step==='preview'&&<><p className="quota">{quotaText}</p>{previews.map(r=><WebOddsPreview key={key(r)} fixture={r} edits={edits} onEdit={(id,field,value)=>setEdits(old=>({...old,[id]:{...old[id],[field]:value}}))}/>)}<footer className="dialog-footer"><button className="cancel" disabled={busy} onClick={()=>setStep('results')}>Chọn lại trận</button><button disabled={busy} onClick={confirmPreview}>Xác nhận tạo các kèo này</button></footer></>}
  {step==='scores'&&<>
-  <p className="source-note">Chỉ hiển thị các trận Chờ kết quả có liên kết với API-Football.</p>
+  <p className="source-note">Các trận Chờ kết quả có mã API-Football có thể lấy kết quả tự động.</p>
   <p className="quota">{quotaText}</p>
-  {!!matches.length&&<button type="button" className="small" disabled={busy}
-    onClick={()=>setSelected(selected.length===matches.length?[]:matches.map(r=>r.match))}>
-    {selected.length===matches.length?'Bỏ chọn tất cả':'Chọn tất cả'} ({selected.length}/{matches.length})
+  {!!linkedMatches.length&&<button type="button" className="small" disabled={busy}
+    onClick={()=>setSelected(selected.length===linkedMatches.length?[]:linkedMatches)}>
+    {selected.length===linkedMatches.length?'Bỏ chọn tất cả':'Chọn tất cả'} ({selected.length}/{linkedMatches.length})
   </button>}
   <div className="import-matches">
-   {!busy&&!matches.length&&<p className="empty">Không có trận nào đang chờ kết quả.</p>}
-   {matches.map(r=><label key={r.match}><input type="checkbox" disabled={busy} checked={selected.includes(r.match)} onChange={()=>toggle(r.match,selected,setSelected)}/><span><b>{r.name}</b><small>{webTime(r.time)} · {r.statusname}</small></span></label>)}
+   {!busy&&!error&&!matches.length&&<p className="empty">Không có trận nào đang chờ kết quả.</p>}
+   {matches.map(r=><label key={r.match}><input type="checkbox" disabled={busy||!r.fixture_id} checked={selected.includes(r.match)} onChange={()=>toggle(r.match,selected,setSelected)}/><span><b>{r.name}</b><small>{webTime(r.time)} · {r.statusname}{!r.fixture_id&&' · Thiếu mã API-Football, vui lòng nhập kết quả thủ công.'}</small></span></label>)}
   </div>
   {!!outcomes.length&&<div role="status">Đã xử lý {outcomes.length} trận.
     {outcomes.map(o=><div className="score-outcome" key={o.match}>{o.name} · {o.msg}</div>)}
@@ -63,7 +64,7 @@ export default function WebImportDialog({mode='matches',catalog,onClose,onDone}:
      onDone();
      const refreshed=await legacyApi('web-result-list');
      setMatches(refreshed.matches);
-     setSelected(previous=>previous.filter(id=>refreshed.matches.some((m:Row)=>m.match===id)));
+     setSelected(previous=>previous.filter(id=>refreshed.matches.some((m:Row)=>m.match===id&&m.fixture_id)));
     }
    })}>Lấy và lưu kết quả</button>
   </footer>

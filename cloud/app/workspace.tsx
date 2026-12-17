@@ -238,13 +238,13 @@ export default function Workspace(){
     }
     catch(e){if(action==='ticket-save')window.alert((e as Error).message);else setError((e as Error).message);}finally{setBusy(false);}
   }
-  async function openTicket(row:Row,kind:string){
+  async function openTicket(row:Row,kind:string,late=false){
     setBusy(true);setError('');
     if(!user)return;
     const canChooseBettor=user.admin||(kind==='champion'
-      ? row.details.some((entry:Row)=>Number(entry.user_host)===user.id)
+      ? Number(row.user_host)===user.id||row.details?.some((entry:Row)=>Number(entry.user_host)===user.id)
       : Number(kind==='esport'?row.created_by:row.user_host)===user.id);
-    const values={canChooseBettor,kind,match:clean(row.match||row.match_id),season:clean(row.season),time:row.time,title:clean(row.name||`${row.home||''} vs ${row.way||''}`),user_id:user!.id};
+    const values={canChooseBettor,late,kind,match:clean(row.match||row.match_id),season:clean(row.season),time:row.time,title:clean(row.name||`${row.home||''} vs ${row.way||''}`),user_id:user!.id};
     try{setCodes(await api('ticket-codes',values));setModal({type:'ticket',values});}catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
   async function ticketPopupAction(type:string,row:Row){
@@ -280,7 +280,7 @@ export default function Workspace(){
         setModal({type:result?'esport-result':'esport-save',values:{...(copy?{}:row),...info[0],...(copy?{created_by:undefined,match_id:undefined}:{}),match:copy?'':key,edit:!copy,games:details}});
       }else{
         const group=rows.filter(r=>r.season===row.season&&r.time===row.time);
-        setModal({type:result?'champion-result':'champion-save',values:{...row,edit:!copy,details:group.map(r=>({...r,rate:r.rate_win,id:copy?'':String(r.id)}))}});
+        setModal({type:result?'champion-result':'champion-save',values:{...(copy?{season:row.season,time:row.time,time_lock:row.time_lock,name:row.name}:row),edit:!copy,details:group.map(r=>copy?{team:r.team,rate:r.rate_win,id:''}:{...r,rate:r.rate_win,id:String(r.id)})}});
       }
     }catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
@@ -296,11 +296,11 @@ export default function Workspace(){
     const canManage=user!.admin||Number(row.user_host??row.created_by)===user!.id;
     return <div className="actions">
       {isMatch&&<button className="small ticket-view" disabled={busy} onClick={()=>showTickets(row,kind)}><Icon name="ticket"/> Vé cược</button>}
-      {isMatch&&(kind!=='champion'||canManage)&&<><button className="small result" disabled={busy} onClick={()=>edit(row,kind,true)}><Icon name="flag-checkered"/> Kết quả</button><button className="small copy-action" disabled={busy} onClick={()=>edit(row,kind,false,true)}><Icon name="copy"/> Sao chép</button></>}
+      {isMatch&&canManage&&Number(row.status)!==(kind==='champion'?1:2)&&<button className="small bet" disabled={busy} onClick={()=>openTicket(row,kind,true)}><Icon name="ticket"/> Cược</button>}
+      {isMatch&&<><button className="small result" disabled={busy} onClick={()=>edit(row,kind,true)}><Icon name="flag-checkered"/> Kết quả</button><button className="small copy-action" disabled={busy} onClick={()=>edit(row,kind,false,true)}><Icon name="copy"/> Sao chép</button></>}
       {isMatch&&canManage&&<><button className="small" disabled={busy} onClick={()=>edit(row,kind)}><Icon name="pen-to-square"/> Sửa</button><button className="small danger" onClick={()=>setModal({type:'confirm-delete',values:{...row,kind,match:clean(row.match||row.match_id)}})}><Icon name="trash"/> Xóa</button></>}
       {['teams','seasons'].includes(section)&&user!.admin&&<button className="small" onClick={()=>setModal({type:'catalog-save',values:{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:row.is_active,is_used:row.is_used,original_code:row.team||row.season}})}>Sửa</button>}
       {section==='payments'&&(user!.admin||Number(row.host_id??row.user_host)===user!.id)&&<><button className="small" onClick={()=>setModal({type:'payment-save',values:row})}>Sửa</button><button className="small danger" onClick={()=>setModal({type:'confirm-payment-delete',values:row})}>Xóa</button></>}
-      {section==='tickets'&&row.code&&row.ticket&&Number(row.user_id)===user!.id&&<><button className="small bet" onClick={()=>setModal({type:'confirm-clear',values:row})}>Thanh toán</button><button className="small danger" onClick={()=>setModal({type:'confirm-ticket-delete',values:row})}>Xóa</button></>}
     </div>;
   }
   function renderTable(data:Row[],cols:string[],actions=false){
@@ -485,6 +485,7 @@ function Editor({modal,catalog,codes,busy,user,onTicketAction,onCancel,onSubmit,
     e.preventDefault();if(v.view)return;const data:Row={...v,...Object.fromEntries(Array.from(new FormData(e.currentTarget),([key,value])=>[key,typeof value==='string'&&e.currentTarget.querySelector<HTMLInputElement>(`input[name="${CSS.escape(key)}"]`)?.inputMode.match(/^(decimal|numeric)$/)?value.replace(/\s/g,'').replace(',','.'):value]))};
     if(type==='catalog-save')data.is_active=data.active==='1';
     if(type==='copy-save')data.details=v.details.filter((r:Row,i:number)=>data[`choose:${i}`]).map((r:Row,i:number)=>({...r,code:clean(r.code),match:clean(r.match),money:data[`amount:${v.details.indexOf(r)}`]}));
+    if(type==='ticket'&&v.late&&!window.confirm('Đã qua giờ nhận cược. Lưu lại có thể thay thế vé cũ và xóa dấu thanh toán của người chơi đã chọn. Tiếp tục?'))return;
     if(type==='ticket'){data.details=codes.filter(c=>Number(data[`money:${c.code}`])>0).map(c=>({code:clean(c.code),money:data[`money:${c.code}`]}));void onSubmit('ticket-save',data);return;}
     if(type.startsWith('esport'))data.games=Array.from({length:6},(_,i)=>{const row:Row={game_no:i+1};for(const c of type==='esport-result'?gameResults:gameOdds)row[c]=data[`game:${i}:${c}`]??'';return row;}).filter(g=>type==='esport-result'?v.games?.some((old:Row)=>Number(old.game_no)===g.game_no):gameOdds.some(key=>g[key]!=='')||v.games?.some((old:Row)=>Number(old.game_no)===g.game_no));
     if(type==='champion-save'&&/^\d{4}-\d\d-\d\d$/.test(data.time))data.time+='T00:00:00';

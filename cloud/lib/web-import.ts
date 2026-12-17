@@ -1,4 +1,5 @@
 import 'server-only';
+import {pendingResultsSql} from './pending-results';
 import {editPreviewMarkets} from './web-preview-edits';
 import {SignJWT,jwtVerify} from 'jose';
 import {createHash} from 'node:crypto';
@@ -78,10 +79,12 @@ export async function webImportOperation(action:string,b:Row,user:User):Promise<
     await query("DELETE FROM bmt.bet_match WHERE match=@match AND code IN ('02','12','22','32','42','52','62')",{match:result.match},tx);
     const serve=markets.find(m=>m.code==='71');if(serve)await query("UPDATE bmt.bet_match SET handicap=@line,home_win=@home,way_win=@away WHERE match=@match AND code='71'",{line:serve.line??0,home:serve.home,away:serve.away,match:result.match},tx);await query('INSERT INTO bmt.bet_web_import_receipt(source,external_id,match,imported_by) VALUES(@source,@external,@match,@actor)',{source:f.source,external:f.id,match:result.match,actor:user.id},tx);if(f.source==='api-football')await query('INSERT INTO bmt.bet_api_football_fixture(match,fixture_id) VALUES(@match,@id::bigint)',{match:result.match,id:f.id},tx);outcomes.push({name:f.home+' – '+f.away,msg:'Đã tạo trận.',match:result.match});}return {outcomes};});
  }
- if(action==='web-result-list')return {matches:await query(`SELECT f.match,f.fixture_id,v.name,v.time,v.statusname FROM bmt.bet_api_football_fixture f JOIN bmt.vbet_match_total v ON v.match=f.match WHERE (@admin OR v.user_host=@actor) AND v.status=3 ORDER BY v.time DESC`,{admin:user.admin,actor:user.id})};
+ if(action==='web-result-list')return {matches:await query(pendingResultsSql+' ORDER BY v.time DESC')};
  if(action==='web-result-import'){
   if(!Array.isArray(b.matches)||!b.matches.length||b.matches.length>10)throw new HttpError(400,'Chọn từ 1 đến 10 trận.');const outcomes=[];
-  for(const match of b.matches){const allowed=await query('SELECT f.fixture_id FROM bmt.bet_api_football_fixture f JOIN bmt.vbet_match_total m ON m.match=f.match WHERE f.match=@match AND m.status=3 AND (@admin OR m.user_host=@actor)',{match:text(match,32),admin:user.admin,actor:user.id});if(!allowed.length){outcomes.push({match,msg:'Bỏ qua vì trận không còn chờ kết quả hoặc bạn không có quyền.'});continue;}const fetched=await provider('api-football',`fixtures?id=${allowed[0].fixture_id}`),f=fetched.data.response?.[0];if(!f||!['HT','FT','AET','PEN'].includes(f.fixture?.status?.short)){outcomes.push({match,msg:'Chưa có kết quả hiệp/trận chính thức.'});continue;}
+  for(const match of b.matches){const allowed=await query(pendingResultsSql+' AND v.match=@match',{match:text(match,32)});
+   if(!allowed[0]?.fixture_id){outcomes.push({match,msg:allowed.length?'Thiếu mã trận API-Football.':'Trận không còn chờ kết quả.'});continue;}
+   const fetched=await provider('api-football',`fixtures?id=${allowed[0].fixture_id}`),f=fetched.data.response?.[0];if(!f||!['HT','FT','AET','PEN'].includes(f.fixture?.status?.short)){outcomes.push({match,msg:'Chưa có kết quả hiệp/trận chính thức.'});continue;}
    const patch:Row={};for(const [part,source]of [['h1','halftime'],['ft','fulltime']])if((part==='h1'||['FT','AET','PEN'].includes(f.fixture.status.short))&&f.score?.[source]?.home!=null&&f.score?.[source]?.away!=null){patch[part+'_goal_home']=String(f.score[source].home);patch[part+'_goal_way']=String(f.score[source].away);}
    let statsMessage='';try{
     const stats=await provider('api-football',`fixtures/statistics?fixture=${allowed[0].fixture_id}&half=true`),statValues:Row={};
@@ -92,7 +95,9 @@ export async function webImportOperation(action:string,b:Row,user:User):Promise<
     }
     for(const prefix of ['h1_conner','h1_card','ft_conner','ft_card'])if(statValues[prefix+'_home']!=null&&statValues[prefix+'_way']!=null){patch[prefix+'_home']=String(statValues[prefix+'_home']);patch[prefix+'_way']=String(statValues[prefix+'_way']);}
    }catch{statsMessage=' Chưa lấy được thống kê góc/thẻ; giữ kết quả đã nhập.';}
-   await transaction(async tx=>{await query("SELECT bmt.require_owner('football',@p::jsonb,@actor::integer)",{p:JSON.stringify({match}),actor:user.id},tx);const old=await query('SELECT code,result_home,result_way FROM bmt.bet_match WHERE match=@match FOR UPDATE',{match:text(match,32)},tx);const values:Row={match};for(const [prefix,codes]of [['h1_conner',['01','11']],['ft_conner',['03','13']],['h1_goal',['21','31','41']],['ft_goal',['23','33','43']],['h1_card',['51','61']],['ft_card',['53','63']]] as [string,string[]][]){const row=old.find(r=>codes.includes(r.code));for(const side of ['home','way'])values[prefix+'_'+side]=row?.['result_'+side]??'';}const serve=old.find(r=>r.code==='71');values.serve_result=serve?.result_home!=null&&Number(serve.result_home)===1?'H':serve?.result_home!=null&&Number(serve.result_home)===0?'W':'';await query("SELECT bmt.save_result('football',@p::jsonb,@actor::integer)",{p:JSON.stringify({...values,...patch}),actor:user.id},tx);});outcomes.push({match,msg:'Đã cập nhật kết quả.'+statsMessage});
+   await transaction(async tx=>{const old=await query('SELECT code,result_home,result_way FROM bmt.bet_match WHERE match=@match FOR UPDATE',{match:text(match,32)},tx);const [current]=await query(pendingResultsSql+' AND v.match=@match',{match:text(match,32)},tx);
+    if(!current||current.fixture_id!==allowed[0].fixture_id)throw new HttpError(409,'Trạng thái hoặc mã API của trận đã thay đổi. Vui lòng tải lại.');
+    const values:Row={match};for(const [prefix,codes]of [['h1_conner',['01','11']],['ft_conner',['03','13']],['h1_goal',['21','31','41']],['ft_goal',['23','33','43']],['h1_card',['51','61']],['ft_card',['53','63']]] as [string,string[]][]){const row=old.find(r=>codes.includes(r.code));for(const side of ['home','way'])values[prefix+'_'+side]=row?.['result_'+side]??'';}const serve=old.find(r=>r.code==='71');values.serve_result=serve?.result_home!=null&&Number(serve.result_home)===1?'H':serve?.result_home!=null&&Number(serve.result_home)===0?'W':'';await query("SELECT bmt.save_result('football',@p::jsonb,@actor::integer)",{p:JSON.stringify({...values,...patch}),actor:user.id},tx);});outcomes.push({match,msg:'Đã cập nhật kết quả.'+statsMessage});
   }return {outcomes};
  }
  throw new HttpError(404,'Thao tác lấy từ web không tồn tại.');

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {clearResultsSql} from '../lib/clear-results.ts';
+import {pendingResultsSql} from '../lib/pending-results.ts';
+import {ticketReportSql,ticketPermissions} from '../lib/ticket-permissions.ts';
+import {championResultSql} from '../lib/champion-result.ts';
 test('PostgreSQL migration and business mutations preserve settlement rules',{timeout:60000},async()=>{
  const db=new PGlite();
  try{
@@ -20,6 +23,16 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   const match=created.match;assert.equal(match,'1');
   assert.equal((await db.query<Record<string,any>>('SELECT user_host FROM bmt.bet_match_total WHERE match=$1',[match])).rows[0].user_host,admin);
   await command('save_ticket',{kind:'football',match,details:[{code:'23.O',money:'1000'},{code:'43.H',money:'1000'}]},member);
+  await db.exec('BEGIN');
+  await db.query('INSERT INTO bmt.bet_api_football_fixture(match,fixture_id) VALUES($1,12345)',[match]);
+  assert.equal((await db.query(pendingResultsSql)).rows.length,0);
+  await db.query("UPDATE bmt.bet_match_total SET time=bmt.business_now()-interval '4 hours' WHERE match=$1",[match]);
+  const pending=await db.query<{match:string;fixture_id:number}>(pendingResultsSql);
+  assert.equal(pending.rows[0].match,match);
+  assert.equal(Number(pending.rows[0].fixture_id),12345);
+  await db.query('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:2,ft_goal_way:1}),member]);
+  assert.equal((await db.query(pendingResultsSql)).rows.length,0);
+  await db.exec('ROLLBACK');
   await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),member]);
   const settled=(await db.query<Record<string,any>>('SELECT code,rate_win,money_win,fee FROM bmt.vbet_ticket_settled WHERE user_id=$1',[member])).rows;
   assert.equal(Number(settled.find(r=>r.code==='23')!.money_win),450);
@@ -42,6 +55,15 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   const cp={season:'SEASON',time:base.time,time_lock:base.time,name:'Cup',details:[{team:'HOME',rate:'3'},{team:'AWAY',rate:'4'}]};
   await command('save_champion',cp);
   const champions=(await db.query<{id:number}>('SELECT id FROM bmt.bet_champion ORDER BY id')).rows;
+  const scoreSql=championResultSql.replace('@details','$1').replace('@season','$2').replace('@time','$3').replace('@actor','$4');
+  const scoreParams=[JSON.stringify([{id:champions[0].id,result_win:false}]),cp.season,cp.time,member];
+  assert.equal((await db.query(scoreSql,scoreParams)).rows.length,1);
+  assert.equal((await db.query(scoreSql,[scoreParams[0],'OTHER',cp.time,member])).rows.length,0);
+  await assert.rejects(()=>command('save_champion',{...cp,edit:true},member),{code:'42501'});
+  await db.exec('BEGIN');
+  await command('save_champion',{...cp,time:'2099-02-01T00:00:00',edit:false,user_host:admin},member);
+  assert.deepEqual((await db.query("SELECT DISTINCT user_host FROM bmt.bet_champion WHERE time='2099-02-01'")).rows,[{user_host:member}]);
+  await db.exec('ROLLBACK');
   await command('save_ticket',{kind:'champion',season:'SEASON',time:base.time,details:[{code:String(champions[0].id),money:'1000'}]},member);
   await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['champion',JSON.stringify({...cp,details:[{id:champions[0].id,result_win:true}]}),admin]);
   const champion=(await db.query<Record<string,any>>('SELECT money_win,fee FROM bmt.vbet_ticket_settled WHERE kind=$1',['champion'])).rows[0];assert.equal(Number(champion.money_win),2000);assert.equal(Number(champion.fee),-1000);
@@ -68,6 +90,16 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   assert.equal(String((await db.query<Record<string,any>>("SELECT to_char(bmt.tracking_cutoff(),'YYYY-MM-DD HH24:MI:SS') value")).rows[0].value),'2026-07-20 12:00:00');
   assert.equal(String((await db.query<Record<string,any>>("SELECT to_char(bmt.parse_report_datetime('202611061630'),'YYYY-MM-DD HH24:MI:SS') value")).rows[0].value),'2026-11-06 16:30:00');
   const reports=await db.query<Record<string,any>>('SELECT * FROM bmt.bet_ticket_result($1::jsonb)',[JSON.stringify({user_id:member,type:'0'})]);assert.ok(reports.rows.length>0);
+  const ledger=await db.query<Record<string,any>>(ticketReportSql.replace('@p','$1'),[JSON.stringify({user_id:member,type:'0'})]);
+  assert.equal(ledger.rows.length,reports.rows.length);
+  for(const code of ['23','G1.WIN.H','46']){
+   const entry=ledger.rows.find(r=>r.report.code===code&&r.report.rowBold==='0');
+   assert.ok(entry,code);
+   const row={...entry.report,ticket_host:entry.ticket_host,own_delete:entry.own_delete};
+   assert.equal(row.ticket_host,admin);
+   assert.deepEqual(ticketPermissions(row,{id:admin,admin:false}),{remove:true,settle:true,bulk:false});
+   assert.equal(ticketPermissions(row,{id:member,admin:false}).settle,false);
+  }
   // Payment clearing follows the same owner/admin rule as the ticket list.
   const payment=(await db.query<{id:number}>('INSERT INTO bmt.bet_payment(user_id,user_host,money,datetime) VALUES($1,$2,100,bmt.business_now()) RETURNING id',[member,admin])).rows[0].id;
   const clearPayment=(actor:number)=>db.query('SELECT bmt.ticket_command($1,$2::jsonb,$3)',['clear',JSON.stringify({match:String(payment),code:'00',user_id:member}),actor]);

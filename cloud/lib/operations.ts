@@ -1,7 +1,9 @@
 import 'server-only';
 import {ticketTeamNames} from './ticket-team-names';
 import {copyBettingSql} from './copy-betting';
-import {orderCopyTickets} from './ticket-report-order';
+import {ticketReportSql} from './ticket-permissions';
+import {championResultSql} from './champion-result';
+import {orderCopyTickets,orderTicketReport} from './ticket-report-order';
 import {validDecimal} from './decimal';
 import {odds,gameOdds,scoreFields} from './domain';
 import {completeEsportResults} from './esport-end-game';
@@ -17,7 +19,8 @@ function array(b:Body,key:string,max=200){if(!Array.isArray(b[key])||!b[key].len
 function checkedDate(b:Body,key:string){const value=date(b,key);if(!value)throw new HttpError(400,'Nhập thời gian.');return value;}
 async function ownerPayment(user:User,paymentId:number){if(user.admin)return;if(!(await query('SELECT 1 ok FROM bmt.bet_payment WHERE id=@id AND user_host=@actor',{id:paymentId,actor:user.id})).length)throw new HttpError(403,'Bạn không có quyền sửa dòng này.');}
 async function namedTicketReport(params:Params){
- const rows=await procedure('bet_ticket_result',params);
+ const data=await query(ticketReportSql,{p:JSON.stringify(params)});
+ const rows=orderTicketReport(data.map(({report,ticket_host,own_delete})=>({...report,ticket_host,own_delete})));
  const teams=await query('SELECT team,team_name FROM bmt.bet_team');
  return ticketTeamNames(rows,teams);
 }
@@ -92,16 +95,29 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'match-save':required(b,'season');required(b,'home');required(b,'way');checkedDate(b,'time');return [await command('save_match',b,user.id)];
   case 'esport-save':{required(b,'season');required(b,'home');required(b,'way');checkedDate(b,'match_time');const games=array(b,'games',10);if(games.some((g,i)=>g.game_no!=null&&Number(g.game_no)!==i+1)&&!(await query("SELECT 1 FROM bmt.schema_migration WHERE version='070-explicit-game-numbers.sql'")).length)throw new HttpError(503,'Lưu BO x/Game riêng đang chờ quản trị viên kích hoạt. Các dữ liệu hiện có được giữ nguyên.');return [await command('save_esport',b,user.id)];}
   case 'champion-save':required(b,'season');checkedDate(b,'time');checkedDate(b,'time_lock');array(b,'details',100);return [await command('save_champion',b,user.id)];
-  case 'match-result':case 'esport-result':case 'champion-result':{
-   const kind=action==='match-result'?'football':action==='esport-result'?'esport':'champion';
-   if(kind==='esport')array(b,'games',10);if(kind==='champion'){array(b,'details',100);required(b,'season');checkedDate(b,'time');}else required(b,'match');
+  case 'champion-result':{
+   const details=array(b,'details',100).map(item=>{
+    if(!item||(item.result_win!==null&&typeof item.result_win!=='boolean'))throw new HttpError(400,'Kết quả không hợp lệ.');
+    return {id:id(item.id),result_win:item.result_win};
+   });
+   const season=required(b,'season'),time=checkedDate(b,'time');
+   return transaction(async tx=>{
+    const saved=await query(championResultSql,{season,time,actor:user.id,details:JSON.stringify(details)},tx);
+    if(saved.length!==details.length)throw new HttpError(400,'Không thể cập nhật nhóm chung cuộc. Vui lòng tải lại.');
+    return [{isSuccess:1,msg:'Đã lưu kết quả.'}];
+   });
+  }
+  case 'match-result':case 'esport-result':{
+   const kind=action==='match-result'?'football':'esport';
+   if(kind==='esport')array(b,'games',10);
+   required(b,'match');
    if(kind==='esport'&&b.end_game===true)return transaction(async tx=>{
     const games=await query('SELECT * FROM bmt.bet_esport_game WHERE match_id=@match ORDER BY game_no FOR UPDATE',{match:required(b,'match')},tx),tickets=await query('SELECT DISTINCT code FROM bmt.bet_ticket_esport WHERE match_id=@match',{match:required(b,'match')},tx);
     let completed;try{completed=completeEsportResults(games,b.games as Record<string,any>[],tickets.map(t=>t.code));}catch(e){throw new HttpError(400,(e as Error).message);}
     return (await query('SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data',{kind,p:JSON.stringify({...b,clear:false,games:completed}),actor:user.id},tx)).map(r=>r.data);
    });
    // The list row can contain settlement flags. Only explicit clear actions request a reset.
-   const payload=kind==='champion'?b:{...b,clear:false};
+   const payload={...b,clear:false};
    return(await query('SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data',{kind,p:JSON.stringify(payload),actor:user.id})).map(r=>r.data);
   }
   case 'match-delete':case 'esport-delete':case 'champion-delete':{
