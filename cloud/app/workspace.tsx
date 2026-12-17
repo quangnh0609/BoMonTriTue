@@ -270,14 +270,14 @@ export default function Workspace(){
       const key=clean(row.match||row.match_id);
       if(kind==='football'){
         const details=await api('match-detail',{match:key});
-        const values={...(copy?{}:row),...details[0],match:copy?'':key,edit:!copy,view:result&&!user!.admin&&Number(details[0]?.user_host)!==user!.id};
+        const values={...(copy?{}:row),...details[0],match:copy?'':key,edit:!copy};
         if(copy)delete values.user_host;
         if(result){const scores=await api('match-scores',{match:key});Object.assign(values,scores[0]||{}, {result_fields:(await api('match-result-fields',{match:key})).map((r:Row)=>r.field)});}
         setModal({type:result?'match-result':'match-save',values});
       }else if(kind==='esport'){
         const details=await api('esport-detail',{match:key});
         const info=await api('esport-info',{match:key});
-        setModal({type:result?'esport-result':'esport-save',values:{...(copy?{}:row),...info[0],...(copy?{created_by:undefined,match_id:undefined}:{}),match:copy?'':key,edit:!copy,games:details,view:result&&!user!.admin&&Number(info[0]?.created_by)!==user!.id}});
+        setModal({type:result?'esport-result':'esport-save',values:{...(copy?{}:row),...info[0],...(copy?{created_by:undefined,match_id:undefined}:{}),match:copy?'':key,edit:!copy,games:details}});
       }else{
         const group=rows.filter(r=>r.season===row.season&&r.time===row.time);
         setModal({type:result?'champion-result':'champion-save',values:{...row,edit:!copy,details:group.map(r=>({...r,rate:r.rate_win,id:copy?'':String(r.id)}))}});
@@ -503,10 +503,9 @@ function Editor({modal,catalog,codes,busy,user,onTicketAction,onCancel,onSubmit,
     {type==='catalog-save'&&<><Field name="code" title="Mã" defaultValue={v.code} maxLength={16} required readOnly={!!v.is_used}/><Field name="name" title="Tên" defaultValue={v.name} maxLength={128} required/><label className="field"><span>Trạng thái</span><select name="active" defaultValue={v.is_active?'1':'0'}><option value="1">Đang sử dụng</option><option value="0">Ngừng sử dụng</option></select></label></>}
     {['match-save','esport-save','champion-save'].includes(type)&&<><div className="form-grid">{pick('season',catalog.seasons,'season','season_name')}{field(type==='esport-save'?'match_time':'time','datetime-local')}{type==='champion-save'?field('name'):<>{pick('home',catalog.teams,'team','team_name')}{pick('way',catalog.teams,'team','team_name')}</>}{type==='champion-save'&&field('time_lock','datetime-local')}</div></>}
     {type==='match-save'&&<div className="table-scroll"><table className="odds-editor"><thead><tr><th><button type="button" className="rate-toggle" onClick={()=>setShowRates(!showRates)}>Rate</button></th><th>Hiệp 1</th><th>Cả trận</th></tr></thead><tbody>{['goal_over_under','goal_handicap','euro_home','euro_draw','euro_way','conner_over_under','conner_handicap','card_over_under','card_handicap',...odds.filter(c=>!['goal_over_under','goal_handicap','euro_home','euro_draw','euro_way','conner_over_under','conner_handicap','card_over_under','card_handicap'].includes(c))].map((col,i)=><tr key={col} hidden={i>=9&&!showRates}><td>{({goal_over_under:'Tài bàn',goal_handicap:'Bàn (chủ nhà)',euro_home:'Chủ',euro_draw:'Hòa',euro_way:'Khách',conner_over_under:'Tài góc',conner_handicap:'Góc (chủ nhà)',card_over_under:'Tài thẻ',card_handicap:'Thẻ (chủ nhà)'} as Record<string,string>)[col]||label(col)}</td>{['h1','ft'].map(part=><td key={part}>{col.includes('handicap')||col.includes('over_under')?<LinePicker aria-label={`${part==='h1'?'Hiệp 1':'Cả trận'} · ${label(col)}`} name={`${part}_${col}`} defaultValue={v[`${part}_${col}`]??''}/>:<NumericInput aria-label={`${part==='h1'?'Hiệp 1':'Cả trận'} · ${label(col)}`} name={`${part}_${col}`} step="any" defaultValue={v[`${part}_${col}`]??''}/>}</td>)}</tr>)}</tbody></table></div>}
-    {v.view&&(type==='match-result'||type==='esport-result')&&<fieldset disabled style={{display:'contents'}}>{type==='match-result'?<FootballResultFields values={v}/>:<EsportResultFields values={v}/>}</fieldset>}
-    {!v.view&&type==='match-result'&&<><FootballResultFields values={v}/><button type="button" className="small danger clear-results" disabled={busy} onClick={()=>{if(window.confirm('Xóa toàn bộ kết quả trận này?'))void onSubmit('match-result-clear',v);}}>Xóa kết quả</button></>}
+    {type==='match-result'&&<><FootballResultFields values={v}/>{(user.admin||Number(v.user_host)===user.id)&&<button type="button" className="small danger clear-results" disabled={busy} onClick={()=>{if(window.confirm('Xóa toàn bộ kết quả trận này?'))void onSubmit('match-result-clear',v);}}>Xóa kết quả</button>}</>}
     {type==='esport-save'&&<EsportOddsFields values={v}/>}
-    {!v.view&&type==='esport-result'&&<EsportResultFields values={v}/>}
+    {type==='esport-result'&&<EsportResultFields values={v}/>}
     {type==='champion-save'&&<ChampionFields values={v} teams={catalog.teams}/>}
     {type==='champion-result'&&<ChampionResultFields values={v}/>}
     {type.startsWith('confirm')&&<p>{type==='confirm-clear'?(Number(v.clear)===1?'Bỏ đánh dấu đã thanh toán cho vé này?':'Đánh dấu vé này đã thanh toán?'):type==='confirm-bulk-clear'?'Thanh toán tất cả vé của trận này?':'Xác nhận xóa mục đã chọn?'} <strong>{clean(v.name||v.ticket_name||v.match)}</strong></p>}

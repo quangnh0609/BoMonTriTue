@@ -19,8 +19,8 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   const match=created.match;assert.equal(match,'1');
   assert.equal((await db.query<Record<string,any>>('SELECT user_host FROM bmt.bet_match_total WHERE match=$1',[match])).rows[0].user_host,admin);
   await command('save_ticket',{kind:'football',match,details:[{code:'23.O',money:'1000'},{code:'43.H',money:'1000'}]},member);
-  await assert.rejects(()=>db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),member]));
-  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),admin]);
+  await assert.rejects(()=>db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,clear:true}),member]));
+  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),member]);
   const settled=(await db.query<Record<string,any>>('SELECT code,rate_win,money_win,fee FROM bmt.vbet_ticket_settled WHERE user_id=$1',[member])).rows;
   assert.equal(Number(settled.find(r=>r.code==='23')!.money_win),450);
   assert.equal(Number(settled.find(r=>r.code==='23')!.fee),50);
@@ -30,7 +30,7 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await assert.rejects(()=>command('save_ticket',{kind:'football',match,details:[{code:'BAD',money:'1000'}]},member));
   const e=await command('save_esport',{...base,match_time:base.time,games:[{ou_line:'20.5',win_home_win:'2.5',win_way_win:'2.5'}]});
   await command('save_ticket',{kind:'esport',match:e.match_id,details:[{code:'G1.WIN.H',money:'1000'}]},member);
-  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['esport',JSON.stringify({match:e.match_id,games:[{game_no:1,result_win:'H'}]}),admin]);
+  await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['esport',JSON.stringify({match:e.match_id,games:[{game_no:1,result_win:'H'}]}),member]);
   assert.equal((await db.query<Record<string,any>>('SELECT result_win FROM bmt.bet_esport_game WHERE match_id=$1',[e.match_id])).rows[0].result_win,'home');
   const profit=(await db.query<Record<string,any>>('SELECT money_win FROM bmt.vbet_ticket_settled WHERE kind=$1 AND user_id=$2',['esport',member])).rows[0];assert.equal(Number(profit.money_win),1500);
   await command('save_esport',{...base,match:e.match_id,edit:true,match_time:base.time,games:[{ou_line:'21.5',win_home_win:'2.5'}]});

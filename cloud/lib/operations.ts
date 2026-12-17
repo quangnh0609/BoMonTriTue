@@ -96,7 +96,6 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    const kind=action==='match-result'?'football':action==='esport-result'?'esport':'champion';
    if(kind==='esport')array(b,'games',10);if(kind==='champion'){array(b,'details',100);required(b,'season');checkedDate(b,'time');}else required(b,'match');
    if(kind==='esport'&&b.end_game===true)return transaction(async tx=>{
-    await query("SELECT bmt.require_owner('esport',@p::jsonb,@actor::integer)",{p:JSON.stringify(b),actor:user.id},tx);
     const games=await query('SELECT * FROM bmt.bet_esport_game WHERE match_id=@match ORDER BY game_no FOR UPDATE',{match:required(b,'match')},tx),tickets=await query('SELECT DISTINCT code FROM bmt.bet_ticket_esport WHERE match_id=@match',{match:required(b,'match')},tx);
     let completed;try{completed=completeEsportResults(games,b.games as Record<string,any>[],tickets.map(t=>t.code));}catch(e){throw new HttpError(400,(e as Error).message);}
     return (await query('SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data',{kind,p:JSON.stringify({...b,games:completed}),actor:user.id},tx)).map(r=>r.data);
