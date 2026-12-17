@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
+import {clearResultsSql} from '../lib/clear-results.ts';
 test('PostgreSQL migration and business mutations preserve settlement rules',{timeout:60000},async()=>{
  const db=new PGlite();
  try{
@@ -82,6 +83,21 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   }
   assert.deepEqual((await db.query("SELECT result_home,result_way FROM bmt.bet_match WHERE match=$1 AND code='23'",[match])).rows,[{result_home:null,result_way:null}]);
   assert.deepEqual((await db.query('SELECT result_win FROM bmt.bet_esport_game WHERE match_id=$1',[e.match_id])).rows,[{result_win:null}]);
+  for(const file of ['081-shared-results.sql','082-clear-results.sql']){
+   await db.exec(await readFile('migration/neon/'+file,'utf8'));
+   for(const kind of ['football','esport'] as const){
+    const football=kind==='football';
+    const key:string=football?match:e.match_id;
+    const payload=football?{match:key,ft_goal_home:2,ft_goal_way:1}:{match:key,games:[{game_no:1,result_win:'H'}]};
+    await db.query('SELECT bmt.save_result($1,$2::jsonb,$3)',[kind,JSON.stringify(payload),member]);
+    const sql=clearResultsSql(kind).replaceAll('@actor','$1').replaceAll('@match','$2');
+    const check=football?"SELECT result_home AS score FROM bmt.bet_match WHERE match=$1 AND code='23'":"SELECT result_win AS score FROM bmt.bet_esport_game WHERE match_id=$1 AND game_no=1";
+    assert.deepEqual((await db.query(sql,[-1,key])).rows,[{allowed:false,found:false}]);
+    assert.ok((await db.query<{score:string}>(check,[key])).rows[0].score);
+    assert.deepEqual((await db.query(sql,[member,key])).rows,[{allowed:true,found:true}]);
+    assert.deepEqual((await db.query(check,[key])).rows,[{score:null}]);
+   }
+  }
   await command('change_password',{currentPass:'Fixture!2026',newPass:'Fixture!2026New'},member);
   assert.equal((await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026New'])).rows.length,1);
  }finally{await db.close();}

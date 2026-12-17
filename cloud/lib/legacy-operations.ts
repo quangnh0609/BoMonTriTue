@@ -1,5 +1,6 @@
 import 'server-only';
 import {webImportOperation} from './web-import';
+import {clearResultsSql} from './clear-results';
 import {query,transaction,procedure} from './db';
 import {requireAdmin,type User} from './auth';
 import {HttpError,id,text} from './validation';
@@ -45,7 +46,12 @@ export async function legacyOperation(action:string,b:Body,user:User):Promise<un
   }
   case 'match-result-clear':case 'esport-result-clear':{
    const kind=action==='match-result-clear'?'football':'esport';
-   const match=text(b.match,32);return (await query("SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data",{kind,p:JSON.stringify({match,clear:true}),actor:user.id})).map(r=>r.data);
+   const match=text(b.match,32);
+   if(!match)throw new HttpError(400,'Thiếu mã trận.');
+   const [result]=await query(clearResultsSql(kind),{match,actor:user.id});
+   if(!result.allowed)throw new HttpError(403,'Tài khoản không có quyền cập nhật kết quả.');
+   if(!result.found)throw new HttpError(404,'Không tìm thấy trận hoặc game.');
+   return [{isSuccess:1,msg:'Đã xóa kết quả.'}];
   }
   default:throw new HttpError(404,'Chức năng không tồn tại.');
  }
