@@ -43,8 +43,9 @@ export async function legacyOperation(action:string,b:Body,user:User):Promise<un
     return [{msg:'Đã thanh toán các vé có kết quả trong trận.'}];
    });
   }
-  case 'match-result-clear':{
-   const match=text(b.match,32);return (await query("SELECT bmt.save_result('football',@p::jsonb,@actor::integer) data",{p:JSON.stringify({match,clear:true}),actor:user.id})).map(r=>r.data);
+  case 'match-result-clear':case 'esport-result-clear':{
+   const kind=action==='match-result-clear'?'football':'esport';
+   const match=text(b.match,32);return (await query("SELECT bmt.save_result(@kind,@p::jsonb,@actor::integer) data",{kind,p:JSON.stringify({match,clear:true}),actor:user.id})).map(r=>r.data);
   }
   default:throw new HttpError(404,'Chức năng không tồn tại.');
  }

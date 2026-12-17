@@ -19,7 +19,6 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   const match=created.match;assert.equal(match,'1');
   assert.equal((await db.query<Record<string,any>>('SELECT user_host FROM bmt.bet_match_total WHERE match=$1',[match])).rows[0].user_host,admin);
   await command('save_ticket',{kind:'football',match,details:[{code:'23.O',money:'1000'},{code:'43.H',money:'1000'}]},member);
-  await assert.rejects(()=>db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,clear:true}),member]));
   await db.query<Record<string,any>>('SELECT bmt.save_result($1,$2::jsonb,$3)',['football',JSON.stringify({match,ft_goal_home:'2',ft_goal_way:'1'}),member]);
   const settled=(await db.query<Record<string,any>>('SELECT code,rate_win,money_win,fee FROM bmt.vbet_ticket_settled WHERE user_id=$1',[member])).rows;
   assert.equal(Number(settled.find(r=>r.code==='23')!.money_win),450);
@@ -77,6 +76,12 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await db.query('UPDATE bmt.bet_payment SET user_host=$1,clear=NULL WHERE id=$2',[member,payment]);
   await clearPayment(member);
   assert.equal(String((await db.query<{clear:string}>('SELECT clear FROM bmt.bet_payment WHERE id=$1',[payment])).rows[0].clear),'1');
+  for(const [kind,key] of [['football',match],['esport',e.match_id]]){
+   await db.query('SELECT bmt.save_result($1,$2::jsonb,$3)',[kind,JSON.stringify({match:key,clear:true}),member]);
+   await assert.rejects(()=>db.query('SELECT bmt.delete_match($1,$2::jsonb,$3)',[kind,JSON.stringify({match:key}),member]),{code:'42501'});
+  }
+  assert.deepEqual((await db.query("SELECT result_home,result_way FROM bmt.bet_match WHERE match=$1 AND code='23'",[match])).rows,[{result_home:null,result_way:null}]);
+  assert.deepEqual((await db.query('SELECT result_win FROM bmt.bet_esport_game WHERE match_id=$1',[e.match_id])).rows,[{result_win:null}]);
   await command('change_password',{currentPass:'Fixture!2026',newPass:'Fixture!2026New'},member);
   assert.equal((await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026New'])).rows.length,1);
  }finally{await db.close();}

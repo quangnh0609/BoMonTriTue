@@ -35,7 +35,39 @@ export default function WebImportDialog({mode='matches',catalog,onClose,onDone}:
  {step==='results'&&<><p className="quota">{quotaText}</p><label><input type="checkbox" checked={matches.length>0&&selected.length===matches.length} onChange={e=>setSelected(e.target.checked?matches.map(key):[])}/> Chọn tất cả</label><div className="import-matches">{matches.map(r=><label key={key(r)}><input type="checkbox" checked={selected.includes(key(r))} onChange={()=>toggle(key(r),selected,setSelected)}/><span><b>{webTime(r.kickoff,true)} | {r.league} | {r.home} – {r.away}</b></span></label>)}</div><p className="import-message">{matches.length?`Tìm thấy ${matches.length} trận. Chọn trận để xem trước kèo.${selected.length>20?' Chọn tối đa 20 trận mỗi lần.':''}`:'Không có trận phù hợp trong các ngày đã chọn.'}</p><footer className="dialog-footer"><button className="cancel" onClick={()=>setStep('filter')}>Lọc lại</button><button className="cancel" onClick={onClose}>Đóng</button><button disabled={busy||!selected.length||selected.length>20} onClick={preview}>{`Xem trước kèo (${selected.length})`}</button></footer></>}
  {step==='mapping'&&<><WebCatalogMapping previews={previews} catalog={catalog} mapping={mapping} newCodes={newCodes} setMapping={setMapping} setNewCodes={setNewCodes}/><footer className="dialog-footer"><button className="cancel" disabled={busy} onClick={()=>setStep('preview')}>Quay lại</button><button disabled={busy} onClick={create}>Tiếp tục tạo trận</button></footer></>}
  {step==='preview'&&<><p className="quota">{quotaText}</p>{previews.map(r=><WebOddsPreview key={key(r)} fixture={r} edits={edits} onEdit={(id,field,value)=>setEdits(old=>({...old,[id]:{...old[id],[field]:value}}))}/>)}<footer className="dialog-footer"><button className="cancel" disabled={busy} onClick={()=>setStep('results')}>Chọn lại trận</button><button disabled={busy} onClick={confirmPreview}>Xác nhận tạo các kèo này</button></footer></>}
- {step==='scores'&&<><p className="source-note">Chọn trận Trực tiếp hoặc Chờ kết quả. Chỉ lưu kết quả khi API-Football xác nhận trận đã kết thúc.</p><p className="quota">{quotaText}</p><div className="import-matches">{!busy&&!matches.length&&<p className="empty">Không có trận Trực tiếp hoặc Chờ kết quả.</p>}{matches.map(r=><label key={r.match}><input type="checkbox" checked={selected.includes(r.match)} onChange={()=>toggle(r.match,selected,setSelected)}/><span><b>{r.name}</b><small>{webTime(r.time)} · {r.statusname}</small>{outcomes.filter(o=>o.match===r.match).map((o,i)=><small className="score-outcome" key={i}>{o.msg}</small>)}</span></label>)}</div>{!!outcomes.length&&<p role="status">Đã xử lý {outcomes.length} trận.</p>}<footer className="dialog-footer"><button className="cancel" onClick={()=>setStep('mode')}>Quay lại</button><button disabled={busy||!selected.length||selected.length>100} onClick={()=>run(async()=>{const results=[];for(const match of selected){const r=await legacyApi('web-result-import',{matches:[match]});results.push(...r.outcomes);}setOutcomes(results);setSelected([]);onDone();})}>Lấy và lưu kết quả</button></footer></>}
+ {step==='scores'&&<>
+  <p className="source-note">Chỉ hiển thị các trận Chờ kết quả có liên kết với API-Football.</p>
+  <p className="quota">{quotaText}</p>
+  {!!matches.length&&<button type="button" className="small" disabled={busy}
+    onClick={()=>setSelected(selected.length===matches.length?[]:matches.map(r=>r.match))}>
+    {selected.length===matches.length?'Bỏ chọn tất cả':'Chọn tất cả'} ({selected.length}/{matches.length})
+  </button>}
+  <div className="import-matches">
+   {!busy&&!matches.length&&<p className="empty">Không có trận nào đang chờ kết quả.</p>}
+   {matches.map(r=><label key={r.match}><input type="checkbox" disabled={busy} checked={selected.includes(r.match)} onChange={()=>toggle(r.match,selected,setSelected)}/><span><b>{r.name}</b><small>{webTime(r.time)} · {r.statusname}</small></span></label>)}
+  </div>
+  {!!outcomes.length&&<div role="status">Đã xử lý {outcomes.length} trận.
+    {outcomes.map(o=><div className="score-outcome" key={o.match}>{o.name} · {o.msg}</div>)}
+  </div>}
+  <footer className="dialog-footer"><button className="cancel" disabled={busy} onClick={()=>setStep('mode')}>Quay lại</button>
+   <button disabled={busy||!selected.length} onClick={()=>run(async()=>{
+    setOutcomes([]);
+    try{
+     for(const match of selected){
+      const r=await legacyApi('web-result-import',{matches:[match]});
+      const name=matches.find(m=>m.match===match)?.name;
+      setOutcomes(previous=>[...previous,...r.outcomes.map((o:Row)=>({...o,name}))]);
+      setSelected(previous=>previous.filter(id=>id!==match));
+     }
+    }finally{
+     onDone();
+     const refreshed=await legacyApi('web-result-list');
+     setMatches(refreshed.matches);
+     setSelected(previous=>previous.filter(id=>refreshed.matches.some((m:Row)=>m.match===id)));
+    }
+   })}>Lấy và lưu kết quả</button>
+  </footer>
+ </>}
  {step==='done'&&<><div className="import-outcomes">{outcomes.map((r,i)=><p key={i}><b>{r.name||r.match}</b>: {r.msg}</p>)}</div><footer className="dialog-footer"><button onClick={onClose}>Đóng</button></footer></>}
  </PopupBody></section>{busy&&<div className="web-import-loading" role="status"><div><span className="import-spinner"/>Đang tải dữ liệu… Vui lòng chờ.</div></div>}</div>;
 }
