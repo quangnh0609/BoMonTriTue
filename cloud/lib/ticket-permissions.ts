@@ -1,6 +1,8 @@
 // The report omits ownership. Resolve it from the same records as ticket_command.
 export const ticketReportSql=`
  SELECT r AS report,
+   CASE WHEN r->>'code'='46' THEN 'champion' WHEN e.match_id IS NOT NULL THEN 'esport'
+        WHEN f.match IS NOT NULL THEN 'football' END AS ticket_kind,
    CASE WHEN r->>'code'='00' THEN p.user_host
         WHEN r->>'code'='46' AND r->>'rowBold'='1' THEN
           (SELECT min(g.user_host) FROM bmt.bet_champion g

@@ -16,12 +16,12 @@ try{
  await mkdir('test-results/dark-match',{recursive:true});
  for(const width of [375,1440]){
   await page.setViewportSize({width,height:1000});
-  await page.goto(process.env.UI_TEST_ORIGIN||'http://localhost:3001/matches.aspx');
+  await page.goto(new URL('/matches.aspx',process.env.UI_TEST_ORIGIN||'http://localhost:3001').href);
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   for(const action of ['Thêm trận','Sửa','Sao chép','Kết quả']){
    await page.getByRole('button',{name:action,exact:true}).click();
    const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
-   const cells=dialog.locator(action==='Kết quả'?'.result-grid td:first-child':'.odds-editor tr:nth-child(3) td:first-child');
+   const cells=dialog.locator(action==='Kết quả'?'.result-grid td:first-child':'.odds-editor .euro-row td:first-child');
    await expect(cells.first()).toHaveCSS('background-color','rgb(56, 41, 30)');
    assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth),false);
    if(action!=='Kết quả'){

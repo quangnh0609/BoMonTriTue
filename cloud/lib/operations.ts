@@ -2,6 +2,7 @@ import 'server-only';
 import {ticketTeamNames} from './ticket-team-names';
 import {copyBettingSql} from './copy-betting';
 import {ticketReportSql} from './ticket-permissions';
+import {pendingPlayersSql,settlePlayerSql} from './settle-player';
 import {championResultSql} from './champion-result';
 import {orderCopyTickets,orderTicketReport} from './ticket-report-order';
 import {validDecimal} from './decimal';
@@ -20,7 +21,7 @@ function checkedDate(b:Body,key:string){const value=date(b,key);if(!value)throw 
 async function ownerPayment(user:User,paymentId:number){if(user.admin)return;if(!(await query('SELECT 1 ok FROM bmt.bet_payment WHERE id=@id AND user_host=@actor',{id:paymentId,actor:user.id})).length)throw new HttpError(403,'Bạn không có quyền sửa dòng này.');}
 async function namedTicketReport(params:Params){
  const data=await query(ticketReportSql,{p:JSON.stringify(params)});
- const rows=orderTicketReport(data.map(({report,ticket_host,own_delete})=>({...report,ticket_host,own_delete})));
+ const rows=orderTicketReport(data.map(({report,ticket_host,own_delete,ticket_kind})=>({...report,ticket_host,own_delete,ticket_kind})));
  const teams=await query('SELECT team,team_name FROM bmt.bet_team');
  return ticketTeamNames(rows,teams);
 }
@@ -33,6 +34,19 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
  if(action==='esport-result')for(const game of array(b,'games',10))decimals(game,['result_kill_home','result_kill_way','result_dragon_home','result_dragon_way','result_minute'],3);
  const filters={season:str(b,'season'),team:str(b,'team'),df:date(b,'datefrom'),dt:date(b,'dateto')};
  switch(action){
+  case 'notes':return query('SELECT * FROM bmt.development_note ORDER BY id DESC');
+  case 'note-create':case 'note-edit':case 'note-delete':case 'note-status':{
+   const payload:Body=action==='note-create'?{}:{id:id(b.id),revision:id(b.revision)};
+   if(action==='note-status'){
+    requireAdmin(user);
+    payload.status=required(b,'status');
+   }else if(action!=='note-delete'){
+    payload.content=text(b.content,4000);
+    if(!payload.content)throw new HttpError(400,'Nhập nội dung ghi chú.');
+   }
+   const [note]=await query('SELECT * FROM bmt.change_note(@action,@p::jsonb,@actor::integer)',{action,p:JSON.stringify(payload),actor:user.id});
+   return note;
+  }
   case 'catalog':{
    const canChoose=user.admin||(await query('SELECT 1 ok FROM bmt.bet_match_total WHERE user_host=@id UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE created_by=@id LIMIT 1',{id:user.id})).length>0;
    return {teams:await query('SELECT t.team,t.team_name,t.api_football_name,t.the_odds_api_name,t.is_active,(EXISTS(SELECT 1 FROM bmt.bet_match m WHERE m.home=t.team OR m.way=t.team) OR EXISTS(SELECT 1 FROM bmt.bet_esport_match m WHERE m.home=t.team OR m.way=t.team) OR EXISTS(SELECT 1 FROM bmt.bet_champion c WHERE c.team=t.team)) is_used FROM bmt.bet_team t ORDER BY t.team_name'),seasons:await query('SELECT s.season,s.season_name,s.api_football_name,s.the_odds_api_name,s.is_active,(EXISTS(SELECT 1 FROM bmt.bet_match m WHERE m.season=s.season) OR EXISTS(SELECT 1 FROM bmt.bet_esport_match m WHERE m.season=s.season) OR EXISTS(SELECT 1 FROM bmt.bet_champion c WHERE c.season=s.season)) is_used FROM bmt.bet_season s ORDER BY s.season_name'),users:await query(`SELECT id,name,comment AS "fullName" FROM bmt.userinfo2 WHERE ${canChoose?'user_yn=1':'id=@id'} ORDER BY name`,{id:user.id}),allUsers:await query('SELECT id,name,comment AS "fullName" FROM bmt.userinfo2 WHERE user_yn=1 ORDER BY name')};
@@ -52,11 +66,25 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'champions':return query(`SELECT c.*,s.season_name,t.team_name,coalesce(u.comment,'') host_name,CASE WHEN c.time_lock>=bmt.business_now() THEN 1 ELSE 2 END status FROM bmt.bet_champion c LEFT JOIN bmt.bet_season s ON s.season=c.season LEFT JOIN bmt.bet_team t ON t.team=c.team LEFT JOIN bmt.userinfo2 u ON u.id=c.user_host WHERE (@season='' OR c.season=@season) AND (@team='' OR c.team=@team) AND (@df::timestamp IS NULL OR c.time>=@df::timestamp) AND (@dt::timestamp IS NULL OR c.time<=@dt::timestamp) AND (c.time_lock>=bmt.business_now() OR EXISTS(SELECT 1 FROM bmt.bet_champion c2 JOIN bmt.bet_ticket_champion v ON v.id=c2.id WHERE c2.season=c.season AND c2.time=c.time AND coalesce(v.clear,'0')='0')) ORDER BY status,c.time DESC,c.id`,filters);
   case 'match-tickets':{
    const kind=str(b,'kind'),match=str(b,'match'),season=str(b,'season');
-   return namedTicketReport({user_id:0,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{}),...(kind==='champion'?{isChampion:true,df:checkedDate(b,'time'),dt:checkedDate(b,'time')}:{} )});
+   if(!['football','esport','champion'].includes(kind)||!(kind==='champion'?season:match))throw new HttpError(400,'Thiếu thông tin trận đấu.');
+   return namedTicketReport({user_id:0,match:kind==='champion'?'':match,season:kind==='champion'?season:'',type:'0',clear:'2',result:'2',...(kind==='football'?{exactFootballMatch:true}:kind==='esport'?{exactEsportMatch:true}:{isChampion:true,exactChampionTime:checkedDate(b,'time')})});
+  }
+  case 'ticket-bulk-clear':{
+   const kind=required(b,'kind'),target=id(b.user_id);
+   if(!['all','football','esport','champion'].includes(kind))throw new HttpError(400,'Phạm vi thanh toán không hợp lệ.');
+   const [result]=await query(settlePlayerSql,{
+    kind,target,actor:user.id,match:kind==='football'||kind==='esport'?required(b,'match'):null,
+    season:kind==='champion'?required(b,'season'):null,time:kind==='champion'?checkedDate(b,'time'):null
+   });
+   if(!result.changed)throw new HttpError(409,'Không còn vé có kết quả thuộc quyền thanh toán của bạn. Vui lòng tải lại.');
+   return [{msg:`Đã thanh toán ${result.changed} vé.`}];
   }
   case 'tickets':{
    const target=b.user_id==null?-1:['-1','0'].includes(String(b.user_id))?Number(b.user_id):id(b.user_id);
-   return namedTicketReport({user_id:target,match:str(b,'match'),season:str(b,'season'),type: str(b,'type')==='1'?'1':'0',clear:/^[012]$/.test(str(b,'clear'))?str(b,'clear'):'2',result:/^[012]$/.test(str(b,'result'))?str(b,'result'):'2',df:date(b,'datefrom'),dt:date(b,'dateto')});
+   const rows=await namedTicketReport({user_id:target,match:str(b,'match'),season:str(b,'season'),type: str(b,'type')==='1'?'1':'0',clear:/^[012]$/.test(str(b,'clear'))?str(b,'clear'):'2',result:/^[012]$/.test(str(b,'result'))?str(b,'result'):'2',df:date(b,'datefrom'),dt:date(b,'dateto')});
+   if(b.player_actions!==true||!rows.length)return rows;
+   const pending=new Set((await query(pendingPlayersSql,{actor:user.id})).map(r=>r.user_id));
+   return rows.map(r=>r.rowBold==='1'&&!r.match?{...r,can_settle_player:pending.has(r.user_id)}:r);
   }
   case 'standings':return(await procedure('bet_ticket_result',{user_id:0,type:'1',clear:'2',result:'2'})).map(r=>({...r,name:r.name,rate_of_win:0})).sort((a,b)=>Number(b.money_win)-Number(a.money_win));
   case 'report-matches':return query("SELECT match,name,time,season FROM bmt.vbet_match_total UNION ALL SELECT match_id AS match,coalesce(h.team_name,e.home)||' vs '||coalesce(w.team_name,e.way) AS name,match_time AS time,season FROM bmt.bet_esport_match e LEFT JOIN bmt.bet_team h ON h.team=e.home LEFT JOIN bmt.bet_team w ON w.team=e.way ORDER BY time DESC");
@@ -74,6 +102,12 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
   case 'ticket-codes':
   case 'ticket-save':{
    const bettor=b.user_id==null?user.id:id(b.user_id);
+   if(!['football','esport','champion'].includes(str(b,'kind')))throw new HttpError(400,'Loại vé không hợp lệ.');
+   // save_ticket checks the business clock again on submission, including stale forms.
+   if(action==='ticket-codes'&&b.kind==='football'&&!user.admin){
+    const open=await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND (user_host=@actor OR time>bmt.business_now())',{match:required(b,'match'),actor:user.id});
+    if(!open.length)throw new HttpError(403,'Trận đã diễn ra hoặc không còn nhận cược.');
+   }
    if(bettor!==user.id&&!user.admin){
     const actor=user.id;
     const owned=b.kind==='champion'

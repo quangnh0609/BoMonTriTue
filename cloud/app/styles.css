@@ -1439,7 +1439,11 @@ tbody tr:hover {
 .dialog.match-save .odds-editor th:last-child {
   font-weight:900
 }
-.dialog.match-save .odds-editor tr:nth-child(n+3):nth-child(-n+5) td:first-child {
+.dialog.match-save .odds-editor .rate-row td {
+  background:var(--canvas,#f8fafc);
+  font-size:12px
+}
+.dialog.match-save .odds-editor .euro-row td:first-child {
   background:var(--orange-soft,#fff7ed)
 }
 .settings-panel {
@@ -1851,7 +1855,7 @@ tbody tr:hover {
   .dialog.ticket-list .ticket-ledger:has(.host-total) {overflow-y:auto;overscroll-behavior:contain}
   .dialog.ticket-list thead:has(.host-total) {position:sticky;top:0;z-index:1;background:var(--surface,white)}
   .dialog.ticket-list .host-total {background:var(--subtotal,#f5f5f5)}
-  .dialog.ticket-list .settle-player {display:grid;justify-items:center;gap:2px;margin:auto;padding:3px 0;font-size:11px;white-space:nowrap}
+  .ticket-ledger .ledger-actions .settle-player {display:grid;justify-items:center;gap:2px;margin:auto;padding:3px 0;font-size:11px;white-space:nowrap}
   .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger th {font-size:16px}
   .shell:has(.section-matches) .dialog.ticket-list .ticket-ledger td {font-size:18px}
 }
@@ -1866,8 +1870,12 @@ tbody tr:hover {
 /* Football fixtures: grouped markets instead of a comparison table. */
 .section-matches .match-grid{margin-top:20px;gap:20px}
 .section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:clip;border:1px solid var(--border-card,#dce5ef);box-shadow:0 3px 14px #0f172a08}
-.section-matches .match-card>.actions{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
+.section-matches .match-card>.actions{position:sticky;top:0;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
 .section-matches .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
+@media(max-width:360px) {
+  .section-matches .match-card>.actions {padding:6px 3px;gap:2px}
+  .section-matches .match-card>.actions button {font-size:9px;padding-inline:0}
+}
 .football-info{padding:18px}
 .football-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px}
 .football-season{display:flex;gap:7px;align-items:baseline;color:var(--slate-soft,#64748b);overflow-wrap:anywhere;min-width:0}
@@ -2001,6 +2009,7 @@ tbody tr:hover {
 
 :root[data-theme="dark"] {
   --blue-text:#60a5fa;
+  --orange-text:#fdba74;
   --blue-strong:#93c5fd;
   --green-text:#4ade80;
   --green-bright:#4ade80;
@@ -2015,6 +2024,40 @@ tbody tr:hover {
 .payment-history .payment-row.is-cleared {background:var(--yellow-soft,#ffffe0)}
 :root[data-theme="dark"] {--payment-date:#252b46}
 :root[data-theme="dark"] .payment-history {--red-text:#fca5a5}
+
+.notes-panel {max-width:900px;margin:auto;padding:24px}
+.notes-panel .panel {padding:20px}
+.notes-panel h1 {font-size:20px;margin:0 0 14px}
+.notes-panel small {color:var(--muted-secondary,#64748b);font-size:13px}
+.notes-panel textarea,.notes-panel select {
+  padding:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:8px;
+  background:var(--surface,#fff);font:inherit;color:inherit
+}
+.notes-panel textarea {display:block;width:100%;resize:vertical;line-height:1.5;margin:10px 0}
+.note-tools,.note-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.note-actions {justify-content:flex-end}
+.note-actions .danger {color:var(--red-text,#b91c1c);background:var(--red-soft,#fef2f2)}
+.note-actions .danger:hover {color:white;background:#b91c1c}
+.note-actions .ghost:first-child:not(.danger) {color:var(--blue-strong,#1d4ed8)}
+.note-filters {margin:18px 0 12px}
+.note-item {margin-bottom:12px;overflow-wrap:anywhere}
+.note-content {white-space:pre-wrap;line-height:1.55;margin:14px 0}
+.note-byline {display:grid;gap:5px;min-width:0}
+.notes-panel .note-status {
+  background:var(--soft-gray,#f1f5f9);border:0;border-radius:8px;
+  font-weight:700;padding:8px;font-size:14px
+}
+.notes-panel .note-status[data-state="Tạo mới"] {color:var(--blue-strong,#1d4ed8);background:var(--blue-soft,#eff6ff)}
+.notes-panel .note-status[data-state="Đang xử lý"] {color:var(--orange-text,#92400e);background:var(--orange-soft,#fff7ed)}
+.notes-panel .note-status[data-state="Hoàn thành"] {color:var(--green-text,#166534);background:var(--green-soft,#dcfce7)}
+.notes-panel option {background:var(--surface,#fff);color:var(--text,#1f2937)}
+.ticket-ledger .ledger-total .settle-player {color:white}
+.ticket-ledger .ledger-total .settle-player:hover {background:#0002}
+@media(max-width:767px){
+  .notes-panel {padding:12px}
+  .notes-panel .panel {padding:14px}
+  .note-composer button {width:100%}
+}
 
 @media screen {
   .content:is(.section-tickets,.section-matches,.section-champions,.section-esports,.section-payments) {

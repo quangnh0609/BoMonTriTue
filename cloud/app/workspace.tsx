@@ -5,18 +5,20 @@ import {decimalText} from '../lib/decimal';
 import {betRowStyle,betLabel} from '@/lib/bet-presentation';
 import WebImportDialog from './web-import-dialog';
 import RankingPanel from './ranking-panel';
+import NotesPanel from './notes-panel';
 import {SettingsPanel,TicketLedger,PaymentHistory,PaymentFields} from './legacy-panels';
 import {FootballResultFields,EsportOddsFields,EsportResultFields,ChampionFields,ChampionResultFields,TicketEntryFields} from './legacy-editors';
-import {SearchSelect,LinePicker,NumericInput,LegacyDateInput} from './input-controls';
-import { odds, gameOdds, gameResults, scoreFields, label } from '@/lib/domain';
+import {SearchSelect,NumericInput,LegacyDateInput} from './input-controls';
+import FootballOdds from './football-odds';
+import { gameOdds, gameResults, scoreFields, label } from '@/lib/domain';
 type Row = Record<string, any>;
 type User = {id:number;name:string;fullName:string;admin:boolean;showFee?:boolean};
 type Catalog = {teams:Row[];seasons:Row[];users:Row[];allUsers:Row[]};
 type Modal = {type:string; values:Row};
-const sections=[['home','Trang chủ'],['matches','Trận đấu'],['champions','Kèo chung cuộc'],['esports','Esport'],['tickets','Vé cược'],['copy','Chép bài'],['payments','Phép thuật'],['teams','Đội'],['seasons','Mùa giải'],['settings','Cài đặt']];
-const pagePaths:Record<string,string>={home:'home',matches:'matches',champions:'champions',esports:'esports',tickets:'tickets',copy:'copybetting',payments:'magic',teams:'teams',seasons:'seasons',settings:'settings'};
+const sections=[['home','Trang chủ'],['matches','Trận đấu'],['champions','Kèo chung cuộc'],['esports','Esport'],['tickets','Vé cược'],['copy','Chép bài'],['payments','Phép thuật'],['notes','Ghi chú phát triển'],['teams','Đội'],['seasons','Mùa giải'],['settings','Cài đặt']];
+const pagePaths:Record<string,string>={home:'home',matches:'matches',champions:'champions',esports:'esports',tickets:'tickets',copy:'copybetting',payments:'magic',teams:'teams',seasons:'seasons',notes:'notes',settings:'settings'};
 const sectionFromPath=(path:string)=>Object.keys(pagePaths).find(key=>path.toLowerCase()===`/${pagePaths[key]}.aspx`)||'home';
-const icons:Record<string,string>={home:'house',matches:'futbol',champions:'trophy',esports:'dragon',tickets:'ticket',copy:'copy',payments:'wand-magic-sparkles',teams:'users',seasons:'calendar-days',settings:'gear'};
+const icons:Record<string,string>={home:'house',matches:'futbol',champions:'trophy',esports:'dragon',tickets:'ticket',copy:'copy',payments:'wand-magic-sparkles',teams:'users',seasons:'calendar-days',notes:'note-sticky',settings:'gear'};
 const matchStatuses=['Trực tiếp','Sắp tới','Chờ kết quả','Chưa tất toán','Kết thúc'];
 function Icon({name}:{name:string}){return <i aria-hidden="true" className={`fa-solid fa-${name}`}/>;}
 const money=(v:unknown)=>Math.round(Number(v)||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
@@ -158,7 +160,7 @@ export default function Workspace(){
     try {
       const [cat,data,home]=await Promise.all([
         api('catalog'),
-        ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{user_id:reportUser,match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
+        ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{player_actions:true,user_id:reportUser,match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
         next==='home'?api('standings'):Promise.resolve(null),
       ]);
       if(requestId!==loadId.current)return;setCatalog(cat);
@@ -170,7 +172,7 @@ export default function Workspace(){
   useEffect(()=>{if(user&&section==='tickets')api('report-matches').then(setReportMatches).catch(e=>setError(e.message));},[user,section]);
   useEffect(()=>{
     if(!user)return;
-    if(section==='copy'&&!copySource&&catalog.allUsers.length){
+    if(section==='notes'||(section==='copy'&&!copySource&&catalog.allUsers.length)){
       ++loadId.current;setRows([]);setLoading(false);
       return;
     }
@@ -200,6 +202,7 @@ export default function Workspace(){
     try{
       const result=await api(action,values),message=result?.[0]?.msg||'Đã lưu thành công.';
       setModal(null);
+      if(action==='ticket-bulk-clear'&&section==='tickets')setPage(0);
       if(action==='ticket-save'){
         setNotice('');
         window.alert(message);
@@ -251,7 +254,7 @@ export default function Workspace(){
     if(busy||modal?.type!=='ticket-list')return;
     const actions:Record<string,string>={'confirm-ticket-delete':'ticket-delete','confirm-clear':'ticket-clear','confirm-bulk-clear':'ticket-bulk-clear'};
     const action=actions[type];if(!action)return;
-    if(!window.confirm(type==='confirm-ticket-delete'?'Xóa vé cược này?':type==='confirm-bulk-clear'?`Thanh toán tất cả vé đã có kết quả của ${clean(row.ticket_name||row.name)||"người chơi này"} trong trận này?`:Number(row.clear)===1?'Bỏ đánh dấu đã thanh toán cho vé này?':'Đánh dấu vé này đã thanh toán?'))return;
+    if(!window.confirm(type==='confirm-ticket-delete'?'Xóa vé cược này?':type==='confirm-bulk-clear'?`Thanh toán tất cả vé đã có kết quả của ${clean(row.ticket_name||row.name)||"người chơi này"} ${row.kind==='champion'?'trong kèo chung cuộc này':'trong trận này'}?`:Number(row.clear)===1?'Bỏ đánh dấu đã thanh toán cho vé này?':'Đánh dấu vé này đã thanh toán?'))return;
     const opened=modal;
     setBusy(true);setError('');
     try{
@@ -260,6 +263,7 @@ export default function Workspace(){
       // Reuse unchanged rows so only the affected ticket and totals update.
       const existing=new Map(opened.values.list.map((item:Row)=>[JSON.stringify(item),item]));
       const updated=list.map((item:Row)=>existing.get(JSON.stringify(item))??item);
+      if(action!=='ticket-delete')void load(section,true);
       setModal(current=>current?.type==='ticket-list'&&current.values===opened.values?{...current,values:{...current.values,list:updated}}:current);
     }catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
@@ -294,9 +298,11 @@ export default function Workspace(){
   function rowActions(row:Row){
     const kind=section==='esports'?'esport':section==='champions'?'champion':'football';
     const canManage=user!.admin||Number(row.user_host??row.created_by)===user!.id;
+    const upcoming=Number(row.status)===(kind==='champion'?1:2);
+    const canBet=upcoming?kind==='football':canManage;
     return <div className="actions">
       {isMatch&&<button className="small ticket-view" disabled={busy} onClick={()=>showTickets(row,kind)}><Icon name="ticket"/> Vé cược</button>}
-      {isMatch&&canManage&&Number(row.status)!==(kind==='champion'?1:2)&&<button className="small bet" disabled={busy} onClick={()=>openTicket(row,kind,true)}><Icon name="ticket"/> Cược</button>}
+      {isMatch&&canBet&&<button className="small bet" disabled={busy} onClick={()=>openTicket(row,kind,!upcoming)}><Icon name="ticket"/> Cược</button>}
       {isMatch&&<><button className="small result" disabled={busy} onClick={()=>edit(row,kind,true)}><Icon name="flag-checkered"/> Kết quả</button><button className="small copy-action" disabled={busy} onClick={()=>edit(row,kind,false,true)}><Icon name="copy"/> Sao chép</button></>}
       {isMatch&&canManage&&<><button className="small" disabled={busy} onClick={()=>edit(row,kind)}><Icon name="pen-to-square"/> Sửa</button><button className="small danger" onClick={()=>setModal({type:'confirm-delete',values:{...row,kind,match:clean(row.match||row.match_id)}})}><Icon name="trash"/> Xóa</button></>}
       {['teams','seasons'].includes(section)&&user!.admin&&<button className="small" onClick={()=>setModal({type:'catalog-save',values:{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:row.is_active,is_used:row.is_used,original_code:row.team||row.season}})}>Sửa</button>}
@@ -335,6 +341,7 @@ export default function Workspace(){
   return <div className="shell"><header className="topbar"><div className="breadcrumb"><button className="menu-toggle ghost" aria-label="Mở menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><Icon name="bars"/></button>{section!=='home'&&<><button className="breadcrumb-home ghost" onClick={()=>navigate('home')}><Icon name="house-chimney"/><span>Trang chủ</span></button><span className="separator">/</span></>}<span>{title}</span></div><div className="account"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'} title={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'}><Icon name={darkMode?'sun':'moon'}/><span>{darkMode?'Sáng':'Tối'}</span></button><button className="logout" onClick={logout}>THOÁT</button></div></header><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}<aside className={menuOpen?'open':''}><nav>{sections.filter(([id])=>user.admin||!['teams','seasons'].includes(id)).map(([id,title])=><button key={id} className={`${section===id?'active ':''}${id==='teams'||(!user.admin&&id==='settings')?'nav-bottom':''}`} onClick={()=>navigate(id)}><Icon name={icons[id]}/>{title}</button>)}</nav></aside><main className={`content section-${section}`} aria-busy={loading}>
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
     {section==='home'?<><div className="home-grid"><section className="panel upcoming"><h2>Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><MatchInfo row={row} showMarkets={row.bet_print_type==='match'} action={<button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/></article>)}</div></section><div className="home-right"><RankingPanel rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div><HomeTickets key={user.id} user={user} users={catalog.allUsers} ranking={ranking}/></>:
+    section==='notes'?<NotesPanel user={user}/>:
     section==='copy'?<CopySheet rows={rows} catalog={catalog} user={user} source={copySource} onSource={value=>{setLoading(true);setCopySource(value);}} loading={loading} busy={busy||loading} onSave={save}/>:section==='settings'?<SettingsPanel user={user}/>:<>
     {(isMatch||section==='tickets')&&<section className="filter"><button className="filter-toggle" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}><span><Icon name="filter"/> Bộ lọc</span><Icon name={filterOpen?'chevron-up':'chevron-down'}/></button>{filterOpen&&<form className="filter-body" onSubmit={e=>{e.preventDefault();setFilterOpen(false);void load();}}>
       <div className="filter-grid">
@@ -477,7 +484,6 @@ function Field({name,title,type='text',...props}:{name:string;title?:string;type
 function ResultSelect({name,title,value}:{name:string;title:string;value:unknown}){const dragon=name.endsWith('result_first_dragon_type');return <label className="field"><span>{title}</span><select name={name} defaultValue={clean(value)}><option value="">Chưa có kết quả</option>{(dragon?[['tech','Công nghệ'],['chemtech','Hóa kỹ'],['wind','Gió'],['water','Nước'],['fire','Lửa'],['earth','Đất']]:[['H','Home'],['W','Way']]).map(([code,text])=><option key={code} value={code}>{text}</option>)}</select></label>;}
 
 function Editor({modal,catalog,codes,busy,user,onTicketAction,onCancel,onSubmit,onUser}:{modal:Modal;catalog:Catalog;codes:Row[];busy:boolean;user:User;onTicketAction:(type:string,row:Row)=>void;onCancel:()=>void;onSubmit:(action:string,values:Row)=>Promise<void>;onUser:(id:number)=>Promise<void>}){
-  const [showRates,setShowRates]=useState(false);
   const {type,values:v}=modal;
   function pick(name:string,list:Row[],key:string,title:string){const teamLabel=type==='esport-save'?(name==='home'?'Đội 1':name==='way'?'Đội 2':null):null;return <label className="field" key={name}><span>{teamLabel||label(name)}</span><SearchSelect name={name} title={teamLabel||(name==='season'?'Giải đấu':name==='home'?'Home':'Way')} defaultValue={clean(v[name])} required placeholder={teamLabel||(name==='season'?'Giải đấu':name==='home'?'Home':'Way')} options={list.filter(r=>r.is_active||clean(r[key])===clean(v[name])).map(r=>({value:clean(r[key]),label:clean(r[title])}))}/></label>;}
   function field(name:string,type='text',value?:any){if(type==='datetime-local')return <label className="field" key={name}><span>{label(name)}</span><LegacyDateInput name={name} title={label(name)} defaultValue={value??timeInput(v[name])} dateOnly={modal.type==='champion-save'&&name==='time'} required/></label>;if(name==='serve_result')return <ResultSelect key={name} name={name} title={label(name)} value={v[name]}/>;return <Field key={name} name={name} type={scoreFields.includes(name as typeof scoreFields[number])?'number':type} step={scoreFields.includes(name as typeof scoreFields[number])?'1':'any'} min={scoreFields.includes(name as typeof scoreFields[number])?0:undefined} defaultValue={value??(type==='datetime-local'?timeInput(v[name]):v[name]??'')}/>;}
@@ -502,13 +508,13 @@ function Editor({modal,catalog,codes,busy,user,onTicketAction,onCancel,onSubmit,
   }
   return <form className="popup-form" onSubmit={submit}><div className="popup-fields">
     {type==='password'&&<><Field name="currentPass" title="Mật khẩu hiện tại" type="password" required autoComplete="current-password"/><Field name="newPass" title="Mật khẩu mới" type="password" minLength={8} required autoComplete="new-password"/><Field name="confirmPass" title="Xác nhận lại mật khẩu" type="password" required autoComplete="new-password" onInput={e=>{const field=e.currentTarget;field.setCustomValidity(field.value===(field.form?.elements.namedItem('newPass') as HTMLInputElement)?.value?'':'Mật khẩu xác nhận không khớp.');}}/></>}
-    {type==='ticket-list'&&<>{v.kind!=='football'&&<div className="ticket-list-title">{clean(v.title)}</div>}<TicketLedger footballMatch={v.kind==='football'?v:undefined} busy={busy} rows={v.list} user={user} onAction={onTicketAction}/></>}
+    {type==='ticket-list'&&<>{v.kind!=='football'&&<div className="ticket-list-title">{clean(v.title)}</div>}<TicketLedger event={v} busy={busy} rows={v.list} user={user} onAction={onTicketAction}/></>}
     {type==='copy-save'&&<><p>Chọn các vé cần chép. Các vé được chọn sẽ thay thế vé hiện có của bạn trong cùng trận, theo quy tắc của hệ thống hiện tại.</p>{v.details.map((r:Row,i:number)=><label className="ticket-line" key={i}><input type="checkbox" name={`choose:${i}`} defaultChecked style={{width:18}}/><span>{clean(r.code_name||r.code)}</span><NumericInput name={`amount:${i}`} min="1" step="1" defaultValue={r.money} aria-label={`Tiền vé ${i+1}`}/></label>)}</>}
     {type==='payment-save'&&<PaymentFields values={v} users={catalog.allUsers}/>}
     {type==='ticket'&&<TicketEntryFields key={v.user_id} values={v} codes={codes} users={v.canChooseBettor?catalog.allUsers:[user]} busy={busy} onUser={onUser}/>}
     {type==='catalog-save'&&<><Field name="code" title="Mã" defaultValue={v.code} maxLength={16} required readOnly={!!v.is_used}/><Field name="name" title="Tên" defaultValue={v.name} maxLength={128} required/><label className="field"><span>Trạng thái</span><select name="active" defaultValue={v.is_active?'1':'0'}><option value="1">Đang sử dụng</option><option value="0">Ngừng sử dụng</option></select></label></>}
     {['match-save','esport-save','champion-save'].includes(type)&&<><div className="form-grid">{pick('season',catalog.seasons,'season','season_name')}{field(type==='esport-save'?'match_time':'time','datetime-local')}{type==='champion-save'?field('name'):<>{pick('home',catalog.teams,'team','team_name')}{pick('way',catalog.teams,'team','team_name')}</>}{type==='champion-save'&&field('time_lock','datetime-local')}</div></>}
-    {type==='match-save'&&<div className="table-scroll"><table className="odds-editor"><thead><tr><th><button type="button" className="rate-toggle" onClick={()=>setShowRates(!showRates)}>Rate</button></th><th>Hiệp 1</th><th>Cả trận</th></tr></thead><tbody>{['goal_over_under','goal_handicap','euro_home','euro_draw','euro_way','conner_over_under','conner_handicap','card_over_under','card_handicap',...odds.filter(c=>!['goal_over_under','goal_handicap','euro_home','euro_draw','euro_way','conner_over_under','conner_handicap','card_over_under','card_handicap'].includes(c))].map((col,i)=><tr key={col} hidden={i>=9&&!showRates}><td>{({goal_over_under:'Tài bàn',goal_handicap:'Bàn (chủ nhà)',euro_home:'Chủ',euro_draw:'Hòa',euro_way:'Khách',conner_over_under:'Tài góc',conner_handicap:'Góc (chủ nhà)',card_over_under:'Tài thẻ',card_handicap:'Thẻ (chủ nhà)'} as Record<string,string>)[col]||label(col)}</td>{['h1','ft'].map(part=><td key={part}>{col.includes('handicap')||col.includes('over_under')?<LinePicker aria-label={`${part==='h1'?'Hiệp 1':'Cả trận'} · ${label(col)}`} name={`${part}_${col}`} defaultValue={v[`${part}_${col}`]??''}/>:<NumericInput aria-label={`${part==='h1'?'Hiệp 1':'Cả trận'} · ${label(col)}`} name={`${part}_${col}`} step="any" defaultValue={v[`${part}_${col}`]??''}/>}</td>)}</tr>)}</tbody></table></div>}
+    {type==='match-save'&&<FootballOdds values={v}/>}
     {type==='match-result'&&<FootballResultFields values={v}/>}
     {type==='esport-save'&&<EsportOddsFields values={v}/>}
     {type==='esport-result'&&<EsportResultFields values={v}/>}
@@ -518,7 +524,7 @@ function Editor({modal,catalog,codes,busy,user,onTicketAction,onCancel,onSubmit,
     }}>Xóa kết quả</button>}
     {type==='champion-save'&&<ChampionFields values={v} teams={catalog.teams}/>}
     {type==='champion-result'&&<ChampionResultFields values={v}/>}
-    {type.startsWith('confirm')&&<p>{type==='confirm-clear'?(Number(v.clear)===1?'Bỏ đánh dấu đã thanh toán cho vé này?':'Đánh dấu vé này đã thanh toán?'):type==='confirm-bulk-clear'?'Thanh toán tất cả vé của trận này?':'Xác nhận xóa mục đã chọn?'} <strong>{clean(v.name||v.ticket_name||v.match)}</strong></p>}
+    {type.startsWith('confirm')&&<p>{type==='confirm-clear'?(Number(v.clear)===1?'Bỏ đánh dấu đã thanh toán cho vé này?':'Đánh dấu vé này đã thanh toán?'):type==='confirm-bulk-clear'?(v.kind==='all'?`Thanh toán tất cả vé đã có kết quả của người chơi trên mọi trận trong kỳ theo dõi, kể cả ngoài bộ lọc hiện tại${user.admin?'':' (chỉ những trận bạn làm cái)'}?`:'Thanh toán tất cả vé đã có kết quả của người chơi trong trận này?'):'Xác nhận xóa mục đã chọn?'} <strong>{clean(v.name||v.ticket_name||v.match)}</strong></p>}
     </div>{type==='ticket-list'&&<footer className="dialog-footer"><button type="button" className="cancel" disabled={busy} onClick={onCancel}>Đóng</button>{v.kind!=='football'&&<button type="button" disabled={busy} onClick={()=>window.print()}>In vé</button>}</footer>}
     {v.view&&<footer className="dialog-footer"><button type="button" className="cancel" onClick={onCancel}>Đóng</button>{type==='payment-save'&&(user.admin||Number(v.host_id??v.user_host)===user.id)&&<><button type="button" disabled={busy} onClick={()=>onTicketAction('payment-save',{...v,view:false})}>Sửa</button><button type="button" className="danger" disabled={busy} onClick={()=>onTicketAction('confirm-payment-delete',{...v,view:false})}>Xóa</button>{Number(v.clear)!==1&&<button type="button" disabled={busy} onClick={()=>onTicketAction('confirm-clear',{...v,view:false,match:String(v.id),code:'00',ticket_name:`Phép thuật: ${v.host_name} → ${v.user_name}`})}>Thanh toán</button>}</>}</footer>}
     {type!=='ticket-list'&&!v.view&&<footer className="dialog-footer"><button type="button" className="cancel" disabled={busy} onClick={onCancel}><Icon name="xmark"/> Hủy bỏ</button><button disabled={busy||(type==='ticket'&&!codes.length)}>{busy?'Đang lưu…':type.startsWith('confirm')?'Xác nhận':type==='catalog-save'||type==='payment-save'?'Lưu':type==='esport-result'||type==='champion-result'?'✓ Lưu kết quả':'✓ Lưu lại'}</button></footer>}

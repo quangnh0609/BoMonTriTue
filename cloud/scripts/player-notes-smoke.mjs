@@ -1,0 +1,95 @@
+// Run against next start. Fulfill every API request locally, including all mutations.
+import assert from 'node:assert/strict';
+import {chromium,expect} from '@playwright/test';
+import {mkdir} from 'node:fs/promises';
+
+const origin=process.env.UI_TEST_ORIGIN||'http://127.0.0.1:3001';
+const browser=await chromium.launch({channel:'msedge',headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:900}});
+ page.setDefaultTimeout(6000);
+ const errors=[],requests=[],confirmations=[];
+ const player={id:7,name:'PLAYER',fullName:'Thành viên',admin:false};
+ const admin={id:8,name:'OWNER',fullName:'Quản trị',admin:true};
+ let user=player,note=null,cleared=false;
+ const event={season:'S1',time:'2099-02-01T12:00:00Z',user_host:8,home:'A',way:'B',status:2};
+ const total={user_id:7,rowBold:'1',ticket_name:'Thành viên',match:'',money:100,money_win:90,rowColor:'#ff3333',can_settle_player:true};
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('dialog',async dialog=>{confirmations.push(dialog.message());await dialog.accept();});
+ await page.route('**/api/**',async route=>{
+  if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});
+  const b=route.request().postDataJSON();
+  requests.push(b);
+  let data=[];
+  switch(b.action){
+   case 'catalog':data={teams:[],seasons:[],users:[user],allUsers:[admin,player]};break;
+   case 'matches':data=[{...event,match:'F'},{...event,match:'L',status:1}];break;
+   case 'esports':data=[{...event,match_id:'E',created_by:8,match_time:event.time}];break;
+   case 'champions':data=[{...event,id:1,name:'Cup',team:'A',time_lock:'2099-01-31T12:00:00Z',status:1}];break;
+   case 'ticket-codes':data=[{code:'23.O',code_name:'FT. Tài bàn',money:0}];break;
+   case 'match-tickets':data=[total,{user_id:7,rowBold:'0',ticket_name:'Vé',match:b.match||'000001',code:'23',result_name:'Thắng',clear:Number(cleared),ticket_host:8}];break;
+   case 'tickets':data=cleared?[]:[total];break;
+   case 'ticket-bulk-clear':cleared=true;data=[{msg:'Thành công'}];break;
+   case 'notes':data=note?[note]:[];break;
+   case 'note-create':data=note={content:b.content,id:9,author_id:user.id,author_name:user.fullName,created_at:'2026-12-20T15:05:00Z',status:'Tạo mới',revision:1};break;
+   case 'note-edit':case 'note-status':data=note={...note,content:b.content??note.content,status:b.status??note.status,revision:note.revision+1};break;
+  }
+  return route.fulfill({json:{data}});
+ });
+ const go=async section=>{await page.goto(origin+'/'+section+'.aspx',{waitUntil:'domcontentloaded'});};
+ const button=(area,name)=>area.getByRole('button',{name,exact:true});
+ await go('matches');
+ await expect(page.locator('.match-card')).toHaveCount(2);
+ await expect(page.locator('.status-1 .bet')).toHaveCount(0);
+ await button(page.locator('.status-2'),'Cược').click();
+ await expect(page.locator('.ticket-entry .form-grid input').first()).toHaveValue('Thành viên');
+ assert.equal(requests.find(r=>r.action==='ticket-codes').late,false);
+ await expect(page.locator('.ticket-entry [role=combobox]')).toHaveCount(0);
+ await go('notes');
+ await page.getByLabel('Nội dung ghi chú').fill('Chỉnh lại trường tỷ lệ cho hiệp 1');
+ await button(page,'Thêm ghi chú').click();
+ await expect(page.locator('.note-byline')).toContainText('Thành viên');
+ await expect(page.locator('select.note-status')).toHaveCount(0);
+ await button(page,'Sửa').click();
+ await page.getByLabel('Sửa nội dung').fill('Kiểm tra tỷ lệ đã lưu');
+ await button(page,'Lưu').click();
+ await expect(page.locator('.note-content')).toHaveText('Kiểm tra tỷ lệ đã lưu');
+ user=admin;
+ await go('notes');
+ await page.locator('select.note-status').selectOption('Đang xử lý');
+ await expect(page.locator('.note-status')).toHaveAttribute('data-state','Đang xử lý');
+ await button(page,'Sao chép prompt').click();
+ await expect(page.getByRole('status')).toContainText('Đã sao chép');
+ await mkdir('test-results/player-notes',{recursive:true});
+ await page.setViewportSize({width:375,height:820});
+ await expect.poll(async()=>(await page.locator('aside').boundingBox()).x).toBeLessThan(-220);
+ await page.screenshot({path:'test-results/player-notes/notes.png'});
+ await button(page,'Chuyển sang giao diện tối').click();
+ await page.screenshot({path:'test-results/player-notes/notes-dark.png'});
+ await button(page,'Chuyển sang giao diện sáng').click();
+ const all=page.getByRole('button',{name:'Thanh toán tất cả vé của Thành viên'});
+ for(const [section,kind,match] of [['matches','football','F'],['esports','esport','E'],['champions','champion',undefined],['tickets','all',undefined]]){
+  cleared=false;
+  await go(section);
+  if(section!=='tickets'){
+   const card=section==='matches'?page.locator('.status-2.match-card'):page.locator('.match-card');
+   await button(card,'Vé cược').click();
+  }
+  await expect(all).toBeVisible();
+  await page.screenshot({path:'test-results/player-notes/'+section+'.png'});
+  await all.click();
+  if(section==='tickets'){
+   await expect(page.getByRole('dialog')).toContainText('kể cả ngoài bộ lọc');
+   await button(page.getByRole('dialog'),'Xác nhận').click();
+   await expect(all).toHaveCount(0);
+  }else await expect(all).toBeDisabled();
+  const body=requests.filter(b=>b.action==='ticket-bulk-clear').at(-1);
+  assert.equal(body.user_id,7);
+  assert.equal(body.kind,kind);
+  assert.equal(body.match,match);
+  if(kind==='champion'){assert.equal(body.season,'S1');assert.equal(body.time,event.time);}
+ }
+ assert.equal(confirmations.length,3);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: upcoming football only, note creation, editing, admin status and prompt, four settlement scopes.');
+}finally{await browser.close();}

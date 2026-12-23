@@ -62,6 +62,22 @@ Với gói export ZIP mới nhất, dùng quy trình trong [REFRESH.md](migratio
 
 Các file `migration/neon/*.sql` là migration hiện hành. `database/schema.sql` và `migration/sqlserver/` là snapshot tham chiếu của SQL Server, không dùng chạy trực tiếp trên Neon.
 
+### Cập nhật kèo, vé và ghi chú phát triển
+
+Trước khi chạy bản web mới trên schema Neon hiện có, kiểm tra `BMT_SCHEMA` và kết nối trực tiếp `DIRECT_DATABASE_URL` cùng trỏ đến môi trường đích. Lệnh sau chỉ áp dụng các migration 083–085 trong một transaction và kiểm tra phiên bản đã ghi nhận.
+
+```powershell
+node --env-file=.env.local --env-file=.env.neon.local scripts/apply-neon-business.mjs --match-notes
+```
+
+Migration 083 sửa quy tắc lưu kèo, giữ nguyên dữ liệu lịch sử. Migration 084 lọc vé chung cuộc theo mùa giải và giờ sự kiện. Migration 085 tạo bảng ghi chú và hàm kiểm tra quyền. Nếu web dùng role riêng, cần cấp quyền sử dụng bảng, sequence và hàm mới cho role đó.
+
+Trong **Vé cược**, nút **Tất cả** tại dòng tên người chơi áp dụng trên mọi trận trong kỳ theo dõi, kể cả ngoài bộ lọc hiện tại. Trong popup, nút này chỉ áp dụng cho trận hoặc kèo đang mở. Hệ thống chỉ đánh dấu vé đã có kết quả, chưa thanh toán và thuộc quyền quản lý của tài khoản. Các khoản Phép thuật được giữ nguyên.
+
+Tại `/notes.aspx`, thành viên có thể thêm và đọc ghi chú, sửa hoặc xóa ghi chú của mình khi còn ở trạng thái **Tạo mới**. Admin có thể quản lý mọi ghi chú, sao chép prompt và cập nhật trạng thái thủ công. Thao tác sao chép chỉ ghi vào clipboard.
+
+### Xuất dữ liệu từ SQL Server và tạo schema mới
+
 ```powershell
 # Các lệnh chạy từ thư mục cloud.
 # Export chỉ đọc nguồn, có shared table locks trong thời gian chụp dữ liệu.

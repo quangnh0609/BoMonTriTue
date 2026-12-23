@@ -19,11 +19,12 @@ export function SettingsPanel({user}:{user:{id:number;name:string;admin:boolean}
  </section>;
 }
 
-export function TicketLedger({rows,user,footballMatch,onAction,compact=false,showFee=false,busy=false}:{rows:Row[];footballMatch?:Row;user:{id:number;admin:boolean};onAction?:(action:string,row:Row)=>void;compact?:boolean;showFee?:boolean;busy?:boolean}){
- const canSettle=footballMatch&&(user.admin||Number(footballMatch.user_host)===user.id);
+export function TicketLedger({rows,user,event,onAction,compact=false,showFee=false,busy=false}:{rows:Row[];event?:Row;user:{id:number;admin:boolean};onAction?:(action:string,row:Row)=>void;compact?:boolean;showFee?:boolean;busy?:boolean}){
+ const footballMatch=event?.kind==='football';
+ const canSettle=event&&(user.admin||Number(event.user_host??event.created_by)===user.id);
  const pending=new Set<number>();
  let stake=0,profit=0;
- if(footballMatch)for(const r of rows){
+ if(event)for(const r of rows){
   if(String(r.rowBold)==='1'||!r.code)continue;
   stake+=Number(r.money)||0;
   profit-=Number(r.money_win)||0;
@@ -33,13 +34,16 @@ export function TicketLedger({rows,user,footballMatch,onAction,compact=false,sho
  return <div className="table-scroll ticket-ledger"><table><colgroup>{!compact&&<col className="ticket-action-col"/>}<col/><col className="ticket-money-col"/><col className="ticket-money-col"/>{showFee&&<col className="ticket-money-col ticket-fee-col"/>}</colgroup><thead><tr>{!compact&&<th></th>}<th>{compact?'Cược':'Vé cược'}</th><th>Tiền</th><th>Lãi/Lỗ{showFee&&<small className="ticket-mobile-fee">Phế</small>}</th>{showFee&&<th className="ticket-fee">Phế</th>}</tr>
  {footballMatch&&<tr className="host-total" style={{color:profit>0?'green':profit<0?'red':'fuchsia'}}>
   <td/><td>Cái</td><td className="number">{moneyText(stake)}</td><td className="number">{moneyText(profit)}</td>
- </tr>}</thead><tbody>{rows.map((r,i)=>{const total=String(r.rowBold)==='1',permissions=ticketPermissions(r,user);const bg=/^#[a-f0-9]{6}$/i.test(r.rowColor)?r.rowColor:undefined;const color=/^#[a-f0-9]{6}$/i.test(r.textColor)?r.textColor:undefined;return <tr key={JSON.stringify([r.user_id,r.match,r.code,r.ticket,r.rowBold,r.ticket_name||r.name])} style={{background:bg,color:total?'white':color}} className={total?'ledger-total':''}>{!compact&&<td className="ledger-actions">{footballMatch&&total ? (
-  canSettle&&onAction&&Number(r.user_id)>0&&<button type="button" className="ghost settle-player" disabled={busy||!pending.has(Number(r.user_id))}
-   title="Thanh toán tất cả vé đã có kết quả" aria-label={`Thanh toán tất cả vé của ${cleanText(r.ticket_name||r.name)}`}
-   onClick={()=>onAction('confirm-bulk-clear',{kind:'football',match:footballMatch.match,user_id:r.user_id,ticket_name:r.ticket_name||r.name})}>
+ </tr>}</thead><tbody>{rows.map((r,i)=>{const total=String(r.rowBold)==='1',permissions=ticketPermissions(r,user);const bg=/^#[a-f0-9]{6}$/i.test(r.rowColor)?r.rowColor:undefined;const color=/^#[a-f0-9]{6}$/i.test(r.textColor)?r.textColor:undefined;return <tr key={JSON.stringify([r.user_id,r.match,r.code,r.ticket,r.rowBold,r.ticket_name||r.name])} style={{background:bg,color:total?'white':color}} className={total?'ledger-total':''}>{!compact&&<td className="ledger-actions">{total&&!r.match ? (
+  (event?canSettle:r.can_settle_player)&&onAction&&Number(r.user_id)>0&&<button type="button" className="ghost settle-player" disabled={busy||Boolean(event&&!pending.has(Number(r.user_id)))}
+   title={event?'Thanh toán tất cả vé đã có kết quả trong kèo này':'Thanh toán tất cả vé đã có kết quả trên mọi trận'} aria-label={`Thanh toán tất cả vé của ${cleanText(r.ticket_name||r.name)||'#'+r.user_id}`}
+   onClick={()=>onAction('confirm-bulk-clear',{
+     kind:event?event.kind:'all',match:event?.match||event?.match_id,season:event?.season,time:event?.time,
+     user_id:r.user_id,ticket_name:r.ticket_name||r.name||'#'+r.user_id
+   })}>
    <I name="check-double"/> Tất cả
   </button>
- ):onAction&&<>{permissions.remove&&<button type="button" disabled={busy} className="ghost danger" title="Xóa vé" aria-label={`Xóa vé ${i+1}`} onClick={()=>onAction('confirm-ticket-delete',r)}><I name="trash"/></button>}{permissions.settle&&<button type="button" disabled={busy} className="ghost bet" title={Number(r.clear)===1?'Bỏ thanh toán':'Thanh toán'} aria-label={`${Number(r.clear)===1?'Bỏ thanh toán':'Thanh toán'} vé ${i+1}`} onClick={()=>onAction('confirm-clear',r)}><I name={Number(r.clear)===1?'rotate-left':'check'}/></button>}{permissions.bulk&&<button type="button" disabled={busy} className="ghost bet" title="Thanh toán cả trận" onClick={()=>onAction('confirm-bulk-clear',r)}><I name="check-double"/></button>}</>}</td>}<td className="ticket-description">{betLabel(cleanText(r.ticket_name||r.name))}</td><td className="number" data-label="Tiền">{moneyText(r.money)}</td><td className="number" data-label="Lãi/Lỗ">{moneyText(r.money_win)}{showFee&&<small className="ticket-mobile-fee">Phế: {moneyText(r.fee)}</small>}</td>{showFee&&<td className="number ticket-fee" data-label="Phế">{moneyText(r.fee)}</td>}</tr>;})}</tbody></table>{!rows.length&&<div className="empty">Không có dữ liệu</div>}</div>;
+ ):onAction&&<>{permissions.remove&&<button type="button" disabled={busy} className="ghost danger" title="Xóa vé" aria-label={`Xóa vé ${i+1}`} onClick={()=>onAction('confirm-ticket-delete',r)}><I name="trash"/></button>}{permissions.settle&&<button type="button" disabled={busy} className="ghost bet" title={Number(r.clear)===1?'Bỏ thanh toán':'Thanh toán'} aria-label={`${Number(r.clear)===1?'Bỏ thanh toán':'Thanh toán'} vé ${i+1}`} onClick={()=>onAction('confirm-clear',r)}><I name={Number(r.clear)===1?'rotate-left':'check'}/></button>}{permissions.bulk&&<button type="button" disabled={busy} className="ghost bet" title="Thanh toán cả trận" onClick={()=>onAction('confirm-bulk-clear',{...r,kind:r.ticket_kind})}><I name="check-double"/></button>}</>}</td>}<td className="ticket-description">{betLabel(cleanText(r.ticket_name||r.name))}</td><td className="number" data-label="Tiền">{moneyText(r.money)}</td><td className="number" data-label="Lãi/Lỗ">{moneyText(r.money_win)}{showFee&&<small className="ticket-mobile-fee">Phế: {moneyText(r.fee)}</small>}</td>{showFee&&<td className="number ticket-fee" data-label="Phế">{moneyText(r.fee)}</td>}</tr>;})}</tbody></table>{!rows.length&&<div className="empty">Không có dữ liệu</div>}</div>;
 }
 export function PaymentHistory({rows,user,onEdit,onDelete,onClear}:{rows:Row[];user:{id:number;admin:boolean};onEdit:(r:Row)=>void;onDelete:(r:Row)=>void;onClear:(r:Row)=>void}){
  let previous='';return <div className="table-scroll payment-history"><table><thead><tr><th></th><th>Cái</th><th>Pháp sư</th><th>Tiền</th></tr></thead><tbody>{rows.map((r,i)=>{const group=dateText(r.datetime).slice(0,10),header=previous!==group;previous=group;const can=user.admin||Number(r.host_id??r.user_host)===user.id;return <PaymentRows key={r.id??i} row={r} header={header?group:''} can={can} onEdit={onEdit} onDelete={onDelete} onClear={onClear}/>;})}</tbody></table>{!rows.length&&<div className="empty">Chưa có phép thuật.</div>}</div>;

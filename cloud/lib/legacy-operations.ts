@@ -26,24 +26,6 @@ export async function legacyOperation(action:string,b:Body,user:User):Promise<un
    requireAdmin(user);const kind=text(b.kind,16),code=text(b.code,16);if(!['team','season'].includes(kind))throw new HttpError(400,'Danh mục không hợp lệ.');
    return transaction(async tx=>{await query(`SELECT ${kind} FROM bmt.bet_${kind} WHERE ${kind}=@code FOR UPDATE`,{code},tx);const used=await query(kind==='team'?`SELECT 1 FROM bmt.bet_match WHERE home=@code OR way=@code UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE home=@code OR way=@code UNION ALL SELECT 1 FROM bmt.bet_champion WHERE team=@code LIMIT 1`:`SELECT 1 FROM bmt.bet_match WHERE season=@code UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE season=@code UNION ALL SELECT 1 FROM bmt.bet_champion WHERE season=@code LIMIT 1`,{code},tx);if(used.length)throw new HttpError(400,'Danh mục đã phát sinh dữ liệu, chỉ có thể ẩn.');await query(`DELETE FROM bmt.bet_${kind} WHERE ${kind}=@code`,{code},tx);return [{msg:'Đã xóa danh mục.'}];});
   }
-  case 'ticket-bulk-clear':{
-   const target=b.user_id==null?user.id:id(b.user_id),match=text(b.match,32),champion=String(b.code)==='46';if(!match)throw new HttpError(400,'Chọn trận cần thanh toán.');
-   return transaction(async tx=>{
-    if(b.kind==='football'){
-     if(!user.admin)await query("SELECT bmt.require_owner('football',jsonb_build_object('match',@match::text),@actor::integer)",{match,actor:user.id},tx);
-     await query(`UPDATE bmt.bet_ticket t SET clear='1'
-       WHERE t.user_id=@target AND t.match=@match AND t.clear IS DISTINCT FROM '1'
-       AND EXISTS(SELECT 1 FROM bmt.vbet_ticket_settled r WHERE r.kind='football'
-        AND r.match=t.match AND r.code=t.code AND r.ticket=t.ticket AND r.user_id=t.user_id AND r.result<>'')`,{target,match},tx);
-     return [{msg:'Đã thanh toán các vé có kết quả của người chơi trong trận.'}];
-    }
-    const owner=champion?await query('SELECT 1 FROM bmt.bet_champion WHERE season=@season AND time=@time::timestamp AND user_host=@actor LIMIT 1',{season:text(b.season,16),time:text(b.time,40),actor:user.id},tx):await query('SELECT 1 FROM bmt.bet_match_total WHERE match=@match AND user_host=@actor UNION ALL SELECT 1 FROM bmt.bet_esport_match WHERE match_id=@match AND created_by=@actor',{match,actor:user.id},tx);
-    if(!user.admin&&!owner.length)throw new HttpError(403,'Chỉ nhà cái hoặc quản trị viên được thanh toán.');
-    if(champion)await query("UPDATE bmt.bet_ticket_champion t SET clear='1' FROM bmt.bet_champion c WHERE t.id=c.id AND t.user_id=@target AND c.season=@season AND c.time=@time::timestamp AND c.result_win IS NOT NULL",{target,season:text(b.season,16),time:text(b.time,40)},tx);
-    else{await query("UPDATE bmt.bet_ticket t SET clear='1' WHERE user_id=@target AND match=@match AND EXISTS(SELECT 1 FROM bmt.vbet_ticket_settled r WHERE r.kind='football' AND r.match=t.match AND r.code=t.code AND r.ticket=t.ticket AND r.user_id=@target AND r.result<>'')",{target,match},tx);await query("UPDATE bmt.bet_ticket_esport t SET clear=true WHERE user_id=@target AND match_id=@match AND EXISTS(SELECT 1 FROM bmt.vbet_ticket_settled r WHERE r.kind='esport' AND r.match=t.match_id AND r.code=t.code AND r.user_id=@target AND r.result<>'')",{target,match},tx);}
-    return [{msg:'Đã thanh toán các vé có kết quả trong trận.'}];
-   });
-  }
   case 'match-result-clear':case 'esport-result-clear':{
    const kind=action==='match-result-clear'?'football':'esport';
    const match=text(b.match,32);

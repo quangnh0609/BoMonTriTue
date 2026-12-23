@@ -31,7 +31,8 @@ try{
   await expect(page.locator('.football-odd')).toHaveCount(9);
   await checkMarketColumns(page);
   const buttons=await page.locator('.match-card>.actions button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {y:r.y,width:r.width,overflow:el.scrollWidth>el.clientWidth};}));
-  assert.equal(buttons.length,5);
+  assert.equal(buttons.length,6);
+  await expect(page.locator('.match-card>.actions .bet')).toHaveText('Cược');
   assert.ok(buttons.every(button=>Math.abs(button.y-buttons[0].y)<1&&Math.abs(button.width-buttons[0].width)<1&&!button.overflow));
   assert.ok(await page.locator('.match-card').evaluate(el=>el.querySelector('.actions').getBoundingClientRect().bottom<=el.querySelector('.football-info').getBoundingClientRect().top));
   const colors=await page.locator('.football-info').evaluate(el=>{const selectors=['.football-season','.football-time','.football-teams h3','.football-period h4','.football-market h5','.football-odd dd'];return [getComputedStyle(el).color,...selectors.map(selector=>getComputedStyle(el.querySelector(selector)).color)];});

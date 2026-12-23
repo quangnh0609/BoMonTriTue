@@ -6,6 +6,8 @@ import {clearResultsSql} from '../lib/clear-results.ts';
 import {pendingResultsSql} from '../lib/pending-results.ts';
 import {ticketReportSql,ticketPermissions} from '../lib/ticket-permissions.ts';
 import {championResultSql} from '../lib/champion-result.ts';
+import {pendingPlayersSql,settlePlayerSql} from '../lib/settle-player.ts';
+import {marketFields} from '../lib/web-market-adapter.ts';
 test('PostgreSQL migration and business mutations preserve settlement rules',{timeout:60000},async()=>{
  const db=new PGlite();
  try{
@@ -19,6 +21,26 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   const command=async(fn:string,p:unknown,actor=admin)=>(await db.query<Record<string,any>>(`SELECT bmt.${fn}($1::jsonb,$2::integer) data`,[JSON.stringify(p),actor])).rows[0].data;
   const logged=await db.query<Record<string,any>>('SELECT * FROM bmt.bet_login($1,md5($2))',['MEMBER','Fixture!2026']);assert.equal(logged.rows.length,1);
   const base={season:'SEASON',home:'HOME',way:'AWAY',time:'2099-01-01T12:00:00'};
+  await db.exec('BEGIN');
+  const imported=await command('save_match',{...base,...marketFields([
+   {code:'11',name:'H1 corners',bookmaker:'test',line:0,home:.82,away:.92},
+   {code:'13',name:'FT corners',bookmaker:'test',line:1,home:.83,away:.93},
+   {code:'61',name:'H1 cards',bookmaker:'test',line:-.5,home:.84,away:.94},
+   {code:'63',name:'FT cards',bookmaker:'test',line:.5,home:.85,away:.95},
+   {code:'22',name:'H2 goals',bookmaker:'test',line:1,home:1,away:1}
+  ])});
+  const detail=(await db.query<Record<string,any>>('SELECT * FROM bmt.bet_match_total WHERE match=$1',[imported.match])).rows[0];
+  assert.ok(Object.keys(detail).filter(k=>k.startsWith('h2_')).every(k=>detail[k]===null));
+  assert.equal(Number(detail.ft_conner_home_win),.83);
+  assert.equal(Number(detail.ft_card_way_win),.95);
+  await command('save_match',{...detail,time:base.time,edit:true});
+  assert.deepEqual((await db.query<{code:string}>('SELECT code FROM bmt.bet_match ORDER BY code')).rows.map(r=>r.code),['11','13','61','63','71']);
+  const manual=await command('save_match',{...base,time:'2099-02-02',h1_goal_over_under:0,ft_goal_handicap:0,
+   h1_card_home_win:.9,h1_card_way_win:.9,ft_conner_home_win:.9,ft_conner_way_win:.9});
+  const manualRows=(await db.query<Record<string,any>>('SELECT * FROM bmt.bet_match WHERE match=$1 ORDER BY code',[manual.match])).rows;
+  assert.deepEqual(manualRows.map(r=>r.code),['21','33','71']);
+  assert.deepEqual([manualRows[0].over_win,manualRows[0].under_win,manualRows[1].home_win,manualRows[1].way_win].map(Number),[.9,.9,.9,.9]);
+  await db.exec('ROLLBACK');
   const created=await command('save_match',{...base,ft_goal_over_under:'2.75',ft_goal_over_win:'.9',ft_goal_under_win:'.9',ft_euro_home:'2.5',ft_euro_way:'3',ft_euro_draw:'3'});
   const match=created.match;assert.equal(match,'1');
   assert.equal((await db.query<Record<string,any>>('SELECT user_host FROM bmt.bet_match_total WHERE match=$1',[match])).rows[0].user_host,admin);
@@ -27,6 +49,9 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await db.query('INSERT INTO bmt.bet_api_football_fixture(match,fixture_id) VALUES($1,12345)',[match]);
   assert.equal((await db.query(pendingResultsSql)).rows.length,0);
   await db.query("UPDATE bmt.bet_match_total SET time=bmt.business_now()-interval '4 hours' WHERE match=$1",[match]);
+  await db.exec('SAVEPOINT closed_ticket');
+  await assert.rejects(()=>command('save_ticket',{kind:'football',match,details:[{code:'23.O',money:'2000'}]},member),/đã diễn ra/);
+  await db.exec('ROLLBACK TO closed_ticket');
   const pending=await db.query<{match:string;fixture_id:number}>(pendingResultsSql);
   assert.equal(pending.rows[0].match,match);
   assert.equal(Number(pending.rows[0].fixture_id),12345);
@@ -103,11 +128,65 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   // Payment clearing follows the same owner/admin rule as the ticket list.
   const payment=(await db.query<{id:number}>('INSERT INTO bmt.bet_payment(user_id,user_host,money,datetime) VALUES($1,$2,100,bmt.business_now()) RETURNING id',[member,admin])).rows[0].id;
   const clearPayment=(actor:number)=>db.query('SELECT bmt.ticket_command($1,$2::jsonb,$3)',['clear',JSON.stringify({match:String(payment),code:'00',user_id:member}),actor]);
+  await db.exec('BEGIN');
+  await db.query("UPDATE bmt.bet_champion SET time_lock=time-interval '1 day' WHERE season=$1",[cp.season]);
+  const scope={season:cp.season,isChampion:true,exactChampionTime:base.time};
+  const exact=async(time:string)=>(await db.query<Record<string,any>>(ticketReportSql.replace('@p','$1'),[JSON.stringify({...scope,exactChampionTime:time})])).rows;
+  assert.equal((await exact(base.time)).filter(x=>x.report.code==='46').length,1);
+  assert.equal((await exact('2099-02-01')).filter(x=>x.report.code==='46').length,0);
+  const settle=async(kind:string,key:string|null,actor=admin,time=base.time)=>{
+   const sql=settlePlayerSql.replaceAll('@actor','$1').replaceAll('@target','$2').replaceAll('@kind','$3').replaceAll('@match','$4').replaceAll('@season','$5').replaceAll('@time','$6');
+   return (await db.query<{changed:number}>(sql,[actor,member,kind,key,cp.season,time])).rows[0].changed;
+  };
+  const candidates=async(actor:number)=>(await db.query(pendingPlayersSql.replaceAll('@actor','$1'),[actor])).rows;
+  assert.deepEqual(await candidates(admin),[{user_id:member}]);
+  assert.deepEqual(await candidates(member),[]);
+  assert.equal(await settle('all',null,member),0);
+  assert.equal(await settle('football','other'),0);
+  assert.equal(await settle('champion',null,admin,'2099-02-01'),0);
+  await db.exec('SAVEPOINT before_bulk');
+  assert.equal(await settle('football',match),1);
+  assert.equal(await settle('esport',e.match_id),1);
+  assert.equal(await settle('champion',null),1);
+  assert.equal(await settle('all',null),0);
+  await db.exec('ROLLBACK TO before_bulk');
+  // Keep a second player's winning ticket and the target's unresolved serve untouched.
+  await db.query(`INSERT INTO bmt.bet_ticket(user_id,match,code,ticket,money)
+   VALUES ($1,$3,'23','O',1000), ($2,$3,'71','H',1000)`,[admin,member,match]);
+  await db.query('UPDATE bmt.bet_match_total SET user_host=$1 WHERE match=$2',[member,match]);
+  assert.equal(await settle('all',null,member),1);
+  assert.equal(await settle('all',null),2);
+  assert.deepEqual(await candidates(admin),[{user_id:admin}]);
+  assert.equal((await db.query("SELECT 1 FROM bmt.bet_ticket WHERE (user_id=$1 OR code='71') AND clear='1'",[admin])).rows.length,0);
+  assert.equal((await db.query("SELECT 1 FROM bmt.bet_payment WHERE clear='1'")).rows.length,0);
+  await db.exec('ROLLBACK');
   await assert.rejects(()=>clearPayment(member),/nhà cái|quản trị viên/);
   await clearPayment(admin);
   assert.equal(String((await db.query<{clear:string}>('SELECT clear FROM bmt.bet_payment WHERE id=$1',[payment])).rows[0].clear),'1');
   await db.query('UPDATE bmt.bet_payment SET user_host=$1,clear=NULL WHERE id=$2',[member,payment]);
   await clearPayment(member);
+  const note=async(op:string,p:object,actor=member)=>(await db.query<Record<string,any>>('SELECT * FROM bmt.change_note($1,$2::jsonb,$3)',[op,JSON.stringify(p),actor])).rows[0];
+  let item=await note('note-create',{content:'  Kiểm tra  ',author_id:admin,status:'Hoàn thành'});
+  assert.equal(item.author_id,member);
+  assert.equal(item.author_name,'MEMBER');
+  assert.ok(item.created_at);
+  assert.equal(item.status,'Tạo mới');
+  assert.equal(item.content,'Kiểm tra');
+  const other=await note('note-create',{content:'Nội dung khác'},admin);
+  await assert.rejects(()=>note('note-edit',{...other,content:'Không được sửa'}),{code:'42501'});
+  await assert.rejects(()=>note('note-delete',other),{code:'42501'});
+  await note('note-delete',other,admin);
+  await assert.rejects(()=>note('note-status',{...item,status:'Hủy'}),{code:'42501'});
+  await assert.rejects(()=>note('note-status',{...item,status:'Sai'},admin),{code:'23514'});
+  item=await note('note-edit',{...item,content:'Đã sửa'});
+  await assert.rejects(()=>note('note-delete',{...item,revision:1}),/đã thay đổi/);
+  for(const status of ['Đang xử lý','Hoàn thành','Hủy']){
+   item=await note('note-status',{...item,status},admin);
+   assert.equal(item.status,status);
+   assert.equal(item.content,'Đã sửa');
+   await assert.rejects(()=>note('note-delete',item),{code:'42501'});
+  }
+  await note('note-delete',item,admin);
   assert.equal(String((await db.query<{clear:string}>('SELECT clear FROM bmt.bet_payment WHERE id=$1',[payment])).rows[0].clear),'1');
   for(const [kind,key] of [['football',match],['esport',e.match_id]]){
    await db.query('SELECT bmt.save_result($1,$2::jsonb,$3)',[kind,JSON.stringify({match:key,clear:true}),member]);
