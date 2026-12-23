@@ -60,6 +60,17 @@ try{
  await expect(page.locator('.note-status')).toHaveAttribute('data-state','Đang xử lý');
  await button(page,'Sao chép prompt').click();
  await expect(page.getByRole('status')).toContainText('Đã sao chép');
+ note={...note,revision:6,progress:[
+   {revision:4,stage:'received',label:'B1 · Đã tiếp nhận',at:'2026-12-20T15:06:00Z'},
+   {revision:5,stage:'analysis',label:'B2 · Đang phân tích',at:'2026-12-20T15:07:00Z'},
+   {revision:6,stage:'review',label:'B2 · Chờ chốt phương án',at:'2026-12-20T15:08:00Z'}
+ ]};
+ await page.getByLabel('Nội dung ghi chú').fill('Bản nháp');
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await expect(page.locator('.note-progress summary')).toContainText('Chờ chốt phương án');
+ await expect(page.getByLabel('Nội dung ghi chú')).toHaveValue('Bản nháp');
+ await page.locator('.note-progress summary').click();
+ await expect(page.locator('.note-progress li')).toHaveCount(3);
  await mkdir('test-results/player-notes',{recursive:true});
  await page.setViewportSize({width:375,height:820});
  await expect.poll(async()=>(await page.locator('aside').boundingBox()).x).toBeLessThan(-220);
@@ -67,6 +78,8 @@ try{
  await button(page,'Chuyển sang giao diện tối').click();
  await page.screenshot({path:'test-results/player-notes/notes-dark.png'});
  await button(page,'Chuyển sang giao diện sáng').click();
+ await page.locator('select.note-status').selectOption('Hủy');
+ await expect(page.locator('.note-progress summary')).toContainText('Lịch sử xử lý trước khi cập nhật');
  const all=page.getByRole('button',{name:'Thanh toán tất cả vé của Thành viên'});
  for(const [section,kind,match] of [['matches','football','F'],['esports','esport','E'],['champions','champion',undefined],['tickets','all',undefined]]){
   cleared=false;

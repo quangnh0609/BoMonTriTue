@@ -76,6 +76,17 @@ Trong **Vé cược**, nút **Tất cả** tại dòng tên người chơi áp d
 
 Tại `/notes.aspx`, thành viên có thể thêm và đọc ghi chú, sửa hoặc xóa ghi chú của mình khi còn ở trạng thái **Tạo mới**. Admin có thể quản lý mọi ghi chú, sao chép prompt và cập nhật trạng thái thủ công. Thao tác sao chép chỉ ghi vào clipboard.
 
+### Tiến độ ghi chú trong Codex
+
+[Skill bmt-notes](skills/bmt-notes/SKILL.md) dùng Node 24 và kết nối Neon của checkout `cloud`. Lần triển khai đầu cần có migration 085, sau đó áp dụng riêng 086 và triển khai web. Lệnh kiểm tra chỉ đọc cấu hình và quyền của kết nối.
+
+```powershell
+node --env-file=.env.local --env-file=.env.neon.local scripts/apply-neon-business.mjs --note-progress
+node skills/bmt-notes/scripts/notes.mjs check
+```
+
+Gọi `$bmt-notes` để nhận ghi chú mới hoặc `$bmt-notes #12` để chọn ghi chú. Skill dừng sau đề xuất và sau khi viết mã, kiểm thử. Khi tự triển khai xong, xác nhận với Codex kèm ID hoặc cập nhật trạng thái thủ công. Web hiển thị tiến độ theo giờ Việt Nam và làm mới mỗi 30 giây khi tab đang mở, trừ lúc sửa hoặc lưu.
+
 ### Xuất dữ liệu từ SQL Server và tạo schema mới
 
 ```powershell
