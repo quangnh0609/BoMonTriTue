@@ -28,6 +28,9 @@ test('BMT note intake, approvals, deployment and web edits stay scoped and revis
   assert.equal((await run('list')).notes.length,2);
   await assert.rejects(run('advance received 1@1'),/086/);
   await migrate('086-note-progress');
+  await migrate('087-lock-completed-notes');
+  await assert.rejects(db.query("UPDATE bmt_production.development_note SET status='Tạo mới' WHERE id=4"),{code:'42501'});
+  await assert.rejects(db.query('DELETE FROM bmt_production.development_note WHERE id=4'),{code:'42501'});
   assert.equal((await run('check')).progressAvailable,true);
   await assert.rejects(run('advance received 3@1'),/đã đóng/);
   await assert.rejects(run('advance received 4@1'),/đã đóng/);
@@ -69,6 +72,9 @@ test('BMT note intake, approvals, deployment and web edits stay scoped and revis
   assert.equal(one.status,'Hoàn thành');
   assert.equal(two.status,'Hoàn thành');
   assert.equal(one.author_name,'Test');
+  await assert.rejects(db.query("SELECT * FROM bmt_production.change_note('note-edit',$1::jsonb,1)",
+    [JSON.stringify({id:1,revision:one.revision,content:'Sửa sau khi triển khai'})]),{code:'42501',message:/đã hoàn thành/});
+  assert.deepEqual((await run('list 1')).notes,[one]);
   const [record]=(await db.query<{progress:{stage:string;at:string}[]}>('SELECT progress FROM bmt_production.development_note WHERE id=1')).rows;
   assert.deepEqual(record.progress.map(x=>x.stage),['received','analysis','review','coding','testing','ready','done']);
   assert.ok(record.progress.every(x=>x.at));

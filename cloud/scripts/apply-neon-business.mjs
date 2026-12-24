@@ -4,8 +4,9 @@ import {createHash} from 'node:crypto';
 const onlyResults=process.argv.includes('--shared-results');
 const matchNotes=process.argv.includes('--match-notes');
 const noteProgress=process.argv.includes('--note-progress');
-if([onlyResults,matchNotes,noteProgress].filter(Boolean).length>1)throw new Error('Select one migration group.');
-const selected=noteProgress?['086-note-progress.sql']:onlyResults?['081-shared-results.sql','082-clear-results.sql']:matchNotes?
+const lockCompletedNotes=process.argv.includes('--lock-completed-notes');
+if([onlyResults,matchNotes,noteProgress,lockCompletedNotes].filter(Boolean).length>1)throw new Error('Select one migration group.');
+const selected=lockCompletedNotes?['087-lock-completed-notes.sql']:noteProgress?['086-note-progress.sql']:onlyResults?['081-shared-results.sql','082-clear-results.sql']:matchNotes?
  ['083-football-odds.sql','084-champion-ticket-scope.sql','085-development-notes.sql']:null;
 const schema=process.env.MIGRATION_SCHEMA||(selected?process.env.BMT_SCHEMA:'bmt_trial');
 if((!selected&&!["bmt_trial","bmt"].includes(schema))||!schema||!/^bmt(?:_[a-z0-9_]{1,59})?$/.test(schema)||/^bmt_(archive_|fixture$)/.test(schema))throw new Error('Invalid target schema');

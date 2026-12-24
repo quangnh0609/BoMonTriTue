@@ -40,7 +40,12 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
     let active=true;
     setBusy(true);
     setError('');
-    legacyApi('notes').then(data=>{if(active)setNotes(data);})
+    legacyApi('notes').then((data:Note[])=>{
+      if(!active)return;
+      setNotes(data);
+      // A manual reload may find that someone completed the note being edited.
+      setEdit(current=>current&&data.some(n=>n.id===current.note.id&&n.status!=='Hoàn thành')?current:null);
+    })
       .catch(e=>{if(active)setError(e.message);})
       .finally(()=>{if(active)setBusy(false);});
     return ()=>{active=false;};
@@ -129,13 +134,14 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
     {fallback&&<label>Sao chép prompt thủ công<textarea readOnly value={fallback} onFocus={e=>e.target.select()}/></label>}
     {!visible.length&&!error&&<div className="panel empty">{busy?'Đang tải…':'Chưa có yêu cầu phù hợp.'}</div>}
     {visible.map(note=>{
-      const canEdit=user.admin||(note.author_id===user.id&&note.status==='Tạo mới');
-      const editing=edit?.note.id===note.id;
+      const canChangeStatus=user.admin&&note.status!=='Hoàn thành';
+      const canEdit=canChangeStatus||(note.author_id===user.id&&note.status==='Tạo mới');
+      const editing=canEdit&&edit?.note.id===note.id;
       return <article className="panel note-item" key={note.id}>
         <div className="note-tools">
           <div className="note-byline"><strong>#{note.id} · {note.author_name}</strong>
             <small>{dateText(note.created_at)} (UTC+7)</small></div>
-          {user.admin?<select aria-label={'Trạng thái yêu cầu #'+note.id} className="note-status"
+          {canChangeStatus?<select aria-label={'Trạng thái yêu cầu #'+note.id} className="note-status"
             data-state={note.status} value={note.status} disabled={busy||editing}
             onChange={e=>void change('note-status',note,e.target.value)}>
             {statuses.map(s=><option key={s}>{s}</option>)}

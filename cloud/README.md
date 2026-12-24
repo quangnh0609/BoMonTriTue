@@ -74,7 +74,13 @@ Migration 083 sửa quy tắc lưu kèo, giữ nguyên dữ liệu lịch sử. 
 
 Trong **Vé cược**, nút **Tất cả** tại dòng tên người chơi áp dụng trên mọi trận trong kỳ theo dõi, kể cả ngoài bộ lọc hiện tại. Trong popup, nút này chỉ áp dụng cho trận hoặc kèo đang mở. Hệ thống chỉ đánh dấu vé đã có kết quả, chưa thanh toán và thuộc quyền quản lý của tài khoản. Các khoản Phép thuật được giữ nguyên.
 
-Tại `/notes.aspx`, thành viên có thể thêm và đọc ghi chú, sửa hoặc xóa ghi chú của mình khi còn ở trạng thái **Tạo mới**. Admin có thể quản lý mọi ghi chú, sao chép prompt và cập nhật trạng thái thủ công. Thao tác sao chép chỉ ghi vào clipboard.
+Tại `/notes.aspx`, thành viên có thể thêm và đọc yêu cầu, sửa hoặc xóa yêu cầu của mình khi còn ở trạng thái **Tạo mới**. Quản trị viên có thể sửa, xóa và đổi trạng thái cho đến khi yêu cầu **Hoàn thành**. Từ thời điểm đó, mọi người vẫn xem được nội dung và lịch sử xử lý, quản trị viên vẫn sao chép được prompt.
+
+Migration 087 khóa cả các yêu cầu đã hoàn thành từ trước. Chạy riêng migration này trên schema đã có bảng yêu cầu trước khi triển khai giao diện mới.
+
+```powershell
+node --env-file=.env.local --env-file=.env.neon.local scripts/apply-neon-business.mjs --lock-completed-notes
+```
 
 ### Tiến độ ghi chú trong Codex
 

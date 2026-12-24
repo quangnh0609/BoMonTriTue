@@ -114,6 +114,36 @@ try{
  await button(page,'Chuyển sang giao diện sáng').click();
  await page.locator('select.note-status').selectOption('Hủy');
  await expect(page.locator('.note-progress summary')).toContainText('Lịch sử xử lý trước khi cập nhật');
+ const checkCompleted=async()=>{
+  await expect(page.locator('span.note-status')).toHaveText('Hoàn thành');
+  await expect(page.locator('select.note-status')).toHaveCount(0);
+  await expect(button(page,'Sửa')).toHaveCount(0);
+  await expect(button(page,'Xóa')).toHaveCount(0);
+  await expect(page.getByLabel('Sửa nội dung')).toHaveCount(0);
+  await expect(page.locator('.note-content')).toHaveText('Kiểm tra tỷ lệ đã lưu');
+  await expect(page.locator('.note-progress summary')).toBeVisible();
+  await expect(button(page,'Sao chép prompt')).toHaveCount(user.admin?1:0);
+ };
+ await expect(button(page,'Xóa')).toBeEnabled();
+ const openNote=note;
+ await page.locator('select.note-status').selectOption('Hoàn thành');
+ await checkCompleted();
+ await button(page,'Sao chép prompt').click();
+ await expect(page.getByRole('status')).toHaveText('Đã sao chép prompt cho yêu cầu #9.');
+ await page.screenshot({path:'test-results/player-notes/request-completed.png'});
+ user=player;
+ await go('notes');
+ await checkCompleted();
+ // Another administrator completes the note while this tab has a draft open.
+ user=admin;
+ note=openNote;
+ await page.setViewportSize({width:1366,height:900});
+ await go('notes');
+ await button(page,'Sửa').click();
+ await page.getByLabel('Sửa nội dung').fill('Bản nháp chưa lưu');
+ note={...note,status:'Hoàn thành',revision:note.revision+1};
+ await button(page,'Tải lại').click();
+ await checkCompleted();
  const all=page.getByRole('button',{name:'Thanh toán tất cả vé của Thành viên'});
  for(const [section,kind,match] of [['matches','football','F'],['esports','esport','E'],['champions','champion',undefined],['tickets','all',undefined]]){
   cleared=false;
@@ -138,5 +168,5 @@ try{
  }
  assert.equal(confirmations.length,3);
  assert.deepEqual(errors,[]);
- console.log('PASS: upcoming football only, note creation, editing, admin status and prompt, four settlement scopes.');
+ console.log('PASS: upcoming football only, note creation, editing, completed note lock, admin prompt, four settlement scopes.');
 }finally{await browser.close();}

@@ -180,13 +180,21 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await assert.rejects(()=>note('note-status',{...item,status:'Sai'},admin),{code:'23514'});
   item=await note('note-edit',{...item,content:'Đã sửa'});
   await assert.rejects(()=>note('note-delete',{...item,revision:1}),/đã thay đổi/);
-  for(const status of ['Đang xử lý','Hoàn thành','Hủy']){
+  for(const status of ['Đang xử lý','Hủy','Hoàn thành']){
    item=await note('note-status',{...item,status},admin);
    assert.equal(item.status,status);
    assert.equal(item.content,'Đã sửa');
    await assert.rejects(()=>note('note-delete',item),{code:'42501'});
   }
-  await note('note-delete',item,admin);
+  for(const actor of [admin,member]){
+   await assert.rejects(()=>note('note-edit',{...item,content:'Thay đổi'},actor),{code:'42501'});
+   await assert.rejects(()=>note('note-delete',item,actor),{code:'42501'});
+   for(const status of ['Tạo mới','Đang xử lý','Hủy','Hoàn thành']){
+    await assert.rejects(()=>note('note-status',{...item,status},actor),{code:'42501'});
+   }
+  }
+  await assert.rejects(()=>note('note-edit',{...item,revision:item.revision-1,content:'Bản cũ'},admin),/đã thay đổi/);
+  assert.deepEqual((await db.query('SELECT * FROM bmt.development_note WHERE id=$1',[item.id])).rows,[item]);
   assert.equal(String((await db.query<{clear:string}>('SELECT clear FROM bmt.bet_payment WHERE id=$1',[payment])).rows[0].clear),'1');
   for(const [kind,key] of [['football',match],['esport',e.match_id]]){
    await db.query('SELECT bmt.save_result($1,$2::jsonb,$3)',[kind,JSON.stringify({match:key,clear:true}),member]);
