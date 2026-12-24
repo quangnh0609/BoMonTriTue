@@ -84,6 +84,8 @@ node --env-file=.env.local --env-file=.env.neon.local scripts/apply-neon-busines
 
 ### Tiến độ ghi chú trong Codex
 
+Quản trị viên có thể [cấu hình Codex trên GitHub Actions](docs/note-cloud.md) để phân tích yêu cầu và duyệt viết mã ngay tại `/notes.aspx` khi máy cá nhân tắt. Workflow chạy trong kho riêng tư và trả bản sửa để kiểm tra trước khi phát hành. Khi chưa bật tích hợp, nút **Sao chép prompt** vẫn hoạt động.
+
 [Skill bmt-notes](skills/bmt-notes/SKILL.md) dùng Node 24 và kết nối Neon của checkout `cloud`. Lần triển khai đầu cần có migration 085, sau đó áp dụng riêng 086 và triển khai web. Lệnh kiểm tra chỉ đọc cấu hình và quyền của kết nối.
 
 ```powershell

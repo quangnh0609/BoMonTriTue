@@ -28,8 +28,11 @@ export async function query(sql:string,params:Params={},tx?:PoolClient):Promise<
  const command=sql.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"|@([A-Za-z_][A-Za-z0-9_]*)/g,(match,key)=>{
   if(!key)return match;if(!(key in params))throw new Error('Missing query parameter: '+key);
   if(!indexes.has(key)){values.push(params[key]);indexes.set(key,values.length);}return '$'+indexes.get(key);
- }).replace(/\bbmt\./g,schema+'.');
- const result=await(tx||database()).query(command,values);
+ });
+ return queryParams(command,values,tx);
+}
+export async function queryParams(sql:string,values:unknown[]=[],tx?:PoolClient):Promise<Record<string,any>[]>{
+ const result=await(tx||database()).query(sql.replace(/\bbmt\./g,schema+'.'),values);
  return normalize(result.rows);
 }
 export async function transaction<T>(fn:(tx:PoolClient)=>Promise<T>){

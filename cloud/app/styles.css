@@ -2042,6 +2042,13 @@ tbody tr:hover {
 .note-filters {margin:18px 0 12px}
 .note-item {margin-bottom:12px;overflow-wrap:anywhere}
 .note-content {white-space:pre-wrap;line-height:1.55;margin:14px 0}
+.note-cloud {border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--soft,#f8fafc);font-size:14px}
+.note-cloud a,.note-cloud [data-run] {color:var(--blue-strong,#1d4ed8)}
+.note-cloud [data-run="failed"] {color:var(--red-text,#b91c1c)}
+.note-cloud [data-run="ready"] {color:var(--green-text,#166534)}
+.note-cloud .note-content {max-height:26rem;overflow:auto;line-height:1.65}
+.note-cloud .note-actions {margin-top:12px}
+.note-cloud button {min-height:38px}
 .note-progress {margin:12px 0;padding:10px 12px;background:var(--soft,#f8fafc);border-radius:8px;font-size:14px}
 .note-progress summary {cursor:pointer;font-weight:700;color:var(--blue-strong,#1d4ed8)}
 .note-progress summary small {display:inline-block;margin-left:8px;font-weight:400}

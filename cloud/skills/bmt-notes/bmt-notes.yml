@@ -1,0 +1,166 @@
+name: BMT notes
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Reservation UUID from the BMT website
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  BMT_JOB: ${{ inputs.job }}
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  prepare:
+    if: github.repository == 'quangnh0609/BoMonTriTue-Codex' && github.event.repository.private && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      source: ${{ steps.checkout.outputs.commit }}
+      kind: ${{ steps.claim.outputs.kind }}
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          repository: quangnh0609/BoMonTriTue
+          ref: refs/heads/cloud/vercel-neon
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: claim
+        run: node cloud/skills/bmt-notes/scripts/cloud.mjs start
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bmt-task
+          path: task.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  generate:
+    needs: prepare
+    if: needs.prepare.outputs.source != '' && (needs.prepare.outputs.kind == 'analysis' || needs.prepare.outputs.kind == 'coding')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          repository: quangnh0609/BoMonTriTue
+          ref: ${{ needs.prepare.outputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+        working-directory: cloud
+      - uses: actions/download-artifact@v4
+        with:
+          name: bmt-task
+      - uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          safety-strategy: drop-sudo
+          working-directory: ${{ github.workspace }}/cloud
+          prompt-file: ${{ github.workspace }}/task.txt
+          output-file: ${{ runner.temp }}/response.txt
+          sandbox: ${{ needs.prepare.outputs.kind == 'coding' && 'workspace-write' || 'read-only' }}
+      - name: Collect proposed changes
+        if: needs.prepare.outputs.kind == 'coding'
+        run: |
+          git add --intent-to-add -- cloud
+          git diff --binary --no-ext-diff HEAD -- cloud > "$RUNNER_TEMP/changes.patch"
+          test -s "$RUNNER_TEMP/changes.patch"
+          test "$(wc -c < "$RUNNER_TEMP/changes.patch")" -le 1048576
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bmt-result
+          path: |
+            ${{ runner.temp }}/response.txt
+            ${{ runner.temp }}/changes.patch
+          if-no-files-found: error
+          retention-days: 14
+
+  report:
+    needs: [prepare, generate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          repository: quangnh0609/BoMonTriTue
+          ref: ${{ needs.prepare.outputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bmt-result
+          path: ${{ runner.temp }}/bmt-result
+      - run: node cloud/skills/bmt-notes/scripts/cloud.mjs generated
+
+  verify:
+    needs: [prepare, report]
+    if: needs.prepare.outputs.kind == 'coding'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          repository: quangnh0609/BoMonTriTue
+          ref: ${{ needs.prepare.outputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bmt-result
+          path: ${{ runner.temp }}/bmt-result
+      - run: node cloud/skills/bmt-notes/scripts/verify-patch.mjs
+      - working-directory: cloud
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+  finish:
+    needs: [prepare, generate, report, verify]
+    if: always() && needs.prepare.result != 'skipped' && (needs.report.result != 'success' || needs.prepare.outputs.kind == 'coding')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          repository: quangnh0609/BoMonTriTue
+          ref: ${{ needs.prepare.outputs.source || 'refs/heads/cloud/vercel-neon' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - env:
+          OUTCOME: ${{ needs.verify.result == 'success' && needs.report.result == 'success' && 'passed' || 'failed' }}
+        run: node cloud/skills/bmt-notes/scripts/cloud.mjs "$OUTCOME"
