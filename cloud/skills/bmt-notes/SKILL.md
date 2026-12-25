@@ -11,7 +11,9 @@ Chỉ bắt đầu xử lý khi người dùng kích hoạt skill hoặc yêu c�
 
 ## Chạy từ trang Yêu cầu
 
-Quy trình GitHub Actions tách biệt với lệnh cục bộ. Khi quản trị viên bấm **Chạy Codex**, máy chủ xác thực người dùng và gắn lần chạy với một phiên bản yêu cầu. Nút **Chốt và viết mã** chỉ duyệt phương án vừa hiển thị cho lần chạy cloud tương ứng. Workflow dừng ở bản sửa chờ triển khai. Không dùng kết quả hoặc trạng thái cloud để suy ra người dùng đã cho phép thay đổi mã hay triển khai trong hội thoại cục bộ. Xem [cấu hình cloud](../../docs/note-cloud.md).
+Quản trị viên sao chép prompt rồi dán vào môi trường riêng BoMonTriTue. Nếu có HTTP secret BMT_NOTES_TOKEN, helper tự gọi API của website. Không cần .env.local, mật khẩu Neon hay SESSION_SECRET trong Codex Cloud. Không in biến môi trường. Chạy lệnh từ thư mục cloud. Trên cloud chỉ dùng một ID cho mỗi lệnh. Khi dán prompt, chạy list cho ID trong phần đầu và đối chiếu revision trước khi ghi. Nếu đã thay đổi, dừng và báo người dùng. Nếu đã có mốc analysis thì tiếp tục phân tích và ghi review. Nếu đã có review, chờ chốt hoặc phân tích lại theo yêu cầu.
+
+Ghi từng mốc ngay khi thực hiện, kiểm tra kết quả updated và dùng revision mới cho bước sau. Khi API lỗi, đọc lại trước khi thử tiếp và báo nếu chưa ghi được. Nếu thiếu quyền, chỉ tư vấn dựa trên nội dung đã dán. API giới hạn đến ready. Các bước triển khai và hoàn thành do quản trị viên xác nhận trên web hoặc qua helper cục bộ. Xem [cấu hình cloud](../../docs/note-cloud.md).
 
 ## B1. Tiếp nhận
 
