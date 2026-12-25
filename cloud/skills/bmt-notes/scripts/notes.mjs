@@ -4,37 +4,22 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {parseEnv} from 'node:util';
 
-const gates=new Map([
- ['received',''],['analysis',''],['review',''],['coding','--approved'],
- ['testing',''],['blocked',''],['ready','--tests-passed'],
- ['deploying','--deploy-requested'],['deploy_failed',''],['done','--live-confirmed']
-]);
-class UsageError extends Error {}
-function requireInput(ok,message){
- if(!ok)throw new UsageError(message);
-}
+import {parseArgs,UsageError,requireInput} from './args.mjs';
+import http from 'node:http';
+export {parseArgs};
 
-export function parseArgs(argv){
- const [action,...args]=argv;
- if(action==='check'&&!args.length)return {action};
- if(action==='list'){
-  requireInput(args.every(id=>/^[1-9]\d{0,9}$/.test(id)&&Number(id)<=2147483647),'Dùng list hoặc list 12 15.');
-  return {action,ids:args.map(Number)};
- }
- requireInput(action==='advance','Dùng check, list [ID...] hoặc advance STEP ID@REV ...');
- const stage=args.shift();
- requireInput(gates.has(stage),'Bước xử lý không hợp lệ.');
- const gate=gates.get(stage);
- if(gate)requireInput(args.pop()===gate,'Thiếu xác nhận '+gate);
- requireInput(args.length>0,'Cần chỉ rõ ID@REV cho từng ghi chú.');
- const refs=args.map(ref=>{
-  requireInput(/^[1-9]\d{0,9}@[1-9]\d{0,9}$/.test(ref),'Mỗi ghi chú cần đúng ID@REV.');
-  const [id,revision]=ref.split('@').map(Number);
-  requireInput(id<=2147483647&&revision<=2147483647,'ID hoặc phiên bản không hợp lệ.');
-  return {id,revision};
- }).sort((a,b)=>a.id-b.id);
- requireInput(new Set(refs.map(r=>r.id)).size===refs.length,'ID bị lặp.');
- return {action,stage,refs};
+// Codex Cloud substitutes the HTTP secret only at the approved HTTPS host.
+export async function remoteNotes(args,token,send=fetch){
+ const command=parseArgs(args);
+ requireInput(command.action==='check'||command.ids?.length===1||command.refs?.length===1,'Codex Cloud cần đúng một mã yêu cầu.');
+ const res=await send('https://bo-mon-tri-tue.vercel.app/api/note-progress',{
+  method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+  headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+  body:JSON.stringify(args)
+ });
+ requireInput(res.ok,res.status===409?'Yêu cầu đã thay đổi, đã đóng hoặc không thể chuyển bước. Hãy đọc lại.':
+  'Không xác nhận được tiến độ qua website (HTTP '+res.status+'). Đọc lại trước khi thử tiếp.');
+ return res.json();
 }
 
 export async function execute(db,request){
@@ -77,6 +62,11 @@ async function main(){
  const request=parseArgs(process.argv.slice(2));
  const manifest=resolve('package.json');
  requireInput(JSON.parse(await readFile(manifest,'utf8')).name==='bomontritue-cloud','Chạy trong thư mục BoMonTriTue/Program/cloud.');
+ if(process.env.BMT_NOTES_TOKEN){
+  if(process.env.HTTPS_PROXY||process.env.https_proxy)http.setGlobalProxyFromEnv?.();
+  console.log(JSON.stringify(await remoteNotes(process.argv.slice(2),process.env.BMT_NOTES_TOKEN),null,2));
+  return;
+ }
  const env=parseEnv(await readFile('.env.local','utf8'));
  requireInput(env.BMT_SCHEMA==='bmt_production','Cần kiểm tra BMT_SCHEMA trong .env.local.');
  const url=new URL(env.DATABASE_URL);

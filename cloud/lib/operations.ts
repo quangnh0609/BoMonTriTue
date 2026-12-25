@@ -11,7 +11,6 @@ import {completeEsportResults} from './esport-end-game';
 import {legacyOperation} from './legacy-operations';
 import {query,command,transaction,procedure,type Params} from './db';
 import {requireAdmin,type User} from './auth';
-import {listNotes,startCloud} from './note-cloud';
 import {HttpError,id,text,ticketXml} from './validation';
 type Body=Record<string,unknown>;
 const str=(b:Body,key:string)=>b[key]==null?'':text(b[key],4000);
@@ -35,11 +34,7 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
  if(action==='esport-result')for(const game of array(b,'games',10))decimals(game,['result_kill_home','result_kill_way','result_dragon_home','result_dragon_way','result_minute'],3);
  const filters={season:str(b,'season'),team:str(b,'team'),df:date(b,'datefrom'),dt:date(b,'dateto')};
  switch(action){
-  case 'notes':return listNotes(user.admin);
-  case 'note-cloud':{
-   requireAdmin(user);
-   return startCloud(user.id,b);
-  }
+  case 'notes':return query('SELECT * FROM bmt.development_note ORDER BY id DESC');
   case 'note-create':case 'note-edit':case 'note-delete':case 'note-status':{
    const payload:Body=action==='note-create'?{}:{id:id(b.id),revision:id(b.revision)};
    if(action==='note-status'){
