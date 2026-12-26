@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Thanh tài khoản Cloud
+
+`cloud/app/workspace.tsx` và `cloud/app/styles.css` hiển thị họ tên cạnh nút giao diện, dùng tên đăng nhập khi thiếu họ tên. Đã đạt typecheck, 35 kiểm thử, build và kiểm thử Chromium với dữ liệu giả lập ở 320 và 1280 px (`cloud/scripts/theme-refresh-smoke.mjs`). Chờ triển khai, không cần migration.
+
 ## Tiến độ Yêu cầu qua Codex Cloud
 
 Trên nhánh `cloud/vercel-neon`, bản `568a837` đã bỏ các nút gửi GitHub Actions và đường gọi cũ. Bản `d2d75d8` cập nhật [quy trình](../cloud/docs/note-cloud.md) và [skill](../cloud/skills/bmt-notes/SKILL.md). Quản trị viên sao chép prompt từ [trang Yêu cầu](../cloud/app/notes-panel.tsx) để dán vào Codex Cloud.

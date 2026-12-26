@@ -80,7 +80,14 @@ a {
   box-shadow:0 1px 2px #0000000d;
   z-index:50
 }
+.breadcrumb>span:last-child {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
 .breadcrumb {
+  min-width:0;
+  margin-right:8px;
   display:flex;
   align-items:center;
   font-weight:700;
@@ -99,12 +106,17 @@ a {
   margin:0 12px
 }
 .account {
+  flex-shrink:0;
   display:flex;
   align-items:center;
   gap:16px
 }
 .account>span {
-  color:#9ca3af;
+  max-width:min(25vw,320px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--muted,#4b5563);
   font-style:italic;
   font-size:14px
 }
@@ -895,12 +907,6 @@ tbody tr:hover {
   }
   .topbar {
     padding:0 12px
-  }
-  .account>span {
-    max-width:130px;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap
   }
   .ticket-line input {
     width:100px

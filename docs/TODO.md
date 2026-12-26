@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Khi được phép, triển khai thanh tài khoản Cloud và kiểm tra họ tên, đổi giao diện, đăng xuất trên bản thật.
+
 ## Xác nhận trên điện thoại
 
 - [ ] Người dùng tự mở tác vụ Cloud mới trong môi trường BoMonTriTue và yêu cầu chạy `node skills/bmt-notes/scripts/notes.mjs check` từ thư mục `cloud`. Kết quả mong đợi là `progressAvailable: true`. Không tự gửi tác vụ thay người dùng.
