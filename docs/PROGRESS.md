@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Cài đặt #5
+
+Đã bỏ đoạn hướng dẫn trong `cloud/app/legacy-panels.tsx`. Typecheck, kiểm thử, build và kiểm tra bố cục Chromium ở 390 và 1280 px đều đạt. Không cần migration.
+
 ## Tiến độ Yêu cầu qua Codex Cloud
 
 Trên nhánh `cloud/vercel-neon`, bản `568a837` đã bỏ các nút gửi GitHub Actions và đường gọi cũ. Bản `d2d75d8` cập nhật [quy trình](../cloud/docs/note-cloud.md) và [skill](../cloud/skills/bmt-notes/SKILL.md). Quản trị viên sao chép prompt từ [trang Yêu cầu](../cloud/app/notes-panel.tsx) để dán vào Codex Cloud.

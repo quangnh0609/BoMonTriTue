@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] #5 kiểm tra mục mốc theo dõi trong Cài đặt sau khi Vercel cập nhật Production.
+
 ## Xác nhận trên điện thoại
 
 - [ ] Người dùng tự mở tác vụ Cloud mới trong môi trường BoMonTriTue và yêu cầu chạy `node skills/bmt-notes/scripts/notes.mjs check` từ thư mục `cloud`. Kết quả mong đợi là `progressAvailable: true`. Không tự gửi tác vụ thay người dùng.
