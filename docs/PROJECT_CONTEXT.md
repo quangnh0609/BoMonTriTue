@@ -5,6 +5,8 @@
 - [cloud/](../cloud/README.md) chứa ứng dụng Next.js và tài liệu chuyển dữ liệu sang PostgreSQL.
 - [iis/](../iis/README.md) chứa bản ASP.NET Web Forms dùng SQL Server để đối chiếu nghiệp vụ và giao diện.
 
+- [Yêu cầu và tiến độ](../cloud/docs/note-cloud.md) hỗ trợ xử lý từ Codex Cloud trên điện thoại. Mã nguồn và hướng dẫn nằm trong repo. Khóa HTTP thuộc môi trường riêng của người dùng.
+
 ## Chuyển thiết bị
 
 1. Ở máy gửi, kiểm tra thay đổi và [tiến độ](PROGRESS.md), commit cùng mã rồi push lên nhánh đã chọn. Ghi lại mã commit bằng `git rev-parse --short HEAD`.
