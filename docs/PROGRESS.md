@@ -14,3 +14,5 @@ Xem [việc tiếp theo](TODO.md).
 BMT #3 đã ẩn menu Yêu cầu và biểu mẫu tạo mới với thành viên trong cloud/app/workspace.tsx và notes-panel.tsx. Giữ quyền xem qua liên kết cũ. cloud/lib/operations.ts và migration 090 kiểm tra quyền tạo mới.
 
 Build, typecheck, kiểm thử PostgreSQL và giao diện Chromium với API giả lập đều đạt. npm test đạt 13/14 tệp trong sandbox. Tệp note-cloud.test.ts đạt khi chạy riêng ngoài sandbox do Git bị chặn. Chưa chạy migration thật hoặc triển khai.
+
+- Đã cập nhật cloud/skills/bmt-notes, cloud/README.md và cloud/docs/note-cloud.md cho quy trình chốt một lần. Đã rà soát hướng dẫn, chưa chạy triển khai thật.

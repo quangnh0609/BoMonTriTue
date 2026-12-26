@@ -1,6 +1,6 @@
 ---
 name: bmt-notes
-description: "Xử lý Ghi chú phát triển của Bộ Môn Trí Tuệ khi người dùng gọi $bmt-notes hoặc yêu cầu xử lý ghi chú trên web. Đọc Neon, phân tích, chờ chốt, viết và kiểm thử mã đã duyệt, theo dõi đến khi triển khai."
+description: "Xử lý Ghi chú phát triển của Bộ Môn Trí Tuệ khi người dùng gọi $bmt-notes hoặc yêu cầu xử lý ghi chú trên web. Đọc Neon, phân tích, chờ chốt một lần rồi tự viết mã, kiểm thử, triển khai và xác minh."
 ---
 
 # Ghi chú phát triển Bộ Môn Trí Tuệ
@@ -13,7 +13,7 @@ Chỉ bắt đầu xử lý khi người dùng kích hoạt skill hoặc yêu c�
 
 Quản trị viên sao chép prompt rồi dán vào môi trường riêng BoMonTriTue. Nếu có HTTP secret BMT_NOTES_TOKEN, helper tự gọi API của website. Không cần .env.local, mật khẩu Neon hay SESSION_SECRET trong Codex Cloud. Không in biến môi trường. Chạy lệnh từ thư mục cloud. Trên cloud chỉ dùng một ID cho mỗi lệnh. Khi dán prompt, chạy list cho ID trong phần đầu và đối chiếu revision trước khi ghi. Nếu đã thay đổi, dừng và báo người dùng. Nếu đã có mốc analysis thì tiếp tục phân tích và ghi review. Nếu đã có review, chờ chốt hoặc phân tích lại theo yêu cầu.
 
-Ghi từng mốc ngay khi thực hiện, kiểm tra kết quả updated và dùng revision mới cho bước sau. Khi API lỗi, đọc lại trước khi thử tiếp và báo nếu chưa ghi được. Nếu thiếu quyền, chỉ tư vấn dựa trên nội dung đã dán. API giới hạn đến ready. Các bước triển khai và hoàn thành do quản trị viên xác nhận trên web hoặc qua helper cục bộ. Xem [cấu hình cloud](../../docs/note-cloud.md).
+Ghi từng mốc ngay khi thực hiện, kiểm tra kết quả updated và dùng revision mới cho bước sau. Khi API lỗi, đọc lại trước khi thử tiếp và báo nếu chưa ghi được. Nếu thiếu quyền, chỉ tư vấn dựa trên nội dung đã dán. API giới hạn đến ready. Các mốc sau ready chỉ ghi qua helper cục bộ có quyền hoặc do quản trị viên cập nhật trên web. Phân biệt quyền ghi tiến độ với quyền triển khai. Xem [cấu hình cloud](../../docs/note-cloud.md).
 
 ## B1. Tiếp nhận
 
@@ -31,6 +31,8 @@ node skills/bmt-notes/scripts/notes.mjs advance received 12@1 15@2
 
 Chuyển sang `analysis`. Đọc AGENTS.md, kiểm tra mã nguồn, luồng dữ liệu và kiểm thử liên quan ở chế độ đọc. Với từng #ID, nêu vấn đề, phương án khuyến nghị, lựa chọn khác nếu có khác biệt đáng kể, tác động tới quyền, dữ liệu, các phụ thuộc và tiêu chí nghiệm thu. Nêu điểm cần quyết định.
 
+Trước khi xin chốt, nêu rõ nhánh, môi trường đích, migration nếu có và thông báo rằng chốt phương án đồng thời cho phép tự viết mã, kiểm thử, commit, push và triển khai sau khi kiểm thử đạt. Nêu rõ nếu push sẽ kích hoạt Production. Chỉ áp dụng cho ID, phương án và đợt đã nêu. Người dùng có thể giới hạn phạm vi, ví dụ “Chốt #12 A, chỉ sửa và kiểm thử”.
+
 Ghi `review` cho các mục đã phân tích. Trả danh sách kèm #ID, phiên bản vừa lưu và cách chốt, ví dụ “Chốt #12 phương án A, #15 để sau”. **Kết thúc lượt và chờ.** Không tạo file hay thay đổi dự án trước khi chốt. Nếu cần phân tích lại, dùng `analysis` rồi `review`. Câu hỏi và im lặng không phải xác nhận.
 
 ## B3. Viết mã theo phương án đã chốt
@@ -39,12 +41,14 @@ Ghi `review` cho các mục đã phân tích. Trả danh sách kèm #ID, phiên 
 
 Đọc guide Next.js cài trong dự án trước khi sửa mã. Thực hiện và bổ sung kiểm thử theo phạm vi đã duyệt. Khi kiểm thử ghi `testing`, chạy các kiểm tra phù hợp, gồm `npm run typecheck`, `npm test`, `npm run build` khi sửa app, và kiểm tra giao diện khi liên quan. Dùng dữ liệu giả lập hoặc PGlite. Để sửa lỗi trong cùng phạm vi dùng lại `coding` rồi `testing`. Nếu phải đổi phương án, quay lại `review` và chờ. Nếu bị chặn, ghi `blocked` và báo vướng mắc. Sau `blocked` dùng `analysis` và `review` để xác nhận lại.
 
-## B4. Bàn giao và chờ triển khai
+## B4. Tự triển khai và xác minh
 
-Khi kiểm thử đạt, ghi `ready` với `--tests-passed`. Báo file đã thay đổi, kết quả kiểm thử, migration cần áp dụng và phần còn chờ. **Dừng ở Chờ triển khai.** Mặc định không commit, push, chạy migration thật hay deploy. Push nhánh `cloud/vercel-neon` có thể tự deploy Production. Quyền triển khai đợt trước không áp dụng cho đợt mới.
+Khi kiểm thử đạt, ghi `ready` với `--tests-passed`. Tiếp tục ngay theo lần chốt ở B2, không hỏi lại. Nếu người dùng giới hạn ở kiểm thử hoặc tự triển khai, giữ `ready` và bàn giao. Nếu thiếu quyền hoặc công cụ triển khai, báo rõ phần còn thiếu. Không tự cấp quyền.
 
-- Người dùng tự deploy thì giữ trạng thái chờ. Khi họ xác nhận đã triển khai thành công đúng ID, dùng `done` với `--live-confirmed`. Nếu đã đóng thủ công trên web, giữ nguyên.
-- Nếu được yêu cầu deploy cụ thể, kiểm tra phạm vi, nhánh, thay đổi ngoài phạm vi, schema và migration cần thiết. Dùng `deploying` với `--deploy-requested`, thực hiện trong phạm vi được phép, kiểm tra bản thực tế trên Vercel và DB liên quan. Chỉ ghi `done` với `--live-confirmed` sau khi xác minh thành công. Khi thất bại, ghi `deploy_failed`, báo phần đã triển khai và phần còn lại. Nếu chỉ lỗi ghi trạng thái thì không deploy lần nữa.
+- Đối chiếu lại ID, revision, diff, nhánh, môi trường, schema và migration với phạm vi đã chốt. Nếu nội dung hoặc đích thay đổi, quay lại review phần liên quan. Không đẩy thay đổi ngoài phạm vi.
+- Ghi `deploying` với `--deploy-requested` khi helper hỗ trợ. Commit và push đúng phạm vi, chỉ chạy migration thật đã nêu trong phương án và triển khai theo thứ tự đã duyệt. Push nhánh `cloud/vercel-neon` có thể tự deploy Production, kiểm tra deployment tương ứng để tránh chạy hai lần.
+- Xác minh đúng bản trên Vercel, tiêu chí nghiệm thu và DB liên quan trước khi ghi `done` với `--live-confirmed`. Nếu người dùng tự triển khai, chỉ ghi khi họ xác nhận bản thật đã kiểm tra thành công đúng ID. Giữ nguyên mục đã đóng thủ công.
+- Nếu triển khai thất bại, ghi `deploy_failed` khi có quyền. Báo tệp đã sửa, kiểm thử, commit, push, migration, kết quả xác minh và phần còn chờ. Nếu chỉ ghi được đến `ready`, báo trạng thái thực tế riêng và mốc cần cập nhật trên web. Không triển khai lại vì lỗi ghi trạng thái.
 
 ## Quy ước cập nhật
 

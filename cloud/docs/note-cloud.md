@@ -6,7 +6,7 @@ Trên [Yêu cầu](https://bo-mon-tri-tue.vercel.app/notes.aspx), quản trị v
 
 Helper trong [skill bmt-notes](../skills/bmt-notes/SKILL.md) chọn HTTPS khi có `BMT_NOTES_TOKEN`, còn máy cục bộ vẫn có thể dùng cấu hình Neon trong `.env.local`. Mỗi lệnh qua HTTPS chỉ xử lý một ID. Website kiểm tra quyền, thứ tự bước và revision hiện tại trước khi ghi vào Neon. Khi phiên bản thay đổi, đọc lại và chờ xác nhận nếu nội dung đã đổi. Hủy hoặc hoàn thành sẽ khóa ghi tiến độ qua API.
 
-Môi trường cloud được phép ghi đến **Chờ triển khai**. Quản trị viên chốt phương án trong chat, kiểm tra bản sửa, sau đó xác nhận triển khai riêng. Chỉ đánh dấu **Hoàn thành** khi đã kiểm tra bản chạy thật. Gửi prompt tự nó chưa tạo một mốc mới. Mốc chỉ xuất hiện sau khi Codex chạy helper và website xác nhận.
+Môi trường cloud được phép ghi đến **Chờ triển khai**. Giới hạn này áp dụng cho API ghi tiến độ. Với skill trong chat, quản trị viên chốt phương án một lần để Codex tự viết mã, kiểm thử và triển khai nếu có quyền trên môi trường đích. Khi chỉ có API này, quản trị viên cập nhật các mốc sau đó trên web. Chỉ đánh dấu **Hoàn thành** khi đã kiểm tra bản chạy thật. Gửi prompt tự nó chưa tạo một mốc mới. Mốc chỉ xuất hiện sau khi Codex chạy helper và website xác nhận.
 
 ## Cấu hình và kiểm tra
 

@@ -5,3 +5,5 @@
 - **Yêu cầu** dùng [quy trình Codex Cloud](../cloud/docs/note-cloud.md). Quản trị viên dán prompt có ID và phiên bản vào Codex. [Helper](../cloud/skills/bmt-notes/scripts/notes.mjs) gọi `POST /api/note-progress` qua HTTPS. [Máy chủ](../cloud/lib/note-progress-api.ts) xác thực khóa riêng, giới hạn một ID mỗi lệnh và dùng `advance_note` để kiểm tra phiên bản cùng thứ tự mốc trong Neon. Trang Yêu cầu đọc lại lịch sử từ cơ sở dữ liệu.
 
 Tra [bản đồ mã nguồn](../cloud/CODEMAP.md) để tìm luồng cụ thể. Trong thư mục cloud/ với Node.js 24, dùng `npm ci` khi cần cài phụ thuộc, `npm run typecheck` để kiểm tra kiểu và `npm test` để chạy bộ kiểm thử.
+
+- Luồng bmt-notes trong chat đi từ review qua một lần chốt đến coding, testing, ready rồi triển khai và xác minh. API tiến độ Cloud chỉ ghi đến ready.
