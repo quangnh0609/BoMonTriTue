@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Khởi động BMT Notes
+
+Prompt từ trang Yêu cầu đồng bộ trước khi đọc skill. AGENTS.md và skill hướng dẫn chuyển sang worktree riêng khi cần giữ thay đổi. Đã đạt typecheck, 37 kiểm thử, build và Chromium với API giả lập. Không cần migration. Chờ xác minh trên web sau khi phát hành.
+
 ## Cài đặt #5
 
 Đã bỏ đoạn hướng dẫn trong `cloud/app/legacy-panels.tsx`. Typecheck, kiểm thử, build và kiểm tra bố cục Chromium ở 390 và 1280 px đều đạt. Không cần migration.

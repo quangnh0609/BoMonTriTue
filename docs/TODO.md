@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Sau khi phát hành, kiểm tra prompt mới từ trang Yêu cầu trong một phiên Cloud có HEAD cũ, đối chiếu SHA trước khi ghi tiến độ.
+
 - [ ] #5 kiểm tra mục mốc theo dõi trong Cài đặt sau khi Vercel cập nhật Production.
 
 ## Xác nhận trên điện thoại

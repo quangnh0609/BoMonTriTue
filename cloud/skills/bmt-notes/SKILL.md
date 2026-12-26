@@ -11,6 +11,8 @@ Chỉ bắt đầu xử lý khi người dùng kích hoạt skill hoặc yêu c�
 
 ## Chạy từ trang Yêu cầu
 
+Trước lần xử lý đầu tiên trong phiên, áp dụng bước đồng bộ BMT Notes ở [AGENTS.md](../../../AGENTS.md). Nếu vừa cập nhật mã, đọc lại skill và dùng helper trong cùng checkout đã xác minh. Nếu chưa xác minh được commit từ origin/cloud/vercel-neon, dừng trước khi ghi tiến độ. Khi chốt, tiếp tục theo B3 và B4 của bản đã xác minh.
+
 Quản trị viên sao chép prompt rồi dán vào môi trường riêng BoMonTriTue. Nếu có HTTP secret BMT_NOTES_TOKEN, helper tự gọi API của website. Không cần .env.local, mật khẩu Neon hay SESSION_SECRET trong Codex Cloud. Không in biến môi trường. Chạy lệnh từ thư mục cloud. Trên cloud chỉ dùng một ID cho mỗi lệnh. Khi dán prompt, chạy list cho ID trong phần đầu và đối chiếu revision trước khi ghi. Nếu đã thay đổi, dừng và báo người dùng. Nếu đã có mốc analysis thì tiếp tục phân tích và ghi review. Nếu đã có review, chờ chốt hoặc phân tích lại theo yêu cầu.
 
 Ghi từng mốc ngay khi thực hiện, kiểm tra kết quả updated và dùng revision mới cho bước sau. Khi API lỗi, đọc lại trước khi thử tiếp và báo nếu chưa ghi được. Nếu thiếu quyền, chỉ tư vấn dựa trên nội dung đã dán. API hỗ trợ cả deploying, deploy_failed và done cho từng ID. Phân biệt quyền ghi tiến độ với quyền triển khai. Xem [cấu hình cloud](../../docs/note-cloud.md).
