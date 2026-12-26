@@ -113,7 +113,7 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
 
   const visible=notes.filter(note=>!filter||note.status===filter);
   return <section className="notes-panel">
-    <form className="panel note-composer" onSubmit={e=>{e.preventDefault();void change('note-create');}}>
+    {user.admin&&<form className="panel note-composer" onSubmit={e=>{e.preventDefault();void change('note-create');}}>
       <h1>Yêu cầu</h1>
       <textarea required aria-label="Nội dung yêu cầu" maxLength={4000} rows={3} value={draft}
         onChange={e=>setDraft(e.target.value)} placeholder="Mô tả lỗi hoặc tính năng bạn muốn bổ sung…"/>
@@ -121,7 +121,7 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
         <small>Mọi thành viên đều xem được yêu cầu.</small>
         <button disabled={busy||!draft.trim()}>Thêm yêu cầu</button>
       </div>
-    </form>
+    </form>}
     <div className="note-tools note-filters">
       <select aria-label="Lọc trạng thái" value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="">Tất cả trạng thái ({notes.length})</option>

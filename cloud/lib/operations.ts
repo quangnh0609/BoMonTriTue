@@ -36,6 +36,7 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
  switch(action){
   case 'notes':return query('SELECT * FROM bmt.development_note ORDER BY id DESC');
   case 'note-create':case 'note-edit':case 'note-delete':case 'note-status':{
+   if(action==='note-create')requireAdmin(user);
    const payload:Body=action==='note-create'?{}:{id:id(b.id),revision:id(b.revision)};
    if(action==='note-status'){
     requireAdmin(user);

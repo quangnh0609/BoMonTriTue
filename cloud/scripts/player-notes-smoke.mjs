@@ -4,7 +4,7 @@ import {chromium,expect} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
 
 const origin=process.env.UI_TEST_ORIGIN||'http://127.0.0.1:3001';
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'}),headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1366,height:900}});
  page.setDefaultTimeout(6000);
@@ -41,9 +41,10 @@ try{
  const button=(area,name)=>area.getByRole('button',{name,exact:true});
  const nav=page.locator('aside nav');
  const checkRequestMenu=async()=>{
-  const expected=user.admin?['Đội','Mùa giải','Yêu cầu','Cài đặt']:['Yêu cầu','Cài đặt'];
+  const expected=user.admin?['Đội','Mùa giải','Yêu cầu','Cài đặt']:['Cài đặt'];
   await expect(nav.locator('.nav-bottom, .nav-bottom ~ button')).toHaveText(expected);
   const entry=button(nav,'Yêu cầu');
+  if(!user.admin){await expect(entry).toHaveCount(0);return;}
   await expect(entry).toBeInViewport({ratio:0.99});
   const requestBox=await entry.boundingBox();
   const settingsBox=await button(nav,'Cài đặt').boundingBox();
@@ -58,6 +59,15 @@ try{
  await expect(page.locator('.ticket-entry [role=combobox]')).toHaveCount(0);
  await go('matches');
  await checkRequestMenu();
+ await go('notes');
+ await expect(page.locator('.notes-panel .empty')).toBeVisible();
+ await expect(button(page,'Thêm yêu cầu')).toHaveCount(0);
+ await page.setViewportSize({width:375,height:820});
+ await button(page,'Mở menu').click();
+ await checkRequestMenu();
+ await page.setViewportSize({width:1366,height:900});
+ user=admin;
+ await go('matches');
  await button(nav,'Yêu cầu').click();
  await expect(page).toHaveURL(origin+'/notes.aspx');
  await expect(page.locator('.breadcrumb')).toContainText('Yêu cầu');
@@ -66,14 +76,14 @@ try{
  await page.getByLabel('Nội dung yêu cầu').fill('Chỉnh lại trường tỷ lệ cho hiệp 1');
  await button(page,'Thêm yêu cầu').click();
  await expect(page.getByRole('status')).toHaveText('Đã lưu yêu cầu #9.');
- await expect(page.locator('.note-byline')).toContainText('Thành viên');
- await expect(page.locator('select.note-status')).toHaveCount(0);
+ await expect(page.locator('.note-byline')).toContainText('Quản trị');
+ await expect(page.locator('select.note-status')).toHaveCount(1);
  await button(page,'Sửa').click();
  await page.getByLabel('Sửa nội dung').fill('Kiểm tra tỷ lệ đã lưu');
  await button(page,'Lưu').click();
  await expect(page.locator('.note-content')).toHaveText('Kiểm tra tỷ lệ đã lưu');
  await mkdir('test-results/player-notes',{recursive:true});
- await page.screenshot({path:'test-results/player-notes/request-member.png'});
+ await page.screenshot({path:'test-results/player-notes/request-author.png'});
  await page.setViewportSize({width:375,height:820});
  await button(page,'Mở menu').click();
  await checkRequestMenu();

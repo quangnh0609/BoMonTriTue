@@ -166,7 +166,11 @@ test('PostgreSQL migration and business mutations preserve settlement rules',{ti
   await db.query('UPDATE bmt.bet_payment SET user_host=$1,clear=NULL WHERE id=$2',[member,payment]);
   await clearPayment(member);
   const note=async(op:string,p:object,actor=member)=>(await db.query<Record<string,any>>('SELECT * FROM bmt.change_note($1,$2::jsonb,$3)',[op,JSON.stringify(p),actor])).rows[0];
+  await assert.rejects(()=>note('note-create',{content:'Kiểm tra',author_id:admin}),{code:'42501'});
+  // Existing notes remain editable when their author loses admin privileges.
+  await db.query('UPDATE bmt.userinfo2 SET admin=1 WHERE id=$1',[member]);
   let item=await note('note-create',{content:'  Kiểm tra  ',author_id:admin,status:'Hoàn thành'});
+  await db.query('UPDATE bmt.userinfo2 SET admin=0 WHERE id=$1',[member]);
   assert.equal(item.author_id,member);
   assert.equal(item.author_name,'MEMBER');
   assert.ok(item.created_at);

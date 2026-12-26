@@ -9,3 +9,8 @@ Trên nhánh `cloud/vercel-neon`, bản `568a837` đã bỏ các nút gửi GitH
 - Trên production, trang trả 200 với prompt mới, API thiếu khóa trả 401, API cũ trả 404. Chưa xác minh lệnh chạy từ phiên Codex Cloud mới. Người dùng chọn tự thử trên điện thoại.
 
 Xem [việc tiếp theo](TODO.md).
+
+## BMT #3
+BMT #3 đã ẩn menu Yêu cầu và biểu mẫu tạo mới với thành viên trong cloud/app/workspace.tsx và notes-panel.tsx. Giữ quyền xem qua liên kết cũ. cloud/lib/operations.ts và migration 090 kiểm tra quyền tạo mới.
+
+Build, typecheck, kiểm thử PostgreSQL và giao diện Chromium với API giả lập đều đạt. npm test đạt 13/14 tệp trong sandbox. Tệp note-cloud.test.ts đạt khi chạy riêng ngoài sandbox do Git bị chặn. Chưa chạy migration thật hoặc triển khai.
