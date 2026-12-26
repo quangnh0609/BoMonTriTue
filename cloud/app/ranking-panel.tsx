@@ -6,13 +6,22 @@ const amount=(value:unknown)=>{const number=Number(value);return Number.isFinite
 const format=(value:number)=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0,signDisplay:'exceptZero'}).format(value);
 const metrics=[['money_win','Lãi/lỗ'],['balance','Số dư']] as const;
 
-export default function RankingPanel({rows,children}:{rows:Standing[];children:ReactNode}){
- const [chart,setChart]=useState(false);
+export default function RankingPanel({userId,rows,children}:{userId:number;rows:Standing[];children:ReactNode}){
+ const storageKey=`ranking-view:user:${userId}`;
+ const [chart,setChart]=useState(()=>{
+  try{return localStorage.getItem(storageKey)!=='table';}
+  catch{return true;}
+ });
+ function toggleChart(){
+  setChart(!chart);
+  try{localStorage.setItem(storageKey,chart?'table':'chart');}
+  catch{/* Switching views still works when storage is blocked. */}
+ }
  const [metric,setMetric]=useState<'money_win'|'balance'>('money_win');
  const metricLabel=metrics.find(([key])=>key===metric)![1];
  const limit=Math.max(1,...rows.map(row=>Math.abs(amount(row[metric]))));
  return <section className="panel ranking">
-  <div className="ranking-heading"><h2>Bảng xếp hạng</h2><button type="button" className="small" aria-pressed={chart} aria-label={chart?'Chuyển sang bảng xếp hạng':'Chuyển sang biểu đồ xếp hạng'} onClick={()=>setChart(value=>!value)}><i aria-hidden="true" className={`fa-solid fa-${chart?'table':'chart-bar'}`}/> {chart?'Bảng':'Biểu đồ'}</button></div>
+  <div className="ranking-heading"><h2>Bảng xếp hạng</h2><button type="button" className="small" aria-pressed={chart} aria-label={chart?'Chuyển sang bảng xếp hạng':'Chuyển sang biểu đồ xếp hạng'} onClick={toggleChart}><i aria-hidden="true" className={`fa-solid fa-${chart?'table':'chart-bar'}`}/> {chart?'Bảng':'Biểu đồ'}</button></div>
   {chart?<div className="ranking-chart" aria-label={`Biểu đồ ${metricLabel} từng người`}>
    <div className="ranking-legend"><div className="ranking-metric-switch" role="group" aria-label="Giá trị biểu đồ">{metrics.map(([key,label])=><button type="button" key={key} aria-pressed={metric===key} onClick={()=>setMetric(key)}>{label}</button>)}</div><span>Âm ← 0 → Dương</span></div>
    {!rows.length?<div className="empty">Chưa có dữ liệu xếp hạng.</div>:<ul className="ranking-chart-list">{rows.map((row,index)=>{

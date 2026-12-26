@@ -11,3 +11,7 @@
 - [ ] Khi được phép triển khai #3, áp dụng 090-admin-note-create.sql bằng scripts/apply-neon-business.mjs --admin-note-create trong cloud với đúng BMT_SCHEMA. Triển khai ứng dụng và xác minh menu, quyền tạo của hai vai trò trước khi đóng yêu cầu.
 
 Ở lần xử lý tiếp theo, kiểm tra thông báo phạm vi trước khi chốt và đối chiếu trạng thái web với bản thực tế sau triển khai.
+
+## BMT #4
+
+- [ ] Sau khi triển khai, kiểm tra trên trang chủ bằng tài khoản chưa có lựa chọn, đổi sang bảng rồi tải lại để xác nhận chế độ được giữ nguyên. Không cần migration.

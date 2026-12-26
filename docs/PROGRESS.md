@@ -16,3 +16,9 @@ BMT #3 đã ẩn menu Yêu cầu và biểu mẫu tạo mới với thành viên
 Build, typecheck, kiểm thử PostgreSQL và giao diện Chromium với API giả lập đều đạt. npm test đạt 13/14 tệp trong sandbox. Tệp note-cloud.test.ts đạt khi chạy riêng ngoài sandbox do Git bị chặn. Chưa chạy migration thật hoặc triển khai.
 
 - Đã cập nhật cloud/skills/bmt-notes, cloud/README.md và cloud/docs/note-cloud.md cho quy trình chốt một lần. Đã rà soát hướng dẫn, chưa chạy triển khai thật.
+
+## BMT #4
+
+cloud/app/ranking-panel.tsx và cloud/app/workspace.tsx mặc định mở biểu đồ Lãi/lỗ và lưu chế độ Bảng hoặc Biểu đồ theo tài khoản trong localStorage. Nếu lưu trữ bị chặn vẫn đổi được chế độ trong phiên xem.
+
+Typecheck và build đạt sau khi tách cache Next.js cũ. npm test đạt 35/35 ngoài sandbox. cloud/tests/ranking.spec.ts đạt cả hai kích thước 390 và 1280 px trên Chromium với API giả lập. Đã được phép triển khai Production, không cần migration.
