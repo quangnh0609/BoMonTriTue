@@ -1,6 +1,7 @@
 # Bàn giao hiện tại
 
 ## Cài đặt #7
+Bản c8c4455 đã xác minh trên Production với API giả lập. Bổ sung trong cloud/app/styles.css và cloud/scripts/settings-smoke.mjs giữ tiêu đề hai bảng khi cuộn. Đã đo vị trí tiêu đề và hàng dữ liệu trên Chromium 390 và 1440 px. Typecheck, build và 37 kiểm thử đạt.
 
 Trong cloud/app/legacy-panels.tsx và styles.css, quản trị viên chuyển giữa danh sách tài khoản và cấu hình mốc. Thành viên chỉ thấy tài khoản của mình. Không đổi API hay schema. Typecheck, 37/37 kiểm thử, build và cloud/scripts/settings-smoke.mjs đạt trên Chromium 390 và 1440 px với API giả lập.
 

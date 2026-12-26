@@ -2,6 +2,21 @@
 import {chromium,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 
+async function checkStickyHeader(page){
+ const box=page.locator('.settings-panel .table-scroll:visible');
+ await box.scrollIntoViewIfNeeded();
+ const result=await box.evaluate(el=>{
+  const header=el.querySelector('th'),row=el.querySelector('tbody tr');
+  const top=node=>node.getBoundingClientRect().top;
+  const before=top(header),first=top(row);
+  el.scrollTop=120;
+  const delta={header:before-top(header),body:first-top(row)};
+  el.scrollTop=0;
+  return delta;
+ });
+ assert.ok(result.body>0 && Math.abs(result.header)<=1,JSON.stringify(result));
+}
+
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
  for(const width of [390,1440]) for(const admin of [true,false]){
@@ -14,8 +29,8 @@ try {
    const action=req.postDataJSON()?.action;
    if(['account-password','cutoff-save'].includes(action))writes.push(req.postDataJSON());
    const data=action==='settings'?{
-    accounts:admin?[user,{id:8,name:'MEMBER'}]:[user],
-    cutoffs:admin?[{id:1,cutoff_at:'2026-07-20T12:00:00Z',note:'Initial'}]:[]
+    accounts:admin?[user,{id:8,name:'MEMBER'},...Array.from({length:35},(_,i)=>({id:i+9,name:'User'+i}))]:[user],
+    cutoffs:admin?[{id:1,cutoff_at:'2026-07-20T12:00:00Z',note:'Initial'},...Array.from({length:19},(_,i)=>({id:i+2,note:'History '+i}))]:[]
    }:action==='catalog'?{teams:[],allUsers:[user],seasons:[],users:[user]}:[];
    return route.fulfill({json:{data}});
   });
@@ -28,9 +43,11 @@ try {
   await expect(tab).toHaveCount(admin?1:0);
   await expect(page.locator('.cutoff-settings')).toBeHidden();
   if(admin){
+   await checkStickyHeader(page);
    await tab.click();
    await expect(key).toBeHidden();
    await expect(page.getByText('Initial',{exact:true})).toBeVisible();
+   await checkStickyHeader(page);
    await page.locator('input[name=note]').fill('Draft');
    await button('Danh sách user').click();
    await tab.click();

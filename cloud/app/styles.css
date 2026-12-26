@@ -2139,3 +2139,13 @@ tbody tr:hover {
   background: var(--hover, #f3f4f6);
   color: var(--muted-secondary, #555);
 }
+
+@media screen {
+  .settings-panel .table-scroll { max-height: 70dvh; }
+  .settings-panel .cutoff-settings .table-scroll { max-height: 50dvh; }
+  .settings-panel thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}

@@ -1,6 +1,6 @@
 # Việc tiếp theo
 
-- [ ] #7 đối chiếu bản Vercel và kiểm tra /settings.aspx bằng scripts/settings-smoke.mjs với UI_TEST_ORIGIN trỏ tới Production. Xem trạng thái xác minh mới nhất trong BMT Notes.
+- [ ] Khi phát hành thay đổi Cài đặt, kiểm tra lại hai bảng bằng settings-smoke.mjs trên Production.
 
 - [ ] Kiểm tra họ tên, đổi giao diện, đăng xuất trên bản thật.
 
