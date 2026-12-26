@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Cài đặt #7
+
+Trong cloud/app/legacy-panels.tsx và styles.css, quản trị viên chuyển giữa danh sách tài khoản và cấu hình mốc. Thành viên chỉ thấy tài khoản của mình. Không đổi API hay schema. Typecheck, 37/37 kiểm thử, build và cloud/scripts/settings-smoke.mjs đạt trên Chromium 390 và 1440 px với API giả lập.
+
 ## Thanh tài khoản Cloud
 
 `cloud/app/workspace.tsx` và `cloud/app/styles.css` hiển thị họ tên cạnh nút giao diện, dùng tên đăng nhập khi thiếu họ tên. Đã đạt typecheck, 35 kiểm thử, build và kiểm thử Chromium với dữ liệu giả lập ở 320 và 1280 px (`cloud/scripts/theme-refresh-smoke.mjs`). Chờ triển khai, không cần migration.
