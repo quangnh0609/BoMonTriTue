@@ -6,7 +6,7 @@ const reply=(status:number,value?:unknown)=>new Response(value===undefined?null:
  status,headers:{'Cache-Control':'private, no-store','Content-Type':'application/json'}
 });
 
-// No session cookies, arbitrary queries, note editing, or deployment confirmations.
+// No session cookies, arbitrary queries, note editing, or deployment execution.
 export async function progressResponse(req:Request,sql:Sql){
  const auth=/^Bearer (bmt_[A-Za-z0-9_-]{43})$/.exec(req.headers.get('authorization')||'');
  if(!auth)return reply(401);
@@ -34,7 +34,7 @@ export async function progressResponse(req:Request,sql:Sql){
    return reply(200,{...meta,notes});
   }
   if(command.action!=='advance'||command.refs?.length!==1||
-    !['received','analysis','review','coding','testing','blocked','ready'].includes(command.stage))return reply(403);
+    !['received','analysis','review','coding','testing','blocked','ready','deploying','deploy_failed','done'].includes(command.stage))return reply(403);
   const {id,revision}=command.refs[0];
   // The existing function locks the note, checks the revision and enforces the state machine.
   const updated=await sql(`SELECT id,revision,status,progress->-1 AS milestone

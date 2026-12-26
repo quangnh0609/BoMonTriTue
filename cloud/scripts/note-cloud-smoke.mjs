@@ -14,7 +14,7 @@ let browser;
 try{
  const direct=await fetch(origin+'/api/note-cloud',{method:'POST',body:'{}'});
  assert.ok([401,404].includes(direct.status));
- browser=await chromium.launch({channel:'msedge',headless:true});
+ browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'}),headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const requests=[],errors=[];
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
@@ -49,6 +49,7 @@ try{
  await button('Sao chép prompt').click();
  await expect(page.getByRole('status')).toContainText('Đã sao chép');
  const prompt=await page.evaluate(()=>navigator.clipboard.readText());
+ assert.match(prompt,/git fetch .*cloud\/vercel-neon.*--ff-only.*SKILL\.md.*B4/s);
  assert.ok(prompt.includes('#12')&&prompt.includes('Phiên bản 1')&&prompt.includes('notes.mjs list 12')&&prompt.endsWith(note.content));
  note.revision=4;
  note.status='Đang xử lý';

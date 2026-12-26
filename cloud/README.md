@@ -93,7 +93,7 @@ node --env-file=.env.local --env-file=.env.neon.local scripts/apply-neon-busines
 node skills/bmt-notes/scripts/notes.mjs check
 ```
 
-Gọi `$bmt-notes` để nhận ghi chú mới hoặc `$bmt-notes #12` để chọn ghi chú. Skill dừng sau đề xuất và sau khi viết mã, kiểm thử. Khi tự triển khai xong, xác nhận với Codex kèm ID hoặc cập nhật trạng thái thủ công. Web hiển thị tiến độ theo giờ Việt Nam và làm mới mỗi 30 giây khi tab đang mở, trừ lúc sửa hoặc lưu.
+Gọi `$bmt-notes` để nhận ghi chú mới hoặc `$bmt-notes #12` để chọn ghi chú. Skill dừng để chốt phương án một lần rồi tự viết mã, kiểm thử và triển khai trong phạm vi đã chốt khi đủ quyền. Khi tự triển khai xong, xác nhận với Codex kèm ID hoặc cập nhật trạng thái thủ công. Web hiển thị tiến độ theo giờ Việt Nam và làm mới mỗi 30 giây khi tab đang mở, trừ lúc sửa hoặc lưu.
 
 ### Xuất dữ liệu từ SQL Server và tạo schema mới
 

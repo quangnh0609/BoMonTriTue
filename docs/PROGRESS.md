@@ -4,6 +4,14 @@
 
 `cloud/app/workspace.tsx` và `cloud/app/styles.css` hiển thị họ tên cạnh nút giao diện, dùng tên đăng nhập khi thiếu họ tên. Đã đạt typecheck, 35 kiểm thử, build và kiểm thử Chromium với dữ liệu giả lập ở 320 và 1280 px (`cloud/scripts/theme-refresh-smoke.mjs`). Chờ triển khai, không cần migration.
 
+## Khởi động BMT Notes
+
+Prompt từ trang Yêu cầu đồng bộ trước khi đọc skill. AGENTS.md và skill hướng dẫn chuyển sang worktree riêng khi cần giữ thay đổi. Đã đạt typecheck, 37 kiểm thử, build và Chromium với API giả lập. Không cần migration. Chờ xác minh trên web sau khi phát hành.
+
+## Cài đặt #5
+
+Đã bỏ đoạn hướng dẫn trong `cloud/app/legacy-panels.tsx`. Typecheck, kiểm thử, build và kiểm tra bố cục Chromium ở 390 và 1280 px đều đạt. Không cần migration.
+
 ## Tiến độ Yêu cầu qua Codex Cloud
 
 Trên nhánh `cloud/vercel-neon`, bản `568a837` đã bỏ các nút gửi GitHub Actions và đường gọi cũ. Bản `d2d75d8` cập nhật [quy trình](../cloud/docs/note-cloud.md) và [skill](../cloud/skills/bmt-notes/SKILL.md). Quản trị viên sao chép prompt từ [trang Yêu cầu](../cloud/app/notes-panel.tsx) để dán vào Codex Cloud.
@@ -18,3 +26,15 @@ Xem [việc tiếp theo](TODO.md).
 BMT #3 đã ẩn menu Yêu cầu và biểu mẫu tạo mới với thành viên trong cloud/app/workspace.tsx và notes-panel.tsx. Giữ quyền xem qua liên kết cũ. cloud/lib/operations.ts và migration 090 kiểm tra quyền tạo mới.
 
 Build, typecheck, kiểm thử PostgreSQL và giao diện Chromium với API giả lập đều đạt. npm test đạt 13/14 tệp trong sandbox. Tệp note-cloud.test.ts đạt khi chạy riêng ngoài sandbox do Git bị chặn. Chưa chạy migration thật hoặc triển khai.
+
+- Đã cập nhật cloud/skills/bmt-notes, cloud/README.md và cloud/docs/note-cloud.md cho quy trình chốt một lần. Đã rà soát hướng dẫn, chưa chạy triển khai thật.
+
+## BMT #4
+
+cloud/app/ranking-panel.tsx và cloud/app/workspace.tsx mặc định mở biểu đồ Lãi/lỗ và lưu chế độ Bảng hoặc Biểu đồ theo tài khoản trong localStorage. Nếu lưu trữ bị chặn vẫn đổi được chế độ trong phiên xem.
+
+Typecheck và build đạt sau khi tách cache Next.js cũ. npm test đạt 35/35 ngoài sandbox. cloud/tests/ranking.spec.ts đạt cả hai kích thước 390 và 1280 px trên Chromium với API giả lập. Đã được phép triển khai Production, không cần migration.
+
+## API tiến độ sau ready
+
+cloud/lib/note-progress-api.ts cho phép deploying, deploy_failed và done qua khóa HTTP hiện có. Đã cập nhật skill, tài liệu và cloud/tests/note-progress-api.test.ts. Typecheck, build và 35/35 kiểm thử đạt. Không cần migration. Đã được phép triển khai API lên Production.

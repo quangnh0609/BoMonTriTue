@@ -1,4 +1,4 @@
 interface:
   display_name: "Ghi chú Bộ Môn Trí Tuệ"
-  short_description: "Phân tích ghi chú, chờ chốt, viết mã và theo dõi tiến độ"
-  default_prompt: "Dùng $bmt-notes để đọc các ghi chú phát triển, phân tích và đề xuất phương án cho tôi chốt trước khi viết mã."
+  short_description: "Phân tích ghi chú, chốt một lần rồi tự kiểm thử và triển khai"
+  default_prompt: "Dùng $bmt-notes để đọc các ghi chú phát triển, phân tích và đề xuất phương án cho tôi chốt một lần trước khi tự viết mã, kiểm thử và triển khai."
