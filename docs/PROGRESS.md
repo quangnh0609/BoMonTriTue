@@ -22,3 +22,7 @@ Build, typecheck, kiểm thử PostgreSQL và giao diện Chromium với API gi�
 cloud/app/ranking-panel.tsx và cloud/app/workspace.tsx mặc định mở biểu đồ Lãi/lỗ và lưu chế độ Bảng hoặc Biểu đồ theo tài khoản trong localStorage. Nếu lưu trữ bị chặn vẫn đổi được chế độ trong phiên xem.
 
 Typecheck và build đạt sau khi tách cache Next.js cũ. npm test đạt 35/35 ngoài sandbox. cloud/tests/ranking.spec.ts đạt cả hai kích thước 390 và 1280 px trên Chromium với API giả lập. Đã được phép triển khai Production, không cần migration.
+
+## API tiến độ sau ready
+
+cloud/lib/note-progress-api.ts cho phép deploying, deploy_failed và done qua khóa HTTP hiện có. Đã cập nhật skill, tài liệu và cloud/tests/note-progress-api.test.ts. Typecheck, build và 35/35 kiểm thử đạt. Không cần migration. Đã được phép triển khai API lên Production.

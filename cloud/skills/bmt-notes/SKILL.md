@@ -13,7 +13,7 @@ Chỉ bắt đầu xử lý khi người dùng kích hoạt skill hoặc yêu c�
 
 Quản trị viên sao chép prompt rồi dán vào môi trường riêng BoMonTriTue. Nếu có HTTP secret BMT_NOTES_TOKEN, helper tự gọi API của website. Không cần .env.local, mật khẩu Neon hay SESSION_SECRET trong Codex Cloud. Không in biến môi trường. Chạy lệnh từ thư mục cloud. Trên cloud chỉ dùng một ID cho mỗi lệnh. Khi dán prompt, chạy list cho ID trong phần đầu và đối chiếu revision trước khi ghi. Nếu đã thay đổi, dừng và báo người dùng. Nếu đã có mốc analysis thì tiếp tục phân tích và ghi review. Nếu đã có review, chờ chốt hoặc phân tích lại theo yêu cầu.
 
-Ghi từng mốc ngay khi thực hiện, kiểm tra kết quả updated và dùng revision mới cho bước sau. Khi API lỗi, đọc lại trước khi thử tiếp và báo nếu chưa ghi được. Nếu thiếu quyền, chỉ tư vấn dựa trên nội dung đã dán. API giới hạn đến ready. Các mốc sau ready chỉ ghi qua helper cục bộ có quyền hoặc do quản trị viên cập nhật trên web. Phân biệt quyền ghi tiến độ với quyền triển khai. Xem [cấu hình cloud](../../docs/note-cloud.md).
+Ghi từng mốc ngay khi thực hiện, kiểm tra kết quả updated và dùng revision mới cho bước sau. Khi API lỗi, đọc lại trước khi thử tiếp và báo nếu chưa ghi được. Nếu thiếu quyền, chỉ tư vấn dựa trên nội dung đã dán. API hỗ trợ cả deploying, deploy_failed và done cho từng ID. Phân biệt quyền ghi tiến độ với quyền triển khai. Xem [cấu hình cloud](../../docs/note-cloud.md).
 
 ## B1. Tiếp nhận
 
@@ -46,9 +46,9 @@ Ghi `review` cho các mục đã phân tích. Trả danh sách kèm #ID, phiên 
 Khi kiểm thử đạt, ghi `ready` với `--tests-passed`. Tiếp tục ngay theo lần chốt ở B2, không hỏi lại. Nếu người dùng giới hạn ở kiểm thử hoặc tự triển khai, giữ `ready` và bàn giao. Nếu thiếu quyền hoặc công cụ triển khai, báo rõ phần còn thiếu. Không tự cấp quyền.
 
 - Đối chiếu lại ID, revision, diff, nhánh, môi trường, schema và migration với phạm vi đã chốt. Nếu nội dung hoặc đích thay đổi, quay lại review phần liên quan. Không đẩy thay đổi ngoài phạm vi.
-- Ghi `deploying` với `--deploy-requested` khi helper hỗ trợ. Commit và push đúng phạm vi, chỉ chạy migration thật đã nêu trong phương án và triển khai theo thứ tự đã duyệt. Push nhánh `cloud/vercel-neon` có thể tự deploy Production, kiểm tra deployment tương ứng để tránh chạy hai lần.
+- Ghi `deploying` với `--deploy-requested` trước khi triển khai. Commit và push đúng phạm vi, chỉ chạy migration thật đã nêu trong phương án và triển khai theo thứ tự đã duyệt. Push nhánh `cloud/vercel-neon` có thể tự deploy Production, kiểm tra deployment tương ứng để tránh chạy hai lần.
 - Xác minh đúng bản trên Vercel, tiêu chí nghiệm thu và DB liên quan trước khi ghi `done` với `--live-confirmed`. Nếu người dùng tự triển khai, chỉ ghi khi họ xác nhận bản thật đã kiểm tra thành công đúng ID. Giữ nguyên mục đã đóng thủ công.
-- Nếu triển khai thất bại, ghi `deploy_failed` khi có quyền. Báo tệp đã sửa, kiểm thử, commit, push, migration, kết quả xác minh và phần còn chờ. Nếu chỉ ghi được đến `ready`, báo trạng thái thực tế riêng và mốc cần cập nhật trên web. Không triển khai lại vì lỗi ghi trạng thái.
+- Nếu triển khai thất bại, ghi `deploy_failed` khi có quyền. Báo tệp đã sửa, kiểm thử, commit, push, migration, kết quả xác minh và phần còn chờ. Nếu API từ chối ghi tiến độ, báo trạng thái thực tế riêng và mốc cần cập nhật trên web. Không triển khai lại vì lỗi ghi trạng thái.
 
 ## Quy ước cập nhật
 
@@ -58,6 +58,11 @@ node skills/bmt-notes/scripts/notes.mjs advance review 12@3
 node skills/bmt-notes/scripts/notes.mjs advance coding 12@4 --approved
 node skills/bmt-notes/scripts/notes.mjs advance testing 12@5
 node skills/bmt-notes/scripts/notes.mjs advance ready 12@6 --tests-passed
+node skills/bmt-notes/scripts/notes.mjs advance deploying 12@7 --deploy-requested
+# Chỉ sau khi xác minh Production thành công
+node skills/bmt-notes/scripts/notes.mjs advance done 12@8 --live-confirmed
 ```
+
+Nếu triển khai thất bại ở ví dụ trên, dùng `node skills/bmt-notes/scripts/notes.mjs advance deploy_failed 12@8` thay cho lệnh done.
 
 Dùng ID và revision thực tế, không sao chép số mẫu. Lệnh có dạng `advance bước ID@revision ... [cờ xác nhận]`, cờ ở cuối. Mỗi lần ghi tăng revision, dùng kết quả trong `updated` cho lần sau. Chỉ gắn cờ khi có bằng chứng tương ứng. Helper chỉ cập nhật tiến độ. Nhiều ID cùng lệnh được ghi trong một transaction. Khi lỗi hoặc mất kết nối, đọc lại đúng ID, xác minh trạng thái trước khi tiếp tục, không tự ghi đè hay lặp lại thao tác.

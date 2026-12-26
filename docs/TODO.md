@@ -15,3 +15,7 @@
 ## BMT #4
 
 - [ ] Sau khi triển khai, kiểm tra trên trang chủ bằng tài khoản chưa có lựa chọn, đổi sang bảng rồi tải lại để xác nhận chế độ được giữ nguyên. Không cần migration.
+
+## API tiến độ sau ready
+
+- [ ] Sau khi Vercel cập nhật API, đọc lại #4 và xác minh bản đang chạy trước khi ghi done nếu yêu cầu vẫn mở. Không triển khai lại riêng #4 để cập nhật tiến độ.
