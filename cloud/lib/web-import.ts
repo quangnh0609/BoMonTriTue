@@ -8,7 +8,7 @@ import {type User} from './auth';
 import {HttpError,text} from './validation';
 import {footballBooks,selectMarkets,marketFields,type Fixture,type Market,type Provider} from './web-market-adapter';
 type Row=Record<string,any>;
-const competitions=[['soccer_uefa_champs_league','Cúp C1 châu Âu (Champions League)','World|UEFA Champions League'],['soccer_uefa_europa_league','Cúp C2 châu Âu (Europa League)','World|UEFA Europa League'],['soccer_uefa_europa_conference_league','Cúp C3 châu Âu (Conference League)','World|UEFA Europa Conference League'],['soccer_epl','Ngoại hạng Anh','England|Premier League'],['soccer_spain_la_liga','La Liga (Tây Ban Nha)','Spain|La Liga'],['soccer_italy_serie_a','Serie A (Ý)','Italy|Serie A'],['soccer_germany_bundesliga','Bundesliga (Đức)','Germany|Bundesliga'],['soccer_efl_champ','Championship (Anh)','England|Championship'],['soccer_england_efl_cup','Cúp EFL (Anh)','England|League Cup'],['soccer_spain_copa_del_rey','Cúp Nhà vua Tây Ban Nha','Spain|Copa del Rey'],['soccer_italy_coppa_italia','Cúp Quốc gia Ý','Italy|Coppa Italia'],['soccer_uefa_nations_league','UEFA Nations League','World|UEFA Nations League'],['soccer_uefa_european_championship','Euro','World|Euro Championship'],['soccer_fifa_world_cup','World Cup','World|World Cup'],['soccer_africa_cup_of_nations','AFCON','World|Africa Cup of Nations']];
+import {webLeagues} from './web-leagues';
 const nextCall=new Map<string,number>();
 const cache=new Map<string,{expires:number;data:any;quota:Row}>();
 const secret=()=>new TextEncoder().encode(process.env.SESSION_SECRET);
@@ -36,7 +36,11 @@ async function provider(src:Provider,path:string){const key=(src==='api-football
  if(!response.ok)throw new HttpError(response.status===429?429:503,'Nguồn dữ liệu từ chối yêu cầu. Kiểm tra hạn mức API.');
  const quota={remaining:response.headers.get(src==='api-football'?'x-ratelimit-requests-remaining':'x-requests-remaining'),used:response.headers.get('x-requests-used'),limit:response.headers.get('x-ratelimit-requests-limit')};const result={data,quota,expires:Date.now()+120000};if(cache.size>200)cache.delete(cache.keys().next().value!);cache.set(cacheKey,result);return result;
 }
-async function leagues(src:Provider){if(src==='the-odds-api')return competitions.map(([id,name])=>({id,name}));const {data}=await provider(src,'leagues');return competitions.flatMap(([,name,target])=>{const found=(data.response??[]).filter((r:Row)=>r.country?.name+'|'+r.league?.name===target);return found.length===1?[{id:String(found[0].league.id),name}]:[];});}
+async function leagues(src:Provider){
+ if(src==='the-odds-api')return webLeagues(src);
+ const {data}=await provider(src,'leagues');
+ return webLeagues(src,data.response??[]);
+}
 function fixture(src:Provider,r:Row,leagueId?:string,league?:string):Fixture{return src==='api-football'?{source:src,id:String(r.fixture.id),leagueId:String(r.league.id),league:r.league.name,home:r.teams.home.name,away:r.teams.away.name,homeId:String(r.teams.home.id),awayId:String(r.teams.away.id),kickoff:r.fixture.date}:{source:src,id:String(r.id),leagueId:leagueId!,league:league!,home:r.home_team,away:r.away_team,kickoff:r.commence_time};}
 const localTime=(iso:string)=>new Date(Date.parse(iso)+7*3600000).toISOString().slice(0,19);
 async function getMarkets(f:Fixture){let books:any[]=[];let quota:Row={};if(f.source==='api-football'){for(let page=1;page<=10;page++){const r=await provider(f.source,`odds?fixture=${encodeURIComponent(f.id)}&page=${page}`);quota=r.quota;for(const row of r.data.response??[])books.push(...footballBooks(row.bookmakers??[],f.home,f.away));if(page>=Number(r.data.paging?.total??1))break;}}else{const r=await provider(f.source,`sports/${encodeURIComponent(f.leagueId)}/events/${encodeURIComponent(f.id)}/odds?regions=eu&markets=h2h,spreads,totals,h2h_h1,spreads_h1,totals_h1,alternate_spreads_corners,alternate_totals_corners,alternate_spreads_cards,alternate_totals_cards&oddsFormat=decimal&dateFormat=iso`);quota=r.quota;if(r.data.home_team!==f.home||r.data.away_team!==f.away)throw new HttpError(400,'Thông tin trận đã đổi. Vui lòng lọc lại.');books=r.data.bookmakers??[];}const markets=selectMarkets(books,f.home,f.away);if(!markets.length)throw new HttpError(400,`Trận ${f.home} – ${f.away} chưa có kèo phù hợp.`);return {markets,quota};}

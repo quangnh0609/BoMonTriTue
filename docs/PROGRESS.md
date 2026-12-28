@@ -1,5 +1,10 @@
 # Bàn giao hiện tại
 
+## Kèo lấy từ web #8
+
+Đã thêm Primeira Liga (Bồ Đào Nha) cho API-Football và The Odds API trong cloud/lib/web-leagues.ts và web-import.ts. Không cần migration. Typecheck, 39 kiểm thử (gồm web-leagues.test.ts), build và lọc giải trên Chromium 390/1280 px với API giả lập đều đạt. Chờ xác minh Production.
+
+
 ## Cài đặt #7
 Bản c8c4455 đã xác minh trên Production với API giả lập. Bổ sung trong cloud/app/styles.css và cloud/scripts/settings-smoke.mjs giữ tiêu đề hai bảng khi cuộn. Đã đo vị trí tiêu đề và hàng dữ liệu trên Chromium 390 và 1440 px. Typecheck, build và 37 kiểm thử đạt.
 

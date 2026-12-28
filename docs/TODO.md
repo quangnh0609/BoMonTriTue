@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] #8 Xác minh bản Vercel, danh sách Primeira Liga và lọc trận trên Production. Giao diện Kèo đấu mở API-Football trực tiếp.
+
 - [ ] Khi phát hành thay đổi Cài đặt, kiểm tra lại hai bảng bằng settings-smoke.mjs trên Production.
 
 - [ ] Kiểm tra họ tên, đổi giao diện, đăng xuất trên bản thật.
