@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [x] #9 Kiểm tra hai thanh mỗi người, giá trị âm, dương, 0, dữ liệu trống và chuyển chế độ bảng. Khi phát hành, đối chiếu giao diện trên Vercel Production.
+
 - [x] Đã đối chiếu Số dư với báo cáo tổng hợp Neon khi có khoản Làm phép chưa thanh toán trong kỳ.
 
 - [ ] #8 Xác minh bản Vercel, danh sách Primeira Liga và lọc trận trên Production. Giao diện Kèo đấu mở API-Football trực tiếp.

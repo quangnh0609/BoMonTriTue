@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## BMT #9
+
+cloud/app/ranking-panel.tsx và cloud/app/styles.css hiển thị Lãi/lỗ và Số dư trên hai thanh chung thang đo cho từng người. Giữ nguyên API, thứ tự và chế độ bảng. Không cần migration. Typecheck, build, 40/40 kiểm thử và cloud/tests/ranking.spec.ts trên Chromium 390 và 1280 px với API giả lập đều đạt.
+
 ## Bảng xếp hạng Cloud
 
 Đã sửa cloud/lib/standings.ts theo IIS 20261016_EsportTicketPopup/bet_ticket_result.sql. Khoản Làm phép chưa thanh toán đã nằm trong tổng trước khi bet_table lọc mã 00. Kiểm thử standings.test.ts kiểm tra cả người chơi và nhà cái. Typecheck, build đạt, 39 test đạt, 1 bỏ qua trên Windows. Neon có khoản mở trong kỳ, đối chiếu với bet_ticket_result không lệch hai cột. SQL Server cục bộ đang dừng, đã đối chiếu migration IIS và cloud/database/schema.sql. Không cần migration.
@@ -45,7 +49,7 @@ Build, typecheck, kiểm thử PostgreSQL và giao diện Chromium với API gi�
 
 ## BMT #4
 
-cloud/app/ranking-panel.tsx và cloud/app/workspace.tsx mặc định mở biểu đồ Lãi/lỗ và lưu chế độ Bảng hoặc Biểu đồ theo tài khoản trong localStorage. Nếu lưu trữ bị chặn vẫn đổi được chế độ trong phiên xem.
+cloud/app/ranking-panel.tsx và cloud/app/workspace.tsx mặc định mở biểu đồ và lưu chế độ Bảng hoặc Biểu đồ theo tài khoản trong localStorage. Nếu lưu trữ bị chặn vẫn đổi được chế độ trong phiên xem.
 
 Typecheck và build đạt sau khi tách cache Next.js cũ. npm test đạt 35/35 ngoài sandbox. cloud/tests/ranking.spec.ts đạt cả hai kích thước 390 và 1280 px trên Chromium với API giả lập. Đã được phép triển khai Production, không cần migration.
 
