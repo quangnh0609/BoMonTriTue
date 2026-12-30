@@ -1,6 +1,6 @@
 # Việc tiếp theo
 
-- [ ] Sau phát hành, theo dõi lần phát sinh khoản Làm phép đầu tiên trong kỳ để đối chiếu lại Số dư. Trường hợp này đã có kiểm thử PGlite.
+- [x] Đã đối chiếu Số dư với báo cáo tổng hợp Neon khi có khoản Làm phép chưa thanh toán trong kỳ.
 
 - [ ] #8 Xác minh bản Vercel, danh sách Primeira Liga và lọc trận trên Production. Giao diện Kèo đấu mở API-Football trực tiếp.
 

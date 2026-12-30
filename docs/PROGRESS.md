@@ -2,7 +2,7 @@
 
 ## Bảng xếp hạng Cloud
 
-Đã tách truy vấn standings trong cloud/lib/standings.ts và operations.ts theo bet_table của IIS. Loại khoản Làm phép mã 00, tính Lãi/Lỗ trên mọi vé trong kỳ và Số dư trên vé chưa thanh toán cho cả người chơi và nhà cái. Typecheck, npm test gồm standings.test.ts và build đạt. Neon Production có vé đã và chưa thanh toán, không có khoản mã 00 mở trong kỳ. Đối chiếu hai cột không có sai lệch. Không cần migration.
+Đã sửa cloud/lib/standings.ts theo IIS 20261016_EsportTicketPopup/bet_ticket_result.sql. Khoản Làm phép chưa thanh toán đã nằm trong tổng trước khi bet_table lọc mã 00. Kiểm thử standings.test.ts kiểm tra cả người chơi và nhà cái. Typecheck, build đạt, 39 test đạt, 1 bỏ qua trên Windows. Neon có khoản mở trong kỳ, đối chiếu với bet_ticket_result không lệch hai cột. SQL Server cục bộ đang dừng, đã đối chiếu migration IIS và cloud/database/schema.sql. Không cần migration.
 
 ## Kèo lấy từ web #8
 

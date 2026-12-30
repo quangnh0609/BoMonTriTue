@@ -1,6 +1,6 @@
 # Kiến trúc
 
-Bảng xếp hạng Cloud dùng cloud/lib/standings.ts đọc vbet_ticket_settled từ tracking_cutoff(), loại mã 00 trước khi cộng cho người chơi và nhà cái. Báo cáo vé vẫn dùng bet_ticket_result.
+Bảng xếp hạng Cloud dùng cloud/lib/standings.ts đọc vbet_ticket_settled từ tracking_cutoff(), cộng khoản Làm phép chưa thanh toán vào Số dư người chơi và ghi số đối ứng cho nhà cái. Lãi/Lỗ chỉ tính vé cược. Báo cáo vé vẫn dùng bet_ticket_result.
 
 - **Cloud** dùng Next.js, React và TypeScript trên Vercel. Bắt đầu từ giao diện trong `cloud/app/`, lần theo route trong `cloud/app/api/`, logic trong `cloud/lib/` và các thay đổi SQL trong `cloud/migration/neon/`. Cơ sở dữ liệu là Neon PostgreSQL, schema mặc định `bmt`. Production dùng `bmt_production`.
 - **IIS** dùng trang ASPX, control ASCX và mã máy chủ trong `iis/App_Code/`. Xem [đối chiếu giao diện](../cloud/UI-PARITY.md) khi chuyển màn hình.
