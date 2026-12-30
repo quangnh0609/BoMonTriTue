@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Sau phát hành, theo dõi lần phát sinh khoản Làm phép đầu tiên trong kỳ để đối chiếu lại Số dư. Trường hợp này đã có kiểm thử PGlite.
+
 - [ ] #8 Xác minh bản Vercel, danh sách Primeira Liga và lọc trận trên Production. Giao diện Kèo đấu mở API-Football trực tiếp.
 
 - [ ] Khi phát hành thay đổi Cài đặt, kiểm tra lại hai bảng bằng settings-smoke.mjs trên Production.

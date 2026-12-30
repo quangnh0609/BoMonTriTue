@@ -1,6 +1,7 @@
 import 'server-only';
 import {ticketTeamNames} from './ticket-team-names';
 import {copyBettingSql} from './copy-betting';
+import {standingsSql} from './standings';
 import {ticketReportSql} from './ticket-permissions';
 import {pendingPlayersSql,settlePlayerSql} from './settle-player';
 import {championResultSql} from './champion-result';
@@ -9,7 +10,7 @@ import {validDecimal} from './decimal';
 import {odds,gameOdds,scoreFields} from './domain';
 import {completeEsportResults} from './esport-end-game';
 import {legacyOperation} from './legacy-operations';
-import {query,command,transaction,procedure,type Params} from './db';
+import {query,command,transaction,type Params} from './db';
 import {requireAdmin,type User} from './auth';
 import {HttpError,id,text,ticketXml} from './validation';
 type Body=Record<string,unknown>;
@@ -87,7 +88,7 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    const pending=new Set((await query(pendingPlayersSql,{actor:user.id})).map(r=>r.user_id));
    return rows.map(r=>r.rowBold==='1'&&!r.match?{...r,can_settle_player:pending.has(r.user_id)}:r);
   }
-  case 'standings':return(await procedure('bet_ticket_result',{user_id:0,type:'1',clear:'2',result:'2'})).map(r=>({...r,name:r.name,rate_of_win:0})).sort((a,b)=>Number(b.money_win)-Number(a.money_win));
+  case 'standings':return query(standingsSql);
   case 'report-matches':return query("SELECT match,name,time,season FROM bmt.vbet_match_total UNION ALL SELECT match_id AS match,coalesce(h.team_name,e.home)||' vs '||coalesce(w.team_name,e.way) AS name,match_time AS time,season FROM bmt.bet_esport_match e LEFT JOIN bmt.bet_team h ON h.team=e.home LEFT JOIN bmt.bet_team w ON w.team=e.way ORDER BY time DESC");
   case 'match-status':return query('SELECT match,status,statusname FROM bmt.vbet_match_total WHERE match=@match',{match:required(b,'match')});
   case 'match-detail':return query('SELECT * FROM bmt.bet_match_total WHERE match=@match',{match:required(b,'match')});

@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Bảng xếp hạng Cloud
+
+Đã tách truy vấn standings trong cloud/lib/standings.ts và operations.ts theo bet_table của IIS. Loại khoản Làm phép mã 00, tính Lãi/Lỗ trên mọi vé trong kỳ và Số dư trên vé chưa thanh toán cho cả người chơi và nhà cái. Typecheck, npm test gồm standings.test.ts và build đạt. Neon Production có vé đã và chưa thanh toán, không có khoản mã 00 mở trong kỳ. Đối chiếu hai cột không có sai lệch. Không cần migration.
+
 ## Kèo lấy từ web #8
 
 Đã thêm Primeira Liga (Bồ Đào Nha) cho API-Football và The Odds API trong cloud/lib/web-leagues.ts và web-import.ts. Không cần migration. Typecheck, 39 kiểm thử (gồm web-leagues.test.ts), build và lọc giải trên Chromium 390/1280 px với API giả lập đều đạt. Chờ xác minh Production.

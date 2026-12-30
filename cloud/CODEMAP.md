@@ -77,7 +77,7 @@ Hai route dùng Node runtime và `force-dynamic`; data route có `maxDuration=60
 | Nhóm / section | Action | Đích xử lý |
 |---|---|---|
 | Dùng chung | `catalog` | `operate`: đội, mùa giải, users/allUsers; UI dùng quyền để giới hạn lựa chọn |
-| `home` | `home`, `standings` | View trận mở + nhóm chung cuộc; báo cáo tổng hợp `bet_ticket_result` |
+| `home` | `home`, `standings` | View trận mở + nhóm chung cuộc. Xếp hạng dùng `lib/standings.ts` trên `vbet_ticket_settled`, loại mã 00. |
 | `matches` | `matches`, `match-detail`, `match-status`, `match-scores`, `match-result-fields` | `bet_match_total`, `bet_match`, `vbet_match_total` |
 | `esports` | `esports`, `esport-info`, `esport-detail` | `vbet_esport_match`, `bet_esport_match`, `bet_esport_game` |
 | `champions` | `champions` | `bet_champion` và các bảng danh mục/user |
@@ -140,7 +140,9 @@ flowchart LR
   Settled --> Report["bet_ticket_result JSONB"]
   Cutoff["bet_ticket_tracking_cutoff: ID mới nhất"] --> Report
   Report --> Order["orderTicketReport"]
-  Order --> Ledger["TicketLedger / standings"]
+  Order --> Ledger["TicketLedger"]
+  Settled --> Ranking["standings"]
+  Cutoff --> Ranking
 ```
 
 | Nhóm bảng | Ý nghĩa |

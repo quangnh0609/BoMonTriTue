@@ -1,5 +1,7 @@
 # Kiến trúc
 
+Bảng xếp hạng Cloud dùng cloud/lib/standings.ts đọc vbet_ticket_settled từ tracking_cutoff(), loại mã 00 trước khi cộng cho người chơi và nhà cái. Báo cáo vé vẫn dùng bet_ticket_result.
+
 - **Cloud** dùng Next.js, React và TypeScript trên Vercel. Bắt đầu từ giao diện trong `cloud/app/`, lần theo route trong `cloud/app/api/`, logic trong `cloud/lib/` và các thay đổi SQL trong `cloud/migration/neon/`. Cơ sở dữ liệu là Neon PostgreSQL, schema mặc định `bmt`. Production dùng `bmt_production`.
 - **IIS** dùng trang ASPX, control ASCX và mã máy chủ trong `iis/App_Code/`. Xem [đối chiếu giao diện](../cloud/UI-PARITY.md) khi chuyển màn hình.
 - **Yêu cầu** dùng [quy trình Codex Cloud](../cloud/docs/note-cloud.md). Quản trị viên dán prompt có ID và phiên bản vào Codex. [Helper](../cloud/skills/bmt-notes/scripts/notes.mjs) gọi `POST /api/note-progress` qua HTTPS. [Máy chủ](../cloud/lib/note-progress-api.ts) xác thực khóa riêng, giới hạn một ID mỗi lệnh và dùng `advance_note` để kiểm tra phiên bản cùng thứ tự mốc trong Neon. Trang Yêu cầu đọc lại lịch sử từ cơ sở dữ liệu.
