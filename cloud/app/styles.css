@@ -1929,15 +1929,18 @@ tbody tr:hover {
 .ranking-heading h2{border-bottom:0;text-align:left;min-width:0}
 .ranking-heading button{flex:none}
 .ranking-chart{max-height:287px;overflow:auto;overscroll-behavior:contain;padding:0 16px 12px}
-.ranking-legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;position:sticky;top:0;z-index:1;background:var(--surface,white);padding:10px 0;font-size:12px;color:var(--muted,#4b5563)}
-.ranking-legend>span{display:inline-flex;align-items:center;gap:6px}
+.ranking-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;z-index:1;background:var(--surface,white);padding:10px 0;font-size:12px;color:var(--muted,#4b5563)}
+.ranking-legend button{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;font:inherit;font-weight:600;color:inherit;background:var(--soft-gray,#f3f4f6);border:1px solid transparent;border-radius:8px;cursor:pointer}
+.ranking-legend button[aria-pressed=true]{border-color:currentColor;color:var(--blue-strong,#1d4ed8)}
+.ranking-legend:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.7}
+.ranking-legend button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .ranking-legend>span:last-child{margin-left:auto}
 .ranking-legend i{width:14px;height:8px;border-radius:2px}
 .ranking-legend .money_win,.ranking-bar.money_win{background:#2563eb}
 .ranking-legend .balance,.ranking-bar.balance{background:#d97706}
 .ranking-chart-list{list-style:none;padding:0;margin:0}
 .ranking-chart-person{display:grid;grid-template-columns:minmax(60px,120px) minmax(0,1fr) 112px;gap:8px;align-items:center;min-height:41px;padding:8px 0;border-bottom:1px solid var(--border,#e5e7eb);font-size:12px}
-.ranking-chart-person>strong{grid-row:span 2;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranking-chart-person>strong{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ranking-bar-track{position:relative;height:16px;background:var(--soft-gray,#f3f4f6);border-radius:3px}
 .ranking-bar-track:after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted,#6b7280)}
 .ranking-bar{position:absolute;top:2px;bottom:2px;border-radius:2px}

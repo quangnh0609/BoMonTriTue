@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [x] #10 Kiểm thử lọc từng chỉ tiêu, đổi trực tiếp, bỏ lọc và tải lại. Khi phát hành, chạy lại ranking.spec.ts trên Production với API giả lập.
+
 - [x] #9 Kiểm tra hai thanh mỗi người, giá trị âm, dương, 0, dữ liệu trống và chuyển chế độ bảng. Khi phát hành, đối chiếu giao diện trên Vercel Production.
 
 - [x] Đã đối chiếu Số dư với báo cáo tổng hợp Neon khi có khoản Làm phép chưa thanh toán trong kỳ.

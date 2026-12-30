@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## BMT #10
+
+cloud/app/ranking-panel.tsx và cloud/app/styles.css cho phép lọc bằng chú thích, nhấn lại để xem cả hai. Thang đo và chiều cao hàng thay đổi theo bộ lọc. Không cần migration. Typecheck, build, 40/40 kiểm thử và cloud/tests/ranking.spec.ts trên Chromium 390 và 1280 px với API giả lập đều đạt.
+
 ## BMT #9
 
 cloud/app/ranking-panel.tsx và cloud/app/styles.css hiển thị Lãi/lỗ và Số dư trên hai thanh chung thang đo cho từng người. Giữ nguyên API, thứ tự và chế độ bảng. Không cần migration. Typecheck, build, 40/40 kiểm thử và cloud/tests/ranking.spec.ts trên Chromium 390 và 1280 px với API giả lập đều đạt.

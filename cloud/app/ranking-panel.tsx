@@ -17,19 +17,25 @@ export default function RankingPanel({userId,rows,children}:{userId:number;rows:
   try{localStorage.setItem(storageKey,chart?'table':'chart');}
   catch{/* Switching views still works when storage is blocked. */}
  }
- const limit=Math.max(1,...rows.flatMap(row=>metrics.map(([key])=>Math.abs(amount(row[key])))));
+ const [selected,setSelected]=useState<(typeof metrics)[number][0]|null>(null);
+ const visible=metrics.filter(([key])=>!selected||selected===key);
+ const limit=Math.max(1,...rows.flatMap(row=>visible.map(([key])=>Math.abs(amount(row[key])))));
  return <section className="panel ranking">
   <div className="ranking-heading"><h2>Bảng xếp hạng</h2><button type="button" className="small" aria-pressed={chart} aria-label={chart?'Chuyển sang bảng xếp hạng':'Chuyển sang biểu đồ xếp hạng'} onClick={toggleChart}><i aria-hidden="true" className={`fa-solid fa-${chart?'table':'chart-bar'}`}/> {chart?'Bảng':'Biểu đồ'}</button></div>
-  {chart?<div className="ranking-chart" aria-label="Biểu đồ Lãi/lỗ và Số dư từng người">
+  {chart?<div className="ranking-chart" aria-label={`Biểu đồ ${visible.map(([,label])=>label).join(' và ')} từng người`}>
    <div className="ranking-legend">
-    {metrics.map(([key,label])=><span key={key}><i aria-hidden="true" className={key}/>{label}</span>)}
+    {metrics.map(([key,label])=><button key={key} type="button"
+     aria-pressed={selected===key} title={selected===key?'Hiện cả hai':'Chỉ hiện '+label}
+     onClick={()=>setSelected(selected===key?null:key)}>
+     <i aria-hidden="true" className={key}/>{label}
+    </button>)}
     <span>Âm ← 0 → Dương</span>
    </div>
    {!rows.length?<div className="empty">Chưa có dữ liệu xếp hạng.</div>:<ul className="ranking-chart-list">{rows.map((row,index)=>{
     const name=String(row.name??'');
-    const values=metrics.map(([key,label])=>({key,label,value:amount(row[key])}));
+    const values=visible.map(([key,label])=>({key,label,value:amount(row[key])}));
     return <li key={index} className="ranking-chart-person" aria-label={[name,...values.map(({label,value})=>label+': '+format(value))].join(', ')}>
-     <strong title={name} className={amount(row.money_win)<0?'negative':'positive'}>{name}</strong>
+     <strong title={name} style={{gridRow:`span ${visible.length}`}} className={values[0].value<0?'negative':'positive'}>{name}</strong>
      {values.map(({key,value})=>{
       const width=Math.abs(value)/limit*50;
       return <Fragment key={key}>
