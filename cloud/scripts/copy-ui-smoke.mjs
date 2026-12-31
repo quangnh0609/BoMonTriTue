@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium,expect} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'}),headless:true});
 const writes=[];
 let finishCopy,finishSave;
 let copyRequests=0;
@@ -34,17 +34,17 @@ try{
  await expect(page.getByRole('checkbox',{name:'Chọn vé 2',exact:true})).not.toBeChecked();
  await page.getByRole('button',{name:'Tăng tiền vé 2',exact:true}).click();
  await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toHaveValue('100 000');
- await expect(page.getByRole('textbox',{name:'Tổng tiền trận 1',exact:true})).toHaveValue('150 000');
+ await expect(page.getByLabel('Tổng tiền trận 1',{exact:true})).toHaveText('150 000');
  await page.getByRole('button',{name:'Giảm tiền vé 2',exact:true}).click();
  await page.getByRole('checkbox',{name:'Chọn tất cả vé',exact:true}).check();
- await expect(page.getByRole('checkbox',{name:'Tổng tiền trận',exact:true})).toBeDisabled();
+ await expect(page.locator('.copy-match-head input')).toBeChecked();
  await page.getByRole('checkbox',{name:'Chọn vé 3',exact:true}).uncheck();
  // Switching source must also show loading when old detail rows are visible.
  finishCopy=undefined;
  await page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true}).selectOption('7');
  await expect(page.locator('.copy-loading')).toHaveText('Đang tải vé cược… Vui lòng chờ.');
  await expect(page.locator('.copy-summary button')).toBeDisabled();
- await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toBeDisabled();
+ await expect(page.locator('[aria-label="Tiền vé 2"]')).toBeDisabled();
  await expect.poll(()=>typeof finishCopy).toBe('function');
  finishCopy();finishCopy=undefined;
  await expect(page.locator('.copy-loading')).toHaveCount(0);
@@ -65,7 +65,7 @@ try{
   if(viewport.width<1024)await expect.poll(()=>page.locator('aside').isHidden()).toBe(true);
   await expect(page.locator('.copy-summary').getByRole('button',{name:'Chép bài',exact:true})).toBeInViewport();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  assert.ok(await page.locator('.copy-list table').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.ok(await page.locator('.copy-matches').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.screenshot({path:`test-results/copy/${viewport.width}.png`});
  }
  assert.deepEqual(errors,[]);

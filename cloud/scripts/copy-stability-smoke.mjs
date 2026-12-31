@@ -1,6 +1,6 @@
 import {chromium,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'}),headless:true});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[],requests={};
@@ -12,13 +12,13 @@ try{
   const {action}=route.request().postDataJSON();requests[action]=(requests[action]||0)+1;
   return route.fulfill({json:{data:action==='catalog'?{teams:[],seasons:[],users:[user,other],allUsers:[user,other]}:action==='copy'?rows:action==='copy-save'?[{msg:'Đã lưu'}]:[]}});
  });
- await page.goto('http://127.0.0.1:3001/copybetting.aspx');
+ await page.goto((process.env.UI_TEST_ORIGIN||'http://127.0.0.1:3001')+'/copybetting.aspx');
  const source=page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true});
  await expect(source).toBeEnabled();
  for(let cycle=0;cycle<3;cycle++){
   await source.selectOption('8');
   await expect(page.locator('.copy-loading')).toHaveCount(0);
-  await expect(page.locator('.copy-list tbody tr')).toHaveCount(1100);
+  await expect(page.locator('.copy-match-head,.copy-list .wager-cell')).toHaveCount(1100);
   const before={...requests};
   await page.evaluate(()=>{window.copyMutations=0;window.copyObserver=new MutationObserver(records=>window.copyMutations+=records.length);window.copyObserver.observe(document.querySelector('.copy-sheet'),{subtree:true,childList:true,attributes:true,characterData:true});});
   await page.waitForTimeout(1500);
@@ -29,7 +29,7 @@ try{
   await page.getByRole('checkbox',{name:'Chọn vé 2',exact:true}).check();
   await page.locator('.copy-summary').getByRole('button',{name:'Chép bài',exact:true}).click();
   await expect(source).toHaveValue('');
-  await expect(page.locator('.copy-list tbody tr')).toHaveCount(1);
+  await expect(page.locator('.copy-empty')).toHaveCount(1);
  }
  assert.equal(requests.copy,3);assert.equal(requests['copy-save'],3);
  assert.deepEqual(errors,[]);

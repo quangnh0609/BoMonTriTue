@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Chép bài hai cột
+
+app/workspace.tsx và app/styles.css nhóm vé theo trận, thêm chọn cả trận và tô viền các vé đã chọn. Giữ tổng mọi vé tại đầu trận và tổng vé đã chọn ở chân màn hình. Không sửa API. Build và kiểm tra lưu vé chọn bằng scripts/copy-ui-smoke.mjs với API giả lập đạt. tests/menus.spec.ts đạt ở 320, 390, 1280 px. copy-stability-smoke đạt 3 lượt 1.000 vé mô phỏng.
+
 ## Popup Cược phương án C
 
 app/legacy-editors.tsx ghép các cửa theo mã kèo và hiệp hoặc game, tô ô có tiền và tính tổng. app/workspace.tsx đưa tên trận vào tiêu đề. app/styles.css dùng hai cột cho PC và mobile. Giữ API và quy tắc lưu. Build, TypeScript, 3 kiểm thử ticket-entry và tests/sports.spec.ts trên Chromium 320, 390, 1280 px với API mô phỏng đạt.

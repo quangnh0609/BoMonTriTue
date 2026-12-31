@@ -10,7 +10,7 @@ for(const width of [320,390,1280])test('Menus '+width,async({page},info)=>{
  const data:Record<string,unknown>={
   catalog:{teams,seasons,allUsers:users,users},
   champions:teams.map((t,id)=>({...t,id,season:'EPL',name:'Premier League',time,time_lock:time,status:1,user_host:7,host_name:'Minh Anh',rate_win:3+id})),
-  copy:Array.from({length:20},(_,i)=>({match:String(i),match_name:'Arsenal vs Chelsea',code:i%2?'31.H':'23.O',code_name:i%2?'H1. Arsenal +0.5 bàn':'FT. Tài 2.75',money:50000})),
+  copy:Array.from({length:20},(_,i)=>({match:String(Math.floor(i/2)),match_name:'Arsenal vs Chelsea',code:i%2?'31.H':'23.O',code_name:i%2?'H1. Arsenal +0.5 bàn':'FT. Tài 2.75',money:50000})),
   payments:users.map((u,i)=>({id:u.id,user_id:u.id,host_id:7,host_name:'Minh Anh',user_name:u.fullName,datetime:time,money:150000,clear:i})),
   settings:{accounts:users,cutoffs:[{id:1,cutoff_at:time}]},
   notes:[{id:12,author_id:7,author_name:'Minh Anh',status:'Đang xử lý',created_at:time,revision:2,content:'Kiểm tra giao diện trên điện thoại. '.repeat(12),progress:[{stage:'start',label:'Tiếp nhận',at:time,revision:1},{stage:'work',label:'Đang xử lý',at:time,revision:2}]}]
@@ -57,7 +57,10 @@ for(const width of [320,390,1280])test('Menus '+width,async({page},info)=>{
  await page.getByLabel('Tăng tiền vé 2',{exact:true}).click();
  await expect(page.locator('.copy-summary')).toContainText('1 vé · 100 000');
  await check('copy');
- await page.locator('.copy-list tr').last().scrollIntoViewIfNeeded();
+ await page.locator('.copy-match-head input').first().check();
+ await expect(page.locator('.copy-summary')).toContainText('2 vé · 150 000');
+ expect(await page.locator('.copy-match,.wager-cell,.money-stepper').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
+ await page.locator('.copy-list .wager-cell').last().scrollIntoViewIfNeeded();
  await expect(page.locator('.copy-summary')).toBeInViewport({ratio:1});
  await go('Phép thuật');
  await expect(page.locator('.payment-row')).toHaveCount(2);

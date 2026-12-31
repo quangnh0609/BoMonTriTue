@@ -588,18 +588,46 @@ function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows
   for(const row of rows){const match=String(row.match),items=groups.get(match);if(items)items.push(row);else groups.set(match,[row]);}
   return groups;
  },[rows]);
- const displayRows=Array.from(grouped,([match,items])=>{
+ let position=0;
+ const matches=Array.from(grouped,([match,items])=>{
   const tickets=items.filter(r=>clean(r.code));
-  const total=items.find(r=>!clean(r.code))??{match,code:'',code_name:items[0]?.match_name||clean(items[0]?.code_name).split(' · ')[0],rowColor:'#90EE90',textColor:'#FF0000'};
-  return [{...total,money:tickets.reduce((sum,r)=>sum+Number(amount(r)||0),0)},...tickets];
- }).flat();
+  const title=items.find(r=>!clean(r.code))?.code_name||items[0]?.match_name||clean(items[0]?.code_name).split(' · ')[0];
+  const start=position+2;
+  position+=tickets.length+1;
+  return {match,title,start,tickets,total:tickets.reduce((sum,r)=>sum+Number(amount(r)||0),0)};
+ });
+ function chooseMatch(tickets:Row[],checked:boolean){
+  setChosen(current=>({...current,...Object.fromEntries(tickets.map(r=>[key(r),checked]))}));
+ }
  function submit(e:FormEvent){e.preventDefault();if(busy||!count)return;void onSave('copy-save',{user_id:target,details:selectedRows.map(r=>({match:r.match,code:r.code,money:amount(r)}))});}
  const dragonIcons:Record<string,[string,string]>={FDT:['microchip','#0284c7'],FDCHEM:['flask-vial','#4d7c0f'],FDWIND:['wind','#0f766e'],FDWATER:['droplet','#2563eb'],FDFIRE:['fire-flame-curved','#ea580c'],FDEARTH:['mountain','#92400e']};
- return <><form className="copy-sheet" inert={busy} onSubmit={submit}><div className="copy-selectors"><label className="field"><span>Người cược</span><select aria-label="Người cược" value={target} onChange={e=>setTarget(e.target.value)}>{(user.admin?catalog.allUsers:catalog.users.filter(u=>u.id===user.id)).map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label><label className="field"><span>Chọn học sinh giỏi</span><select aria-label="Chọn học sinh giỏi" value={source} onChange={e=>onSource(e.target.value)}><option value="">Chọn học sinh giỏi</option>{catalog.allUsers.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label></div><div className="copy-list"><section className="panel"><div className="table-scroll" aria-busy={loading}><table><thead><tr><th><input ref={all} aria-label="Chọn tất cả vé" type="checkbox" disabled={busy||!details.length} checked={details.length>0&&count===details.length} onChange={e=>setChosen(Object.fromEntries(details.map(r=>[key(r),e.target.checked])))}/></th><th>Vé cược</th><th>Tiền cược</th></tr></thead><tbody>{displayRows.map((r,i)=>{
- const total=!clean(r.code),dragon=dragonIcons[String(r.code).split('.')[1]],style=betRowStyle(r.code);
- const color=dragon?.[1]||(/^#[a-f0-9]{6}$/i.test(r.textColor)?r.textColor:style.color);
- return <tr key={key(r)} className={total?'copy-total':selected(r)?'copy-selected':''} data-edited={!total&&amounts[key(r)]!==undefined} style={{background:/^#[a-f0-9]{6}$/i.test(r.rowColor)?r.rowColor:style.background}}><td><input aria-label={total?'Tổng tiền trận':`Chọn vé ${i+1}`} type="checkbox" disabled={busy||total} checked={selected(r)} onChange={e=>setChosen({...chosen,[key(r)]:e.target.checked})}/></td><td style={{color}}>{dragon&&<><Icon name={dragon[0]}/>{' '}</>}{betLabel(clean(r.code_name))}</td><td><div className="money-stepper"><button type="button" className="danger" aria-label={`Giảm tiền vé ${i+1}`} disabled={busy||total} onClick={()=>change(r,String(Math.max(0,Number(amount(r)||0)-50000)))}>−</button><input aria-label={total?`Tổng tiền trận ${r.match}`:`Tiền vé ${i+1}`} inputMode="numeric" autoComplete="off" disabled={busy||total} style={{color}} value={money(total?r.money:amount(r))} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} onChange={e=>{const raw=e.target.value.replace(/\s/g,'');if(/^\d{0,12}$/.test(raw))change(r,raw);}}/><button type="button" className="bet" aria-label={`Tăng tiền vé ${i+1}`} disabled={busy||total} onClick={()=>change(r,String(Math.min(999999999999,Number(amount(r)||0)+50000)))}>+</button></div></td></tr>;
- })}{!rows.length&&<tr><td colSpan={3} className="copy-empty">{busy?'Đang tải…':source?'Không có dữ liệu':'Chưa có dữ liệu'}</td></tr>}</tbody></table></div></section></div>
+ return <><form className="copy-sheet" inert={busy} onSubmit={submit}><div className="copy-selectors"><label className="field"><span>Người cược</span><select aria-label="Người cược" value={target} onChange={e=>setTarget(e.target.value)}>{(user.admin?catalog.allUsers:catalog.users.filter(u=>u.id===user.id)).map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label><label className="field"><span>Chọn học sinh giỏi</span><select aria-label="Chọn học sinh giỏi" value={source} onChange={e=>onSource(e.target.value)}><option value="">Chọn học sinh giỏi</option>{catalog.allUsers.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label></div><div className="copy-list"><section className="panel">
+ <label className="copy-all"><input ref={all} aria-label="Chọn tất cả vé" type="checkbox" disabled={busy||!details.length} checked={details.length>0&&count===details.length} onChange={e=>setChosen(Object.fromEntries(details.map(r=>[key(r),e.target.checked])))}/> Chọn tất cả vé <span>{count}/{details.length}</span></label>
+ <div className="table-scroll copy-matches" aria-busy={loading}>
+ {matches.map(({match,title,start,tickets,total})=>{
+  const picked=tickets.filter(selected).length;
+  return <section className="copy-match" key={match}>
+   <label className="copy-match-head">
+    <input type="checkbox" aria-label={`Chọn cả trận ${title}`} disabled={busy||!tickets.length}
+     checked={picked>0&&picked===tickets.length} ref={el=>{if(el)el.indeterminate=picked>0&&picked<tickets.length;}}
+     onChange={e=>chooseMatch(tickets,e.target.checked)}/>
+    <strong>{title}</strong><span aria-label={`Tổng tiền trận ${match}`}>{money(total)}</span>
+   </label>
+   <div className="wager-pair">{tickets.map((r,index)=>{
+    const number=start+index,dragon=dragonIcons[String(r.code).split('.')[1]];
+    const style=betRowStyle(r.code);
+    return <div key={key(r)} className="wager-cell" data-active={selected(r)} data-edited={amounts[key(r)]!==undefined}>
+     <label style={{background:style.background||'Lavender'}}>
+      <input type="checkbox" aria-label={`Chọn vé ${number}`} disabled={busy} checked={selected(r)} onChange={e=>setChosen({...chosen,[key(r)]:e.target.checked})}/>
+      <span>{dragon&&<span style={{color:dragon[1]}}><Icon name={dragon[0]}/> </span>}{betLabel(clean(r.code_name))}</span>
+     </label>
+     <div className="money-stepper"><button type="button" className="danger" aria-label={`Giảm tiền vé ${number}`} disabled={busy} onClick={()=>change(r,String(Math.max(0,Number(amount(r)||0)-50000)))}>−</button><input aria-label={`Tiền vé ${number}`} inputMode="numeric" autoComplete="off" disabled={busy} value={money(amount(r))} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} onChange={e=>{const raw=e.target.value.replace(/\s/g,'');if(/^\d{0,12}$/.test(raw))change(r,raw);}}/><button type="button" className="bet" aria-label={`Tăng tiền vé ${number}`} disabled={busy} onClick={()=>change(r,String(Math.min(999999999999,Number(amount(r)||0)+50000)))}>+</button></div>
+    </div>;
+   })}</div>
+  </section>;
+ })}
+ {!rows.length&&<div className="copy-empty">{busy?'Đang tải…':source?'Không có dữ liệu':'Chưa có dữ liệu'}</div>}
+ </div></section></div>
  <footer className="copy-summary">
    <output aria-live="polite">{count} vé · <strong>{money(selectedTotal)}</strong></output>
    <button type="submit" disabled={busy||!count}>Chép bài</button>
