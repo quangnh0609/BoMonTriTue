@@ -601,47 +601,64 @@ tbody tr:hover {
 }
 .login {
   min-height:100dvh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:var(--canvas,#f1f5f9);
-  padding:16px
+  display:grid;
+  place-items:center;
+  padding:clamp(14px,4vw,40px);
+  color:white;
+  color-scheme:dark;
+  background:
+    radial-gradient(ellipse 69% 85% at 72% 98%,transparent 69%,#217cff66 80%,#79dcff 80.3%,#006aff88 80.7%,transparent 86%),
+    radial-gradient(ellipse 74% 94% at 24% 0%,transparent 65%,#126aff66 80%,#82edff 80.3%,#007aff99 80.7%,transparent 87%),
+    radial-gradient(ellipse at 50% 48%,#103e88,#041637 57%,#01081c);
 }
 .login-card {
-  background:var(--surface,#fff);
-  width:448px;
-  max-width:100%;
-  padding:40px;
-  border-radius:12px;
-  box-shadow:0 25px 50px -12px #00000040
+  width:min(100%,428px);
+  padding:clamp(22px,5vw,40px);
+  background:linear-gradient(135deg,#31599180,#091e46bb 46%,#1b438580);
+  backdrop-filter:blur(26px);
+  border:1px solid #a2d9ff99;
+  border-radius:26px;
+  box-shadow:inset 0 1px 2px #c6ecff66,0 25px 75px #0006;
 }
-.login-card h2 {
-  font-size:24px;
-  color:var(--text,#1f2937);
-  text-align:center;
-  border-bottom:1px solid var(--border,#e5e7eb);
-  padding-bottom:16px;
-  margin-bottom:32px
-}
-.login-card .field {
-  gap:8px;
-  margin-bottom:20px
-}
-.login-card .field>span {
-  font-size:14px;
-  color:var(--muted,#4b5563);
-  font-weight:600
-}
-.login-card input {
-  padding:12px;
-  border-radius:8px;
-  font-size:16px
-}
-.login-card button {
+.login-mark {display:block;width:68px;margin:0 auto 10px}
+.login-brand {text-align:center;color:#cee5ff;font-size:14px;font-weight:600}
+.login-card h1 {text-align:center;font-size:32px;margin:10px 0 28px}
+.login-entry {position:relative;margin-bottom:18px}
+.login-entry .field {gap:8px}
+.login-entry .field>span {color:white;font-size:15px;font-weight:600}
+.login-entry input {
   width:100%;
-  padding:12px;
-  border-radius:8px;
-  box-shadow:0 4px 6px #0002
+  height:50px;
+  background:#ffffff12;
+  border:1px solid #bfdfff77;
+  color:white;
+  padding:0 44px;
+  border-radius:12px;
+  font-size:16px;
+}
+.login-entry input::placeholder {color:#c1d4ef}
+.login-entry input:focus,.login-card button:focus-visible {outline:2px solid #83dfff;outline-offset:2px}
+.login-entry svg {width:21px;fill:none;stroke:#deedff;stroke-width:1.7;stroke-linecap:round}
+.login-entry>svg {position:absolute;left:14px;bottom:15px;pointer-events:none}
+.login-eye {position:absolute;right:0;bottom:0;height:50px;width:46px;display:grid;place-content:center;background:transparent}
+.login-eye:hover {background:#ffffff12}
+.login-options {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:20px}
+.login-options label {display:flex;align-items:center;gap:7px;font-size:14px;min-height:34px;cursor:pointer}
+.login-options input {margin:0;width:18px;height:18px;accent-color:#287aff}
+.login-card button[type=submit] {
+  width:100%;
+  min-height:50px;
+  border-radius:12px;
+  background:linear-gradient(110deg,#0072dd,#393eee 55%,#7728e8);
+  box-shadow:0 6px 24px #156fff55,inset 0 1px #ffffff55;
+  font-size:17px;
+}
+.login-card button[type=submit]:hover {filter:brightness(1.12)}
+@media(max-height:650px) {
+  .login {padding-block:12px}
+  .login-card {padding-block:20px}
+  .login-mark {width:44px}
+  .login-card h1 {margin:6px 0 16px;font-size:26px}
 }
 .loading {
   min-height:100dvh;
@@ -874,13 +891,6 @@ tbody tr:hover {
   }
 }
 @media(max-width:767px) {
-  .login-card {
-    padding:24px
-  }
-  .login-card h2 {
-    font-size:20px;
-    margin-bottom:24px
-  }
   .odds-table {
     font-size:14px
   }
@@ -948,22 +958,6 @@ tbody tr:hover {
 .odds-editor th:last-child {
   background:var(--blue-soft,#eff6ff);
   color:var(--blue-strong,#1d4ed8)
-}
-.login-options {
-  display:grid;
-  gap:8px;
-  margin-bottom:20px
-}
-.login-options label {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  color:var(--muted,#4b5563);
-  font-size:14px;
-  cursor:pointer
-}
-.login-options input {
-  padding:0
 }
 .print-odds {
   display:flex;

@@ -103,6 +103,7 @@ function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]})
 
 export default function Workspace(){
   const [darkMode,setDarkMode]=useState(false);
+  const [showPassword,setShowPassword]=useState(false);
   const loginForm=useRef<HTMLFormElement>(null);
   const loadId=useRef(0);
   useEffect(()=>{const update=()=>{++loadId.current;setRows([]);setSection(sectionFromPath(window.location.pathname));setMenuOpen(false);};update();window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
@@ -196,7 +197,7 @@ export default function Workspace(){
       const me=await fetch('/api/auth',{cache:'no-store'});if(!me.ok)throw new Error('Không lấy được thông tin đăng nhập.');setUser(await me.json());if(window.location.pathname==='/login.aspx'){const next=new URL(window.location.href).searchParams.get('ReturnUrl');navigate(sectionFromPath(next||'/home.aspx'));}
     }catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
-  async function logout(){await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});setUser(null);setRows([]);setModal(null);setNotice('');window.history.replaceState({},'','/login.aspx');}
+  async function logout(){setShowPassword(false);await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});setUser(null);setRows([]);setModal(null);setNotice('');window.history.replaceState({},'','/login.aspx');}
   async function save(action:string,values:Row){
     setBusy(true);setError('');
     try{
@@ -289,7 +290,30 @@ export default function Workspace(){
     }catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
   if(checking)return <main className="loading">Đang tải...</main>;
-  if(!user)return <main className="login"><form ref={loginForm} onInput={e=>{if(savePassword)persistLogin(e.currentTarget,true);}} onSubmit={login} className="login-card"><h2>ĐĂNG NHẬP</h2><Field name="username" title="Tên đăng nhập" placeholder="USERNAME" required autoComplete="username" onInput={e=>{e.currentTarget.value=e.currentTarget.value.toUpperCase();}}/><Field name="password" title="Mật khẩu" placeholder="••••••••" type="password" required autoComplete={savePassword?"current-password":"off"}/><div className="login-options"><label><input type="checkbox" name="remember" defaultChecked/>Ghi nhớ đăng nhập</label><label><input type="checkbox" checked={savePassword} onChange={e=>{const enabled=e.target.checked;setSavePassword(enabled);if(loginForm.current)persistLogin(loginForm.current,enabled);}}/>Lưu mật khẩu</label></div>{error&&<p role="alert" className="error">{error}</p>}<button disabled={busy}>{busy?'Đang đăng nhập…':'ĐĂNG NHẬP'}</button></form></main>;
+  if(!user)return <main className="login"><form ref={loginForm} onInput={e=>{if(savePassword)persistLogin(e.currentTarget,true);}} onSubmit={login} className="login-card">
+    <svg className="login-mark" viewBox="0 0 80 72" aria-hidden="true">
+      <defs>
+        <linearGradient id="ice" x2="1" y2="1"><stop stopColor="#b3ffff"/><stop offset=".48" stopColor="#389aff"/><stop offset="1" stopColor="#3431d7"/></linearGradient>
+        <linearGradient id="iris" x2="1" y2="1"><stop stopColor="#442ae5"/><stop offset="1" stopColor="#d991ff"/></linearGradient>
+      </defs>
+      <path fill="url(#iris)" d="M9 42 52 11 72 26Q81 36 68 45L35 69Q28 74 21 64Z"/>
+      <path fill="url(#ice)" d="M21 64Q12 53 28 43L54 25Q68 16 73 28L54 5Q48 -2 39 4L9 25Q-1 32 6 44Z"/>
+    </svg>
+    <div className="login-brand">Bộ Môn Trí Tuệ</div>
+    <h1>Đăng nhập</h1>
+    <div className="login-entry">
+      <Field name="username" title="Tên đăng nhập" placeholder="Nhập tên đăng nhập" required autoComplete="username" onInput={e=>{e.currentTarget.value=e.currentTarget.value.toUpperCase();}}/>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
+    </div>
+    <div className="login-entry">
+      <Field name="password" title="Mật khẩu" placeholder="••••••••" type={showPassword?'text':'password'} required autoComplete={savePassword?"current-password":"off"}/>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>
+      <button type="button" className="login-eye" aria-label={showPassword?'Ẩn mật khẩu':'Hiện mật khẩu'} onClick={()=>setShowPassword(v=>!v)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>{showPassword&&<path d="M3 3L21 21"/>}</svg>
+      </button>
+    </div>
+    <div className="login-options"><label><input type="checkbox" name="remember" defaultChecked/>Ghi nhớ đăng nhập</label><label><input type="checkbox" checked={savePassword} onChange={e=>{const enabled=e.target.checked;setSavePassword(enabled);if(loginForm.current)persistLogin(loginForm.current,enabled);}}/>Lưu mật khẩu</label></div>{error&&<p role="alert" className="error">{error}</p>}
+    <button type="submit" disabled={busy}>{busy?'Đang đăng nhập…':'Đăng nhập'}</button></form></main>;
   const filtered=rows.filter(r=>Object.values(r).some(v=>clean(v).toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')))&&(!['matches','esports'].includes(section)||statuses.includes(Number(r.status))));
   const columns=section==='payments'?['host_name','user_name','money','datetime','clear']:section==='tickets'?['ticket_name','money','money_win',...(user.showFee?['fee']:[])]:section==='copy'?['match','code_name','money']:section==='teams'?['team','team_name','is_active']:section==='seasons'?['season','season_name','is_active']:['name','money_win','balance','fee'];
   const title=sections.find(s=>s[0]===section)?.[1];

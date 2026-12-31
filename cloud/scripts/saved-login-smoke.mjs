@@ -15,7 +15,7 @@ try{
  await password().fill('UpdatedFakePassword!42');
  await page.reload();await expect(password()).toHaveValue('UpdatedFakePassword!42');
  await page.getByRole('checkbox',{name:'Ghi nhớ đăng nhập',exact:true}).uncheck();
- await page.getByRole('button',{name:'ĐĂNG NHẬP',exact:true}).click();
+ await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
  await expect(page.locator('.login-card .error')).toHaveText('Fixture login rejected');
  await page.reload();await expect(username()).toHaveValue('FIXTURE');await expect(password()).toHaveValue('UpdatedFakePassword!42');await expect(saved()).toBeChecked();
  await saved().uncheck();

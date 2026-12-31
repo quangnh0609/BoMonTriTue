@@ -24,7 +24,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'&&m.text().includes('key'))console.log(m.text());});
  await mkdir('test-results',{recursive:true});
  await page.goto(origin);
- await page.getByRole('heading',{name:'ĐĂNG NHẬP',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'Đăng nhập',exact:true}).waitFor();
  assert.equal(await page.locator('.login-options input[type=checkbox]').count(),2);
  await page.screenshot({path:'test-results/iis-parity-login-desktop.png'});
  await context.addCookies([{name:'bmt_session',value:token,domain:'127.0.0.1',path:'/',httpOnly:true,sameSite:'Lax'}]);

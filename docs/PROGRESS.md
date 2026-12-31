@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Đăng nhập Dark Glass
+
+Cloud cập nhật app/workspace.tsx, app/styles.css và tên truy cập trong hai script smoke. Typecheck sau next typegen và Chromium 320, 390, 1440 px với API giả lập đạt, gồm hiện mật khẩu, lưu và xóa thông tin, báo lỗi. Build Production và 40/40 kiểm thử đạt. Phát hành qua cloud/vercel-neon.
+
 ## BMT #10
 
 cloud/app/ranking-panel.tsx và cloud/app/styles.css cho phép lọc bằng chú thích, nhấn lại để xem cả hai. Thang đo và chiều cao hàng thay đổi theo bộ lọc. Không cần migration. Typecheck, build, 40/40 kiểm thử và cloud/tests/ranking.spec.ts trên Chromium 390 và 1280 px với API giả lập đều đạt.
