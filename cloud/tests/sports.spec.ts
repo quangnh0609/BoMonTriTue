@@ -10,7 +10,9 @@ for(const width of [320,390,1280]){
    'ticket-codes':['11.H','11.W','21.O','21.U','41.D','41.H','41.W','12.H','12.W'].map((code,i)=>({code,code_name:(i<7?'H1. ':'H2. ')+['Wolverhampton Wanderers -0.5','Chelsea +0.5','Tài 1.25','Xỉu 1.25','Hòa','Arsenal','Chelsea','Arsenal','Chelsea'][i]})),
    matches:[fixture,{...fixture,match:'M2',home:'Manchester United',way:'Wolverhampton Wanderers'}],
    esports:[{match_id:'E1',home:'T1',way:'Gen.G',season:'LCK',status:2,match_time:fixture.time,host_name:'Minh Anh'}],
-   'esport-detail':[{game_no:1,ou_line:26.5,hc_line:-3.5,minute_line:31},{game_no:3,ou_line:25},{game_no:6,ou_line:2.5}],
+   'esport-detail':[{game_no:1,ou_line:26.5,hc_line:-3.5,minute_line:31},{game_no:2,ou_line:null,ou_over_win:0.9,hc_line:' ',hc_way_win:0.9},
+    {game_no:3,ou_line:25,ou_under_win:0.85,hc_line:0,hc_home_win:0.95,minute_over_win:0.9,dragon_hc_way_win:0.9,first_home_win:1.1},
+    {game_no:4,dragon_ou_line:'',dragon_ou_under_win:0.9},{game_no:6,ou_line:2.5,minute_line:33,minute_under_win:0.9,win_home_win:1.2}],
    tickets:[{rowBold:'1',match:'',ticket_name:'Minh Anh',money:100,money_win:95,rowColor:'#FF3333'},
      {rowBold:'1',match:'M1',ticket_name:'Arsenal vs Chelsea',money:100,money_win:95,rowColor:'#0099FF'},
      ...Array.from({length:28},(_,i)=>({match:'M1',code:'11',ticket:String(i),ticket_name:'Arsenal vs Chelsea · Tài '+i,money:100,fee:5,money_win:[95,-100,0][i%3],result_name:['Thắng','Thua',''][i%3]}))]
@@ -66,6 +68,10 @@ for(const width of [320,390,1280]){
   await nav.getByText('Esport',{exact:true}).click();
   await expect(page.locator('.esport-games h4')).toHaveText(['Game 1','Game 3','BO x']);
   await expect(page.locator('.esport-games')).toContainText('26.5');
+  const cards=page.locator('.esport-games .football-period');
+  await expect(cards.nth(1).locator('dt')).toHaveText(['Tài kill','Chấp kill · T1','Mạng đầu · T1','Tổng kill · Xỉu','Chấp kill · T1']);
+  await expect(cards.nth(1).locator('dd')).toHaveText(['25','0','1.1','0.85','0.95']);
+  await expect(cards.last().locator('dt')).toHaveText(['Tài game']);
   await check('esport');
   await checkTools(3);
   await nav.getByText('Vé cược',{exact:true}).click();

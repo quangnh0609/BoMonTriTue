@@ -640,15 +640,20 @@ function EsportDetails({row}:{row:Row}){
  const [games,setGames]=useState<Row[]|null>(null),[error,setError]=useState('');
  useEffect(()=>{let active=true;api('esport-detail',{match:clean(row.match_id||row.match)}).then(v=>{if(active)setGames(v);}).catch(()=>{if(active)setError('Không tải được kèo Esport.');});return()=>{active=false;};},[row.match_id,row.match]);
  if(error||!games)return <div className="esport-games">{error||'Đang tải...'}</div>;
- const available=games.filter(g=>gameOdds.some(key=>g[key]!=null&&g[key]!==''));
+ const available=games.map(game=>({game,lines:esportListLines(row,game)})).filter(({lines})=>lines.length);
  if(!available.length)return <div className="esport-games">Chưa có kèo</div>;
- const rounds=available.filter(g=>Number(g.game_no)<6);
+ const rounds=available.filter(({game})=>Number(game.game_no)<6);
  return <div className="esport-games">
-   {rounds.length>0&&rounds.every((g,i)=>Number(g.game_no)===i+1)&&<div className="esport-bo">BO{rounds.length}</div>}
-   {available.map(game=><GameOddsCard key={game.game_no} row={row} current={game}/>)}
+   {rounds.length>0&&rounds.every(({game},i)=>Number(game.game_no)===i+1)&&<div className="esport-bo">BO{rounds.length}</div>}
+   {available.map(({game,lines})=><section key={game.game_no} className="football-period">
+     <h4>{Number(game.game_no)===6?'BO x':`Game ${game.game_no}`}</h4>
+     <dl>{lines.map(([key,title])=><div key={key}><dt>{title}</dt>
+       <dd>{key.endsWith('hc_line')&&Number(game[key])>0?'+':''}{decimalText(game[key])}</dd></div>)}</dl>
+   </section>)}
  </div>;
 }
-function GameOddsCard({row,current}:{row:Row;current:Row}){
+function esportListLines(row:Row,current:Row){
+ const present=(key:string)=>clean(current[key])!=='';
  const home=clean(row.home_name||row.home),away=clean(row.way_name||row.way);
  const bo=Number(current.game_no)===6,unit=bo?'game':'kill';
  const lines:[string,string][]=[['ou_line','Tài '+unit],['hc_line','Chấp '+unit+' · '+home]];
@@ -660,15 +665,13 @@ function GameOddsCard({row,current}:{row:Row;current:Row}){
    ['tech','chemtech','wind','water','fire','earth'].forEach((key,i)=>lines.push(['first_dragon_'+key+'_win','Rồng đầu '+['công nghệ','hóa kỹ','gió','nước','lửa','đất'][i]]));
  }
  for(const [key,title] of [['ou','Tổng '+unit],['hc','Chấp '+unit],['minute','Phút'],['dragon_ou','Tổng rồng'],['dragon_hc','Chấp rồng']]){
+   // Stored default prices do not open a market without its line.
+   if(!present(key+'_line')||(bo&&key!=='ou'&&key!=='hc'))continue;
    const handicap=key.endsWith('hc');
    lines.push([key+(handicap?'_home_win':'_over_win'),title+' · '+(handicap?home:'Tài')],
      [key+(handicap?'_way_win':'_under_win'),title+' · '+(handicap?away:'Xỉu')]);
  }
- return <section className="football-period">
-   <h4>{bo?'BO x':`Game ${current.game_no}`}</h4>
-   <dl>{lines.filter(([key])=>current[key]!=null&&current[key]!=='').map(([key,title])=>
-     <div key={key}><dt>{title}</dt><dd>{key.endsWith('hc_line')&&Number(current[key])>0?'+':''}{decimalText(current[key])}</dd></div>)}</dl>
- </section>;
+ return lines.filter(([key])=>present(key));
 }
 
 function Field({name,title,type='text',...props}:{name:string;title?:string;type?:string}&React.InputHTMLAttributes<HTMLInputElement>){const Input=type==='number'?NumericInput:'input';return <label className="field"><span>{title||label(name)}</span><Input name={name} type={type} {...props}/></label>;}

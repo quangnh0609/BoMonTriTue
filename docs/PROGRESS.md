@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Danh sách kèo Esport
+
+app/workspace.tsx lọc tỷ lệ theo mốc của từng kèo trước khi dựng thẻ game. Giữ chấp 0, các cửa độc lập và giới hạn BO x ở tổng game và chấp game. Không thay đổi API, dữ liệu hay cách tính. tests/sports.spec.ts có dữ liệu mô phỏng tỷ lệ mặc định khi thiếu mốc. Build và kiểm tra Chromium 320, 390, 1280 px đạt.
+
 ## Chép bài hai cột
 
 app/workspace.tsx và app/styles.css nhóm vé theo trận, thêm chọn cả trận và tô viền các vé đã chọn. Giữ tổng mọi vé tại đầu trận và tổng vé đã chọn ở chân màn hình. Không sửa API. Build và kiểm tra lưu vé chọn bằng scripts/copy-ui-smoke.mjs với API giả lập đạt. tests/menus.spec.ts đạt ở 320, 390, 1280 px. copy-stability-smoke đạt 3 lượt 1.000 vé mô phỏng.

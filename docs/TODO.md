@@ -4,7 +4,7 @@
 - [ ] Trên điện thoại thật, kiểm tra chọn cả trận và bàn phím khi nhập số dài ở Chép bài và phần chân hộp thoại khi sửa dữ liệu.
 - [ ] Khi phát hành, kiểm tra thanh công cụ và sáu nút trên điện thoại thật, màu dòng người chơi và dòng trận cùng việc ẩn Phế trên trang Vé cược.
 
-- [ ] Đối chiếu bảng vé nhiều chữ số trên điện thoại thật và các trận Esport có nhiều kèo.
+- [ ] Đối chiếu bảng vé nhiều chữ số trên điện thoại thật và các trận Esport có kèo đã bỏ mốc nhưng còn tỷ lệ mặc định.
 
 - [ ] Kiểm tra thao tác vuốt thanh kéo menu Thêm trên Safari iOS và Chrome Android với tài khoản quản trị.
 
