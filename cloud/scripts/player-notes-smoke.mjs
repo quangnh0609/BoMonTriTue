@@ -70,7 +70,7 @@ try{
  await go('matches');
  await button(nav,'Yêu cầu').click();
  await expect(page).toHaveURL(origin+'/notes.aspx');
- await expect(page.locator('.breadcrumb')).toContainText('Yêu cầu');
+ await expect(page.locator('.page-title')).toContainText('Yêu cầu');
  await expect(page.getByRole('heading',{level:1})).toHaveText('Yêu cầu');
  await expect(page.locator('.notes-panel .empty')).toHaveText('Chưa có yêu cầu phù hợp.');
  await page.getByLabel('Nội dung yêu cầu').fill('Chỉnh lại trường tỷ lệ cho hiệp 1');

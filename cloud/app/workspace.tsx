@@ -138,6 +138,7 @@ export default function Workspace(){
   }
   const [section,setSection]=useState('home'),[rows,setRows]=useState<Row[]>([]),[catalog,setCatalog]=useState<Catalog>({teams:[],seasons:[],users:[],allUsers:[]});
   const [copySource,setCopySource]=useState('');
+  const swipeStart=useRef<number|null>(null);
   const [menuOpen,setMenuOpen]=useState(false),[filterOpen,setFilterOpen]=useState(false);
   useEffect(()=>{
     if(!menuOpen)return;
@@ -382,17 +383,36 @@ export default function Workspace(){
 
   const allowedSections=sections.filter(([id])=>user.admin||!['teams','seasons','notes'].includes(id));
   const dockActive=menuOpen||!dockItems.includes(section)?'more':section;
-  return <div className="shell"><header className="topbar"><div className="breadcrumb">{section!=='home'&&<><button className="breadcrumb-home ghost" onClick={()=>navigate('home')}><Icon name="house-chimney"/><span>Trang chủ</span></button><span className="separator">/</span></>}<span>{title}</span></div><div className="account"><span title={accountName}>{accountName}</span><button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'} title={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'}><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          {darkMode?<><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></>:<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>}
-        </svg><span>{darkMode?'Sáng':'Tối'}</span></button><button className="logout" onClick={logout}>THOÁT</button></div></header><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}
+  return <div className="shell"><div className="shell-body">{menuOpen&&<button className="sidebar-shade" aria-label="Đóng menu" onClick={()=>setMenuOpen(false)}/>}
     <aside id="section-menu" className={menuOpen?'open':''}>
+      <div className="side-brand"><i aria-hidden="true"/>Bộ Môn Trí Tuệ</div>
+      <button type="button" className="sheet-handle" aria-label="Thu gọn menu" onClick={()=>setMenuOpen(false)}
+        onTouchStart={e=>{swipeStart.current=e.touches[0].clientY;}}
+        onTouchCancel={()=>{swipeStart.current=null;}}
+        onTouchEnd={e=>{
+          if(swipeStart.current!==null&&e.changedTouches[0].clientY-swipeStart.current>36)setMenuOpen(false);
+          swipeStart.current=null;
+        }}/>
       <nav aria-label="Danh mục">
         {allowedSections.map(([id,title])=><button key={id} aria-current={section===id?'page':undefined}
           className={`${section===id?'active ':''}${dockItems.includes(id)?'primary ':''}${id===(user.admin?'teams':'settings')?'nav-bottom':''}`}
           onClick={()=>id===section?setMenuOpen(false):navigate(id)}><Icon name={icons[id]}/>{title}</button>)}
       </nav>
+      <div className="account">
+        <b aria-hidden="true">{accountName.slice(0,1).toUpperCase()}</b>
+        <div><strong title={accountName}>{accountName}</strong><small>{user.admin?'Quản trị viên':'Thành viên'}</small></div>
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'} title={darkMode?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối'}><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          {darkMode?<><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></>:<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>}
+        </svg><span>{darkMode?'Sáng':'Tối'}</span></button>
+      </div>
+      <button className="logout" onClick={logout}>
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10 3H4v18h6m0-9h11m-5-5 5 5-5 5"/>
+        </svg>Đăng xuất
+      </button>
     </aside>
     <main className={`content section-${section}`} aria-busy={loading}>
+    {section!=='home'&&<h1 className="page-title">{title}</h1>}
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
     {section==='home'?<><div className="home-grid"><section className="panel upcoming"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg> Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><MatchInfo row={row} showMarkets={row.bet_print_type==='match'} action={<button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/></article>)}</div></section><div className="home-right"><RankingPanel key={user.id} userId={user.id} rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div><HomeTickets key={user.id} user={user} users={catalog.allUsers} ranking={ranking}/></>:
     section==='notes'?<NotesPanel user={user}/>:

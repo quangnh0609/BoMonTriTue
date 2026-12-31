@@ -1,5 +1,7 @@
 # Quyết định và lý do
 
+- Bỏ thanh tiêu đề chung để tăng diện tích nội dung. Tài khoản và giao diện nằm cuối sidebar PC hoặc đầu menu Thêm trên mobile. Đăng xuất tách khỏi các nút chuyển trang để hạn chế bấm nhầm.
+
 - Trang chủ dùng hai cột từ 1024 px để so sánh trận và xếp hạng. Dưới ngưỡng này dùng thanh điều hướng dưới để dễ thao tác bằng một tay, gom các mục còn lại vào Thêm theo quyền.
 
 - Skill bmt-notes gộp quyền triển khai vào lần chốt phương án để tránh hỏi hai lần cho cùng phạm vi. Phải nêu đích triển khai trước khi chốt.

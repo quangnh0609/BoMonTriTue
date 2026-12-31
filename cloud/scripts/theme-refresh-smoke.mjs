@@ -30,13 +30,14 @@ try{
  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await expect(page.locator('body')).toContainText('Đang tải');
  releaseAuth();await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-pressed','true');
- const label=page.locator('.account > span');
+ const label=page.locator('.account strong');
  await expect(label).toHaveText(fullName);
  await expect(label).toHaveAttribute('title',fullName);
  for(const width of [1280,320]){
   await page.setViewportSize({width,height:800});
+  if(width<1024)await page.locator('.mobile-dock').getByText('Thêm').click();
   assert.ok(await label.evaluate(el=>el.clientWidth>0 && el.scrollWidth>el.clientWidth && getComputedStyle(el).textOverflow==='ellipsis'));
-  assert.ok(await page.locator('.topbar').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.ok(await page.locator('.account').evaluate(el=>el.scrollWidth<=el.clientWidth));
   await expect(page.locator('.logout')).toBeInViewport();
  }
  releaseAuth=undefined;await page.reload();

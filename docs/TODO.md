@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Kiểm tra thao tác vuốt thanh kéo menu Thêm trên Safari iOS và Chrome Android với tài khoản quản trị.
+
 - [ ] Đối chiếu khoảng trống dưới thanh điều hướng trên iPhone có vùng an toàn và bàn phím Android khi nhập vé.
 
 - [ ] Khi phát hành Dark Glass, kiểm tra bàn phím ảo trên điện thoại thật và đăng nhập thành công trên PC.

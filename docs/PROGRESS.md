@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Điều hướng không dùng header
+
+Cloud đã chuyển tài khoản, giao diện và đăng xuất vào sidebar PC hoặc menu Thêm trên mobile. Trang chủ dùng toàn bộ chiều cao, các trang khác có tiêu đề trong nội dung. Sửa app/workspace.tsx, app/styles.css, tests/navigation.spec.ts và các script smoke. Không thay đổi API hoặc cơ sở dữ liệu. Build, TypeScript, 40 kiểm thử, 6 bài Chromium và theme-refresh-smoke với API giả lập đều đạt.
+
 ## Trang chủ Sports Premium
 
 Cloud cập nhật app/workspace.tsx, ranking-panel.tsx, layout.tsx và styles.css. PC giữ sidebar, trận và xếp hạng chia hai cột. Mobile xếp dọc, thanh dưới có bốn lối tắt và menu Thêm theo quyền. Vé nằm phía dưới. Giữ giao diện sáng đã chọn, mặc định tối cho tài khoản chưa chọn. Build và 40/40 kiểm thử đạt. Chromium đạt 6/6 bài điều hướng và xếp hạng với API giả lập ở 320, 390, 768 và 1280 px. Không cần migration.
