@@ -1778,11 +1778,11 @@ tbody tr:hover {
 /* Football fixtures: grouped markets instead of a comparison table. */
 .section-matches .match-grid{margin-top:20px;gap:20px}
 .section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:clip;border:1px solid var(--border-card,#dce5ef);box-shadow:0 3px 14px #0f172a08}
-.section-matches .match-card>.actions{position:sticky;top:0;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
-.section-matches .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
+:is(.section-matches,.section-esports) .match-card>.actions{position:sticky;top:0;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
+:is(.section-matches,.section-esports) .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
 @media(max-width:360px) {
-  .section-matches .match-card>.actions {padding:6px 3px;gap:2px}
-  .section-matches .match-card>.actions button {font-size:9px;padding-inline:0}
+  :is(.section-matches,.section-esports) .match-card>.actions {padding:6px 3px;gap:2px}
+  :is(.section-matches,.section-esports) .match-card>.actions button {font-size:9px;padding-inline:0}
 }
 .football-info{padding:18px}
 .football-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px}
@@ -2012,8 +2012,7 @@ tbody tr:hover {
   }
 }
 
-.section-matches .web-import-actions {flex:1;align-items:center}
-.section-matches .toggle-groups {margin-left:auto}
+
 .match-group-heading {
   grid-column:1/-1;
   display:flex;
@@ -2228,51 +2227,19 @@ tbody tr:hover {
   .match-group-heading i {display:none}
   .match-group-heading::before {content:'▾';width:16px}
   .match-group-heading[aria-expanded=false]::before {content:'▸'}
-  .match-card>.actions {
-    order:2;position:relative;display:flex;gap:6px;padding:10px;margin:0;
-    background:transparent;border:0;border-top:1px solid var(--border,#dae5fa)
-  }
-  .match-card>.actions button,.match-more summary,.series-picker button {
-    display:flex;flex-direction:row;justify-content:center;align-items:center;gap:5px;
-    flex:1;min-height:38px;font-size:13px;font-weight:600;white-space:nowrap;
-    color:inherit;background:var(--surface,#fff);border:1px solid var(--glass-line);border-radius:9px;padding:6px
-  }
-  .match-card>.actions .bet,.series-picker button[aria-pressed=true] {background:var(--accent);color:white;border-color:transparent}
-  .match-card>.actions .danger {color:var(--loss)}
-  .match-more summary {list-style:none;cursor:pointer;min-width:40px}
-  .match-more summary::-webkit-details-marker {display:none}
-  .match-more>div {position:absolute;bottom:100%;right:8px;display:flex;gap:5px;padding:6px;background:var(--surface,white);box-shadow:0 5px 22px #0004;border-radius:12px}
-  .match-more>div button {padding-inline:12px}
-  .match-card>.actions button:hover,.match-more summary:hover,.series-picker button:hover {border-color:#529aff}
+  .match-card.status-1 {color:#f00}
+  .match-card.status-2 {color:var(--green-text,#15803d)}
+  .match-card.status-3 {color:var(--pink-text,#c026d3)}
+  .match-card.status-4 {color:var(--muted,#4b5563)}
+  .match-card.status-5 {color:var(--muted-secondary,#6b7280)}
   .football-info {padding:14px}
   .football-teams {padding:16px 0}
   .football-teams h3 {font-size:clamp(16px,1.5vw,22px);overflow-wrap:anywhere}
-  .football-time,.card-line {font-size:13px;color:var(--muted,#455979)}
-  .football-status,.card-line:first-of-type span:last-child {background:var(--soft,#eff5ff);border-radius:8px;padding:5px 8px;color:var(--wait)}
-  .status-2 :is(.football-status,.card-line:first-of-type span:last-child) {color:var(--gain)}
-  .status-1 :is(.football-status,.card-line:first-of-type span:last-child) {color:var(--loss)}
-  .odds-matrix {width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--border,#dae5fa);border-radius:11px}
-  .odds-matrix :is(th,td) {padding:9px 4px;text-align:center;font-size:14px;white-space:normal;color:inherit;line-height:1.3;font-variant-numeric:tabular-nums}
-  .odds-matrix th:first-child {width:37%;text-align:left;padding-left:9px;overflow-wrap:anywhere}
-  .odds-matrix thead th {background:var(--soft,#e8f0ff)}
-  .odds-matrix tbody th {background:transparent;font-weight:500}
-  .odds-matrix small {color:var(--muted,#536784)}
   .card-line {margin:12px 14px 0}
   .match-title {margin:14px;font-size:20px;overflow-wrap:anywhere}
-  .series,.esport-games {margin:0 14px 12px}
-  .series-picker {display:flex;gap:6px;overflow:auto;align-items:center}
-  .series-picker strong {color:var(--blue-text,#244fcc);margin-right:4px}
-  .series dl {margin:10px 0 0}
-  .series dl div {display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border,#dbe4f4);padding:8px 4px;font-size:14px}
-  .series dt {font-weight:500;overflow-wrap:anywhere}
-  .series dd {margin:0;font-variant-numeric:tabular-nums}
   @media(max-width:1023px) {.match-grid {grid-template-columns:minmax(0,1fr)}}
   @media(max-width:520px) {
     .football-info {padding:10px}
-    .match-card>.actions {gap:4px;padding:7px}
-    .match-card>.actions button {font-size:12px}
-    .match-card>.actions i {display:none}
-    .odds-matrix :is(th,td) {font-size:12px;padding:7px 2px}
     .match-title {font-size:17px}
   }
 }
@@ -2281,7 +2248,9 @@ tbody tr:hover {
   thead th {background:var(--soft,#eaf1ff);color:inherit}
   tbody tr:not(.ledger-total) {background:transparent!important;color:inherit!important}
   tbody tr[data-cleared=yes]:not(.ledger-total) {background:#eab30812!important}
-  .ledger-total {background:var(--blue-strong,#164298)!important;color:white!important}
+  .ledger-total {color:white!important}
+  tr[data-total=player] {background:#7239ad!important}
+  tr[data-total=match] {background:#195594!important}
   td.number {text-align:right;font-variant-numeric:tabular-nums}
   tr:not(.ledger-total) {
     --outcome:currentColor;
@@ -2289,13 +2258,12 @@ tbody tr:hover {
     &[data-outcome=loss] {--outcome:var(--loss)}
     &[data-outcome=pending] {--outcome:var(--wait)}
     td[data-label="Lãi/Lỗ"] {color:var(--outcome);font-weight:700}
-    .ticket-mobile-fee {color:var(--muted,#52617a)}
   }
   td {padding-block:7px;line-height:1.35}
   @media(max-width:767px) {td {padding-block:5px;line-height:1.3}}
 }
-.section-matches .toggle-groups {display:grid;place-items:center;padding:9px}
-.section-matches .odds-matrix tbody tr:nth-child(even) {background:#789ff315}
+
+
 .section-esports .match-card .match-title {
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   gap:12px;align-items:center
@@ -2309,4 +2277,48 @@ tbody tr:hover {
   tr[data-market=LightSkyBlue] .ticket-description {box-shadow:inset 3px 0 #38bdf8}
   .ticket-description {padding-left:9px}
 }
-.shell .section-tickets .ticket-ledger .ledger-total {background:#224f9b!important}
+
+/* Keep match controls available above the scrolled fixtures. */
+.fixture-tools {
+  display:flex;align-items:center;gap:clamp(4px,1vw,10px);
+  padding:clamp(5px,1vw,10px)
+}
+.content .filter .fixture-tools button {
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:auto;height:40px;white-space:nowrap;
+  border-radius:9px;padding:8px clamp(6px,1.4vw,16px);
+  font-size:clamp(12px,1.2vw,14px)
+}
+.fixture-tools .fixture-add {background:var(--accent)}
+.fixture-tools .import-button {background:#047857}
+.filter .fixture-tools .filter-toggle {border:1px solid var(--glass-line);margin-left:auto}
+.fixture-tools .toggle-groups {background:var(--soft,#eef4ff);color:inherit;border:1px solid var(--glass-line)}
+.fixture-tools .filter-toggle span i {display:none}
+.fixture-tools button:hover {filter:brightness(1.12)}
+.fixture-tools button[aria-expanded=true] {background:var(--soft,#edf4ff)}
+.match-card>.actions button:disabled {cursor:not-allowed;opacity:.56}
+.section-esports .esport-games {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+  gap:10px;padding:0 12px 12px
+}
+.section-esports .esport-bo {grid-column:1/-1;margin:0;font-size:14px}
+.section-esports .football-period h4 {color:inherit;margin-bottom:8px}
+.section-esports .football-period dl {display:grid;gap:5px;margin:0}
+.section-esports .football-period dl div {
+  display:flex;justify-content:space-between;align-items:center;gap:5px;
+  font-size:12px;border-radius:6px;background:var(--surface,#fff);
+  border:1px solid var(--border-odd,#e8edf3);padding:7px
+}
+.section-esports .football-period dt {font-weight:500;overflow-wrap:anywhere}
+.section-esports .football-period dd {font-variant-numeric:tabular-nums;margin:0}
+@media(max-width:520px) {
+  .content .filter .fixture-tools button {flex:1;gap:6px;padding-inline:4px}
+  .content .filter .fixture-tools .toggle-groups {flex:0 0 36px}
+  .section-esports .esport-games {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:8px;gap:6px}
+  .section-esports .football-period {padding:6px}
+  .section-esports .football-period dl div {padding:5px}
+}
+@media(max-width:355px) {
+  .content .filter .fixture-tools button {font-size:11px}
+  .filter .fixture-tools .filter-toggle::after {width:6px;height:6px}
+}

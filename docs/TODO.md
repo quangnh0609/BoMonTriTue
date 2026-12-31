@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Khi phát hành, kiểm tra thanh công cụ và sáu nút trên điện thoại thật, màu dòng người chơi và dòng trận cùng việc ẩn Phế trên trang Vé cược.
+
 - [ ] Đối chiếu bảng vé nhiều chữ số trên điện thoại thật và các trận Esport có nhiều kèo.
 
 - [ ] Kiểm tra thao tác vuốt thanh kéo menu Thêm trên Safari iOS và Chrome Android với tài khoản quản trị.

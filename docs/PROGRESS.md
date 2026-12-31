@@ -2,7 +2,9 @@
 
 ## Trận đấu, Esport và Vé cược
 
-Cloud bỏ tiêu đề ba trang. app/workspace.tsx hiển thị bảng kèo theo hiệp và chọn Game hoặc BO x, gom thao tác phụ vào dấu ba chấm. app/legacy-panels.tsx và app/styles.css giữ bảng vé gọn, đánh dấu kết quả và loại vé. Kiểm tra bằng tests/sports.spec.ts với API giả lập. Không đổi API hoặc schema. Build, TypeScript, 40 kiểm thử và 7 bài Chromium (sports, navigation) đạt.
+Cloud đã gom thanh công cụ một hàng, khôi phục thẻ kèo và màu trạng thái, hiển thị sáu nút theo quyền trong app/workspace.tsx và app/styles.css. Esport thu gọn theo nhóm riêng. app/legacy-panels.tsx phân biệt dòng người chơi tím và dòng trận xanh trên trang Vé cược. Bỏ Phế riêng trên trang này. Không đổi API, công thức tính hay schema.
+
+Build, TypeScript và tests/sports.spec.ts trên Chromium 320, 390 và 1280 px với API giả lập đạt. Phát hành qua cloud/vercel-neon.
 
 ## Điều hướng không dùng header
 
