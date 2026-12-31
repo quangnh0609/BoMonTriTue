@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Popup Cược phương án C
+
+app/legacy-editors.tsx ghép các cửa theo mã kèo và hiệp hoặc game, tô ô có tiền và tính tổng. app/workspace.tsx đưa tên trận vào tiêu đề. app/styles.css dùng hai cột cho PC và mobile. Giữ API và quy tắc lưu. Build, TypeScript, 3 kiểm thử ticket-entry và tests/sports.spec.ts trên Chromium 320, 390, 1280 px với API mô phỏng đạt.
+
 ## Bảy menu và hộp thoại
 
 Đồng bộ Kèo chung cuộc, Chép bài, Phép thuật, Đội, Mùa giải, Yêu cầu và Cài đặt với Trang chủ. Giữ quyền, API và dữ liệu. Chép bài hiện tổng vé chọn trên thanh cố định. Kèo chung cuộc hỗ trợ thu gọn.

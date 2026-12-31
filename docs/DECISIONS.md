@@ -1,5 +1,6 @@
 # Quyết định và lý do
 
+- Popup Cược dùng hai cột để so sánh hai cửa cùng kèo. Với 1X2 đặt Hòa ở hàng riêng để đủ ba lựa chọn.
 - Chép bài chỉ cộng các vé đã chọn vào tổng ở chân màn hình để người dùng đối chiếu trước khi gửi. Giữ tiêu đề hộp thoại và bỏ tiêu đề trang trùng với điều hướng.
 - Giữ Vé cược dạng bảng trên PC và mobile để so sánh nhiều dòng, bỏ hiển thị Phế trên trang Vé cược cho mọi tài khoản. Ba trang Trận đấu, Esport và Vé cược dùng trạng thái điều hướng thay cho tiêu đề trang.
 

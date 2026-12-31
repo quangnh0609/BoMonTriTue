@@ -6,7 +6,8 @@ for(const width of [320,390,1280]){
   const showFee=width!==390;
   const fixture={match:'M1',home:'Arsenal',way:'Chelsea',season:'Premier League',status:2,time:'2099-01-01T18:30:00',host_name:'Minh Anh',h1_goal_over_under:1.25,ft_goal_over_under:2.75,h1_goal_handicap:0,ft_goal_handicap:-0.5,ft_euro_home:1.8,h2_card_handicap:0.25};
   const data:Record<string,unknown>={
-   catalog:{teams:[],seasons:[],users:[],allUsers:[]},
+   catalog:{teams:[],seasons:[],users:[],allUsers:[{id:7,name:"Demo"}]},
+   'ticket-codes':['11.H','11.W','21.O','21.U','41.D','41.H','41.W','12.H','12.W'].map((code,i)=>({code,code_name:(i<7?'H1. ':'H2. ')+['Wolverhampton Wanderers -0.5','Chelsea +0.5','Tài 1.25','Xỉu 1.25','Hòa','Arsenal','Chelsea','Arsenal','Chelsea'][i]})),
    matches:[fixture,{...fixture,match:'M2',home:'Manchester United',way:'Wolverhampton Wanderers'}],
    esports:[{match_id:'E1',home:'T1',way:'Gen.G',season:'LCK',status:2,match_time:fixture.time,host_name:'Minh Anh'}],
    'esport-detail':[{game_no:1,ou_line:26.5,hc_line:-3.5,minute_line:31},{game_no:3,ou_line:25},{game_no:6,ou_line:2.5}],
@@ -50,6 +51,18 @@ for(const width of [320,390,1280]){
   await expect(page.locator('.football-info').first()).toContainText('+0.25');
   await check('football');
   await checkTools(4);
+  await page.locator('.match-card').first().getByRole('button',{name:'Cược',exact:true}).click();
+  const popup=page.locator('.dialog.ticket');
+  await expect(popup.locator('.wager-pair')).toHaveCount(4);
+  await expect(popup.locator('.wager-pair').nth(2).locator('strong')).toHaveText(['Arsenal','Chelsea','Hòa']);
+  await popup.getByLabel('Tăng tiền 11.H').click();
+  await popup.getByLabel('Tăng tiền 11.W').click();
+  await popup.getByLabel('Tăng tiền 21.O').click();
+  await expect(popup.locator('output')).toHaveText('2 vé 100 000 đ');
+  await expect(popup.locator('[name="money:11.H"]')).toHaveValue('0');
+  await page.screenshot({path:test.info().outputPath('pairs.png')});
+  expect(await popup.locator('.ticket-options,.wager-cell,.money-stepper').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
+  await popup.locator('.cancel').click();
   await nav.getByText('Esport',{exact:true}).click();
   await expect(page.locator('.esport-games h4')).toHaveText(['Game 1','Game 3','BO x']);
   await expect(page.locator('.esport-games')).toContainText('26.5');

@@ -42,5 +42,43 @@ export function TicketEntryFields({values:v,codes,users,busy,onUser}:{values:Row
  function set(code:string,value:string){
   setAmounts(current=>updateTicketAmounts(current,v.kind,code,value));
  }
- return <div className="ticket-entry"><div className="form-grid"><label className="field"><span>Người cược *</span>{users.length===1?<input readOnly value={users[0].fullName||users[0].name}/>:<SearchSelect title="Người cược" value={String(v.user_id)} onChange={id=>{if(id)void onUser(Number(id));}} required options={users.map(u=>({value:String(u.id),label:u.fullName||u.name}))}/>}</label><label className="field"><span>Trận đấu *</span><input value={cleanText(v.title||v.match||v.season)} readOnly/></label></div><div className="ticket-options"><table><thead><tr><th>Vé cược</th><th>Tiền cược</th></tr></thead><tbody>{codes.map(c=><tr key={c.code} style={betRowStyle(c.code)}><td>{ticketName(c)}</td><td><div className="money-stepper"><button type="button" className="danger" aria-label={`Giảm tiền ${c.code}`} disabled={busy} onClick={()=>set(c.code,String(Math.max(0,Number(amounts[c.code]||0)-50000)))}>−</button><input name={`money:${c.code}`} aria-label={`Số tiền ${ticketName(c)}`} inputMode="numeric" autoComplete="off" value={moneyText(amounts[c.code])} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} onChange={e=>{const raw=e.target.value.replace(/\s/g,'');if(/^\d{0,12}$/.test(raw))set(c.code,raw);}}/><button type="button" className="bet" aria-label={`Tăng tiền ${c.code}`} disabled={busy} onClick={()=>set(c.code,String(Math.min(999999999999,Number(amounts[c.code]||0)+50000)))}>+</button></div></td></tr>)}</tbody></table></div>{!codes.length&&<div className="empty">Không có kèo để nhập.</div>}</div>;
+ const groups=new Map<string,Map<string,Row[]>>();
+ for(const c of codes){
+  const code=String(c.code);
+  const part=v.kind==='champion'?'Chung cuộc':code.startsWith('71.')?'Giao bóng':
+   /^(H1|H2|FT|Game\s*\d+|G\d+)\./i.exec(ticketName(c))?.[1]||
+   (v.kind==='esport'?code.split('.')[0]:({1:'H1',2:'H2',3:'FT'} as Record<string,string>)[code[1]]||'Kèo trận đấu');
+  const key=v.kind==='champion'?'teams':code.split('.').slice(0,v.kind==='esport'?2:1).join('.');
+  if(!groups.has(part))groups.set(part,new Map());
+  const markets=groups.get(part)!;
+  if(!markets.has(key))markets.set(key,[]);
+  markets.get(key)!.push(c);
+ }
+ const selected=Object.values(amounts).map(Number).filter(n=>n>0);
+ function option(c:Row,part:string){
+  const label=ticketName(c);
+  const title=label.startsWith(part+'.')?label.slice(part.length+1).trim():label;
+  return <div key={c.code} className="wager-cell" data-active={Number(amounts[c.code])>0}>
+   <strong>{title}</strong>
+   <div className="money-stepper"><button type="button" className="danger" aria-label={`Giảm tiền ${c.code}`} disabled={busy} onClick={()=>set(c.code,String(Math.max(0,Number(amounts[c.code]||0)-50000)))}>−</button><input name={`money:${c.code}`} aria-label={`Số tiền ${ticketName(c)}`} inputMode="numeric" autoComplete="off" value={moneyText(amounts[c.code])} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} onChange={e=>{const raw=e.target.value.replace(/\s/g,'');if(/^\d{0,12}$/.test(raw))set(c.code,raw);}}/><button type="button" className="bet" aria-label={`Tăng tiền ${c.code}`} disabled={busy} onClick={()=>set(c.code,String(Math.min(999999999999,Number(amounts[c.code]||0)+50000)))}>+</button></div>
+  </div>;
+ }
+ return <div className="ticket-entry">
+  <div className="form-grid"><label className="field"><span>Người cược *</span>{users.length===1?<input readOnly value={users[0].fullName||users[0].name}/>:<SearchSelect title="Người cược" value={String(v.user_id)} onChange={id=>{if(id)void onUser(Number(id));}} required options={users.map(u=>({value:String(u.id),label:u.fullName||u.name}))}/>}</label></div>
+  {v.late&&<small className="late-wager">Đã qua giờ nhận cược</small>}
+  <div className="ticket-options">
+   {Array.from(groups,([part,markets])=>{
+    const first=markets.values().next().value![0];
+    return <section key={part}>
+     <h3 style={{background:betRowStyle(first.code).background||'Lavender'}}>{part}</h3>
+     {Array.from(markets,([key,items])=>
+      <div className="wager-pair" key={key}>
+       {items.slice().sort((a,b)=>Number(String(a.code).endsWith('.D'))-Number(String(b.code).endsWith('.D'))).map(c=>option(c,part))}
+      </div>)}
+    </section>;
+   })}
+  </div>
+  {!codes.length?<div className="empty">Không có kèo để nhập.</div>:
+   <output className="wager-total">{selected.length} vé <b>{moneyText(selected.reduce((a,b)=>a+b,0))} đ</b></output>}
+ </div>;
 }

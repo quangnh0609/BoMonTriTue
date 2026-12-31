@@ -1,5 +1,6 @@
 # Việc tiếp theo
 
+- [ ] Kiểm tra bàn phím thiết bị thật với popup Cược, đặc biệt khi nhập số dài trên mobile.
 - [ ] Trên điện thoại thật, kiểm tra bàn phím khi nhập tiền Chép bài và phần chân hộp thoại khi sửa dữ liệu.
 - [ ] Khi phát hành, kiểm tra thanh công cụ và sáu nút trên điện thoại thật, màu dòng người chơi và dòng trận cùng việc ẩn Phế trên trang Vé cược.
 
