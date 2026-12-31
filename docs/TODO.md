@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Đối chiếu bảng vé nhiều chữ số trên điện thoại thật và các trận Esport có nhiều kèo.
+
 - [ ] Kiểm tra thao tác vuốt thanh kéo menu Thêm trên Safari iOS và Chrome Android với tài khoản quản trị.
 
 - [ ] Đối chiếu khoảng trống dưới thanh điều hướng trên iPhone có vùng an toàn và bàn phím Android khi nhập vé.

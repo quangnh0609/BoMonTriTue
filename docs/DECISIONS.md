@@ -1,5 +1,7 @@
 # Quyết định và lý do
 
+- Giữ Vé cược dạng bảng trên PC và mobile để so sánh nhiều dòng, tiếp tục ghép Phế dưới Lãi/Lỗ trên màn hình hẹp. Ba trang Trận đấu, Esport và Vé cược dùng trạng thái điều hướng thay cho tiêu đề trang.
+
 - Bỏ thanh tiêu đề chung để tăng diện tích nội dung. Tài khoản và giao diện nằm cuối sidebar PC hoặc đầu menu Thêm trên mobile. Đăng xuất tách khỏi các nút chuyển trang để hạn chế bấm nhầm.
 
 - Trang chủ dùng hai cột từ 1024 px để so sánh trận và xếp hạng. Dưới ngưỡng này dùng thanh điều hướng dưới để dễ thao tác bằng một tay, gom các mục còn lại vào Thêm theo quyền.

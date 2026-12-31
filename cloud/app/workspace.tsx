@@ -342,11 +342,20 @@ export default function Workspace(){
     const canManage=user!.admin||Number(row.user_host??row.created_by)===user!.id;
     const upcoming=Number(row.status)===(kind==='champion'?1:2);
     const canBet=upcoming?kind==='football':canManage;
+    const secondary=<>
+      <button className="small copy-action" disabled={busy} onClick={()=>edit(row,kind,false,true)}><Icon name="copy"/> Sao chép</button>
+      {isMatch&&canManage&&<><button className="small" disabled={busy} onClick={()=>edit(row,kind)}><Icon name="pen-to-square"/> Sửa</button><button className="small danger" onClick={()=>setModal({type:'confirm-delete',values:{...row,kind,match:clean(row.match||row.match_id)}})}><Icon name="trash"/> Xóa</button></>}
+    </>;
     return <div className="actions">
       {isMatch&&<button className="small ticket-view" disabled={busy} onClick={()=>showTickets(row,kind)}><Icon name="ticket"/> Vé cược</button>}
       {isMatch&&canBet&&<button className="small bet" disabled={busy} onClick={()=>openTicket(row,kind,!upcoming)}><Icon name="ticket"/> Cược</button>}
-      {isMatch&&<><button className="small result" disabled={busy} onClick={()=>edit(row,kind,true)}><Icon name="flag-checkered"/> Kết quả</button><button className="small copy-action" disabled={busy} onClick={()=>edit(row,kind,false,true)}><Icon name="copy"/> Sao chép</button></>}
-      {isMatch&&canManage&&<><button className="small" disabled={busy} onClick={()=>edit(row,kind)}><Icon name="pen-to-square"/> Sửa</button><button className="small danger" onClick={()=>setModal({type:'confirm-delete',values:{...row,kind,match:clean(row.match||row.match_id)}})}><Icon name="trash"/> Xóa</button></>}
+      {isMatch&&<button className="small result" disabled={busy} onClick={()=>edit(row,kind,true)}><Icon name="flag-checkered"/> Kết quả</button>}
+      {isMatch&&(section==='champions'?secondary:
+        <details className="match-more" name="match-actions" onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false;}}
+          onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary')?.focus();}}}>
+          <summary aria-label="Thao tác khác">•••</summary>
+          <div onClick={e=>{e.currentTarget.closest('details')!.open=false;}}>{secondary}</div>
+        </details>)}
       {['teams','seasons'].includes(section)&&user!.admin&&<button className="small" onClick={()=>setModal({type:'catalog-save',values:{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:row.is_active,is_used:row.is_used,original_code:row.team||row.season}})}>Sửa</button>}
       {section==='payments'&&(user!.admin||Number(row.host_id??row.user_host)===user!.id)&&<><button className="small" onClick={()=>setModal({type:'payment-save',values:row})}>Sửa</button><button className="small danger" onClick={()=>setModal({type:'confirm-payment-delete',values:row})}>Xóa</button></>}
     </div>;
@@ -411,8 +420,8 @@ export default function Workspace(){
         </svg>Đăng xuất
       </button>
     </aside>
-    <main className={`content section-${section}`} aria-busy={loading}>
-    {section!=='home'&&<h1 className="page-title">{title}</h1>}
+    <main aria-label={title} className={`content section-${section}`} aria-busy={loading}>
+    {!['home','matches','esports','tickets'].includes(section)&&<h1 className="page-title">{title}</h1>}
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
     {section==='home'?<><div className="home-grid"><section className="panel upcoming"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg> Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={i}><MatchInfo row={row} showMarkets={row.bet_print_type==='match'} action={<button className="small bet" onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/></article>)}</div></section><div className="home-right"><RankingPanel key={user.id} userId={user.id} rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div><HomeTickets key={user.id} user={user} users={catalog.allUsers} ranking={ranking}/></>:
     section==='notes'?<NotesPanel user={user}/>:
@@ -453,7 +462,9 @@ export default function Workspace(){
         title={allCollapsed?'Mở rộng tất cả':'Thu gọn tất cả'}
         aria-label={allCollapsed?'Mở rộng tất cả':'Thu gọn tất cả'}
         onClick={()=>setCollapsed(allCollapsed?[]:matchStatuses.map((_,i)=>i+1))}>
-        <Icon name={allCollapsed?'angles-down':'angles-up'}/>
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden="true">
+          <path d={allCollapsed?'M5 5l7 7 7-7M5 12l7 7 7-7':'M5 12l7-7 7 7M5 19l7-7 7 7'}/>
+        </svg>
       </button>
     </div>}</div>
     {!isMatch&&section!=='tickets'&&<div className="toolbar"><input aria-label="Tìm kiếm" placeholder={section==='teams'?'Tìm theo mã hoặc tên đội':section==='seasons'?'Tìm theo mã hoặc tên mùa giải':'Tìm kiếm...'} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/>{section==='copy'&&<select aria-label="Người cần chép" value={copySource||user.id} onChange={e=>setCopySource(e.target.value)}>{catalog.allUsers.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select>}<button disabled={loading} onClick={()=>load()}><Icon name="rotate"/> Làm mới</button></div>}
@@ -470,7 +481,7 @@ export default function Workspace(){
             {rowActions(row)}<MatchInfo row={row}/>
           </article>)}
         </Fragment>;
-      }):groups.slice(page*30,(page+1)*30).map((row)=><article key={section==='champions'?`${row.season}|${row.time}`:String(row.match||row.match_id)} className={`match-card status-${row.status}`}>{rowActions(row)}{<><div className="card-line"><span className="host">{row.host_name?`Cái: ${clean(row.host_name)}`:''}</span><span>{clean(row.statusname||row.status_name)||({1:'Trực tiếp',2:'Sắp tới',3:'Chờ kết quả',4:'Chưa tất toán',5:'Kết thúc'} as Record<string,string>)[row.status]}</span></div><div className="card-line"><span className="host">{clean(row.season)}</span><span>{display(row.time||row.match_time)}</span></div>{section==='champions'?<><h3>{clean(row.name)}</h3><div className="lock-time">Khóa: {display(row.time_lock)}</div><table><thead><tr><th>Đội</th><th>Tỷ lệ</th><th>Thắng</th><th>Thua</th></tr></thead><tbody>{filtered.filter(r=>r.season===row.season&&r.time===row.time).map(r=><tr key={r.id}><td>{clean(r.team_name||r.team)}</td><td>{display(r.rate_win)}</td><td><input type="checkbox" checked={r.result_win===true} readOnly/></td><td><input type="checkbox" checked={r.result_win===false} readOnly/></td></tr>)}</tbody></table></>:<><div className="match-title"><span>{clean(row.home_name||row.home)}</span><span>vs</span><span>{clean(row.way_name||row.way)}</span></div><EsportDetails row={row}/></>}</>}</article>)}</div>:<section key={page} className="panel">{['teams','seasons'].includes(section)?<div className="table-scroll"><table className="catalog-table"><tbody>{filtered.slice(page*30,(page+1)*30).map((row,i)=><tr key={i}><td><div className="actions"><button className="small" aria-label="Sửa" onClick={()=>setModal({type:'catalog-save',values:{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:row.is_active,is_used:row.is_used,original_code:row.team||row.season}})}><Icon name="pen-to-square"/></button><button className="small catalog-toggle" disabled={busy} onClick={()=>save('catalog-save',{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:!row.is_active})}>{row.is_active?'Ẩn':'Kích hoạt'}</button>{!row.is_used&&<button className="small danger" aria-label="Xóa danh mục" onClick={()=>setModal({type:'confirm-catalog-delete',values:{kind:section==='teams'?'team':'season',code:row.team||row.season}})}><Icon name="trash"/></button>}</div></td><td><div className="catalog-code">{clean(row.team||row.season)}</div><div className="catalog-name">{clean(row.team_name||row.season_name)}</div><span className="catalog-state">{row.is_active?'Đang hoạt động':'Đã ẩn'}</span><span className={`catalog-state ${row.is_used?'used':'unused'}`}>{row.is_used?'Đã phát sinh':'Chưa dùng'}</span></td></tr>)}</tbody></table>{!filtered.length&&<div className="empty">Không có dữ liệu</div>}</div>:section==='tickets'?<TicketLedger rows={filtered.slice(page*30,(page+1)*30)} user={user} showFee={user.showFee} onAction={(type,row)=>setModal({type,values:row})}/>:section==='payments'?<PaymentHistory rows={filtered.slice(page*30,(page+1)*30)} user={user} onEdit={row=>setModal({type:'payment-save',values:row})} onDelete={row=>setModal({type:'confirm-payment-delete',values:row})} onClear={row=>setModal({type:'confirm-clear',values:{...row,match:String(row.id),code:'00',ticket_name:`Phép thuật: ${row.host_name} → ${row.user_name}`}})}/>:renderTable(filtered.slice(page*30,(page+1)*30),columns,true)}</section>}
+      }):groups.slice(page*30,(page+1)*30).map((row)=><article key={section==='champions'?`${row.season}|${row.time}`:String(row.match||row.match_id)} className={`match-card status-${row.status}`}>{rowActions(row)}{<><div className="card-line"><span className="host">{row.host_name?`Cái: ${clean(row.host_name)}`:''}</span><span>{clean(row.statusname||row.status_name)||({1:'Trực tiếp',2:'Sắp tới',3:'Chờ kết quả',4:'Chưa tất toán',5:'Kết thúc'} as Record<string,string>)[row.status]}</span></div><div className="card-line"><span className="host">{clean(row.season)}</span><span>{display(row.time||row.match_time)}</span></div>{section==='champions'?<><h3>{clean(row.name)}</h3><div className="lock-time">Khóa: {display(row.time_lock)}</div><table><thead><tr><th>Đội</th><th>Tỷ lệ</th><th>Thắng</th><th>Thua</th></tr></thead><tbody>{filtered.filter(r=>r.season===row.season&&r.time===row.time).map(r=><tr key={r.id}><td>{clean(r.team_name||r.team)}</td><td>{display(r.rate_win)}</td><td><input type="checkbox" checked={r.result_win===true} readOnly/></td><td><input type="checkbox" checked={r.result_win===false} readOnly/></td></tr>)}</tbody></table></>:<><div className="match-title"><span>{clean(row.home_name||row.home)}</span><span>VS</span><span>{clean(row.way_name||row.way)}</span></div><EsportDetails row={row}/></>}</>}</article>)}</div>:<section key={page} className="panel">{['teams','seasons'].includes(section)?<div className="table-scroll"><table className="catalog-table"><tbody>{filtered.slice(page*30,(page+1)*30).map((row,i)=><tr key={i}><td><div className="actions"><button className="small" aria-label="Sửa" onClick={()=>setModal({type:'catalog-save',values:{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:row.is_active,is_used:row.is_used,original_code:row.team||row.season}})}><Icon name="pen-to-square"/></button><button className="small catalog-toggle" disabled={busy} onClick={()=>save('catalog-save',{kind:section==='teams'?'team':'season',code:row.team||row.season,name:row.team_name||row.season_name,is_active:!row.is_active})}>{row.is_active?'Ẩn':'Kích hoạt'}</button>{!row.is_used&&<button className="small danger" aria-label="Xóa danh mục" onClick={()=>setModal({type:'confirm-catalog-delete',values:{kind:section==='teams'?'team':'season',code:row.team||row.season}})}><Icon name="trash"/></button>}</div></td><td><div className="catalog-code">{clean(row.team||row.season)}</div><div className="catalog-name">{clean(row.team_name||row.season_name)}</div><span className="catalog-state">{row.is_active?'Đang hoạt động':'Đã ẩn'}</span><span className={`catalog-state ${row.is_used?'used':'unused'}`}>{row.is_used?'Đã phát sinh':'Chưa dùng'}</span></td></tr>)}</tbody></table>{!filtered.length&&<div className="empty">Không có dữ liệu</div>}</div>:section==='tickets'?<TicketLedger rows={filtered.slice(page*30,(page+1)*30)} user={user} showFee={user.showFee} onAction={(type,row)=>setModal({type,values:row})}/>:section==='payments'?<PaymentHistory rows={filtered.slice(page*30,(page+1)*30)} user={user} onEdit={row=>setModal({type:'payment-save',values:row})} onDelete={row=>setModal({type:'confirm-payment-delete',values:row})} onClear={row=>setModal({type:'confirm-clear',values:{...row,match:String(row.id),code:'00',ticket_name:`Phép thuật: ${row.host_name} → ${row.user_name}`}})}/>:renderTable(filtered.slice(page*30,(page+1)*30),columns,true)}</section>}
     {(isMatch?groups.length:filtered.length)>30&&<div className="pagination"><button disabled={page===0} onClick={()=>setPage(page-1)}>← Trước</button><span>Trang {page+1} / {Math.ceil((isMatch?groups.length:filtered.length)/30)}</span><button disabled={(page+1)*30>=(isMatch?groups.length:filtered.length)} onClick={()=>setPage(page+1)}>Sau →</button></div>}</div></>}
   </main></div>
   <nav className="mobile-dock" aria-label="Điều hướng nhanh">
@@ -487,6 +498,27 @@ export default function Workspace(){
   </nav>
   {webImport&&<WebImportDialog mode={webImport} catalog={catalog} onClose={()=>setWebImport(null)} onDone={()=>{void load(section,true);}}/>} {modal&&<div className="overlay"><section className={`dialog ${modal.type}`} role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div className="dialog-head"><h2 id="dialog-title"><Icon name={modal.type==='match-save'?'futbol':modal.type==='ticket'?'ticket':modal.type.includes('result')?'flag-checkered':'pen-to-square'}/> {modal.type==='password'?`Đổi mật khẩu: ${user.name}`:modal.type==='ticket-list'?(modal.values.kind==='football'?`Vé cược – ${modal.values.title}`:'Danh sách vé cược'):modal.type==='ticket'?'Nhập vé cược':modal.type.includes('result')?'Cập nhật kết quả':modal.type.startsWith('confirm')?'Xác nhận thao tác':modal.values.edit?'Chỉnh sửa':modal.type==='match-save'?'Thêm mới trận đấu':modal.type==='esport-save'?'Thêm mới trận Esport':modal.type==='champion-save'?'Thêm kèo chung cuộc':modal.type==='payment-save'?(modal.values.view?'Xem phép thuật':'Làm phép'):modal.type==='catalog-save'?(modal.values.kind==='team'?'Thêm đội':'Thêm mùa giải'):'Thêm mới'}</h2><button className="ghost" aria-label="Đóng" disabled={busy} onClick={()=>{setModal(null);setError('');}}>✕</button></div><div className="dialog-body">{error&&<p className="error" role="alert">{error}</p>}<Editor key={`${modal.type}:${modal.values.match||''}`} modal={modal} catalog={catalog} codes={codes} busy={busy} user={user} onTicketAction={(type,row)=>{if(modal.type==='ticket-list')void ticketPopupAction(type,row);else setModal({type,values:row});}} onCancel={()=>setModal(null)} onSubmit={save} onUser={async target=>{const values={...modal.values,user_id:target};setBusy(true);try{setCodes(await api('ticket-codes',values));setModal({...modal,values});}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}/></div></section></div>}</div>;
 }
+function OddsMatrix({row,home,away}:{row:Row;home:string;away:string}){
+ const lines=[
+  ['goal_over_under','Tài bàn'],['goal_handicap','Chấp bàn'],
+  ['conner_over_under','Tài góc'],['conner_handicap','Chấp góc'],
+  ['card_over_under','Tài thẻ'],['card_handicap','Chấp thẻ'],
+  ['euro_home',home+' thắng'],['euro_draw','Hòa'],['euro_way',away+' thắng']
+ ];
+ const has=(part:string,key:string)=>String(row[`${part}_${key}`]??'').trim()!=='';
+ const periods=[['h1','Hiệp 1'],['h2','Hiệp 2'],['ft','Cả trận']].filter(([part])=>lines.some(([key])=>has(part,key)));
+ if(!periods.length)return null;
+ return <table className="odds-matrix" aria-label="Kèo trận đấu">
+   <thead><tr><th>Kèo</th>{periods.map(([part,title])=><th key={part}>{title}</th>)}</tr></thead>
+   <tbody>{lines.filter(([key])=>periods.some(([part])=>has(part,key))).map(([key,name])=>
+     <tr key={key}><th scope="row">{name}{key.endsWith('handicap')&&<small> · Chủ nhà</small>}</th>
+       {periods.map(([part])=>{
+         const value=row[`${part}_${key}`];
+         return <td key={part}>{has(part,key)?(key.endsWith('handicap')&&Number(value)>0?'+':'')+decimalText(value):'—'}</td>;
+       })}
+     </tr>)}</tbody>
+ </table>;
+}
 function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;action?:React.ReactNode}){
  const home=clean(row.home_name||row.home),away=clean(row.way_name||row.way);
  const host=clean(row.host_name);
@@ -495,7 +527,7 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
  const [hostBackground,hostColor]=hostColors[hostHash%hostColors.length];
  const status=clean(row.statusname||row.status_name)||({1:'Trực tiếp',2:'Sắp tới',3:'Chờ kết quả',4:'Chưa tất toán',5:'Kết thúc'} as Record<string,string>)[row.status];
  const groups=[{title:'Bàn thắng',icon:'futbol',markets:[['Tài bàn','goal_over_under'],['Chấp chủ nhà','goal_handicap']]},{title:'Phạt góc',icon:'flag',markets:[['Tài góc','conner_over_under'],['Chấp chủ nhà','conner_handicap']]},{title:'Thẻ phạt',icon:'clone',markets:[['Tài thẻ','card_over_under'],['Chấp chủ nhà','card_handicap']]},{title:'1X2',icon:'trophy',markets:[[home,'euro_home'],['Hòa','euro_draw'],[away,'euro_way']]}];
- const periods=showMarkets?[['h1','Hiệp 1'],['ft','Cả trận']].map(([part,title])=>({
+ const periods=action&&showMarkets?[['h1','Hiệp 1'],['ft','Cả trận']].map(([part,title])=>({
    part,title,
    groups:groups.map(group=>({
      ...group,
@@ -507,7 +539,7 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
  return <div className="football-info">
   <header className="football-header"><div className="football-meta"><span className="football-season"><Icon name="trophy"/>{clean(row.season_name||row.season)||'Chưa có giải đấu'}</span><div className="football-time"><Icon name="clock"/>{display(row.time||row.match_time)}</div></div><div className="football-badges">{action??<span className={`football-status state-${row.status}`}>{status}</span>}{host&&<span className="football-host" style={{backgroundColor:hostBackground,color:hostColor}}><Icon name="user"/> Cái: {host}</span>}</div></header>
   <div className="football-teams">{row.bet_print_type==='champion'?<h3>{clean(row.name||row.home)}</h3>:<><h3>{home}</h3><span>VS</span><h3>{away}</h3></>}</div>
-  {periods.length>0&&<div className="football-periods">
+  {!action?<OddsMatrix row={row} home={home} away={away}/>:periods.length>0&&<div className="football-periods">
     {periods.map(period=><section className="football-period" key={period.part} aria-label={period.title}>
       <h4>{period.title}</h4>
       {period.groups.map(group=><div className="football-market" key={group.title}>
@@ -561,10 +593,39 @@ function PrintOdds({row}:{row:Row}){
 function EsportDetails({row}:{row:Row}){
  const [games,setGames]=useState<Row[]|null>(null),[error,setError]=useState('');
  useEffect(()=>{let active=true;api('esport-detail',{match:clean(row.match_id||row.match)}).then(v=>{if(active)setGames(v);}).catch(()=>{if(active)setError('Không tải được kèo Esport.');});return()=>{active=false;};},[row.match_id,row.match]);
- const numeric=(v:unknown)=>v!=null&&v!==''?decimalText(v):'';
+ const [selected,setSelected]=useState<number|null>(null);
+ if(error||!games)return <div className="esport-games">{error||'Đang tải...'}</div>;
+ const available=games.filter(g=>gameOdds.some(key=>g[key]!=null&&g[key]!==''));
+ const current=available.find(g=>Number(g.game_no)===selected)??available[0];
+ if(!current)return <div className="esport-games">Chưa có kèo</div>;
  const home=clean(row.home_name||row.home),away=clean(row.way_name||row.way);
- return <div className="esport-games">{games&&<div className="esport-bo">BO{games.filter(g=>Number(g.game_no)<6&&gameOdds.some(key=>g[key]!=null&&g[key]!=='' )).length}</div>}{error||(!games?'Đang tải...':games.map(g=>{const bo=Number(g.game_no)===6;const unit=bo?'game':'kill';const line=(key:string,title:string)=>numeric(g[key])?`${title} ${numeric(g[key])}`:'';const hc=(key:string,unit:string)=>g[key]!=null?`${home} ${Number(g[key])>=0?'+':'-'} ${decimalText(Math.abs(Number(g[key])))} ${unit}`:'';const pair=(key:string,title:string)=>['home','way'].map(side=>line(`${key}_${side}_win`,`${title} ${side==='home'?home:away}:`));const groups=[[line('ou_line',`Tài`)?`Tài ${numeric(g.ou_line)} ${unit}`:'',hc('hc_line',unit),!bo&&g.minute_line!=null?`Tài ${numeric(g.minute_line)} phút`:''],...(!bo?[[g.dragon_ou_line!=null?`Tài ${numeric(g.dragon_ou_line)} rồng`:'',hc('dragon_hc_line','rồng')],pair('first_dragon','Rồng đầu'),['tech','chemtech','wind','water','fire','earth'].map((k,i)=>line(`first_dragon_${k}_win`,['Rồng đầu công nghệ:','Rồng đầu hóa kỹ:','Rồng đầu gió:','Rồng đầu nước:','Rồng đầu lửa:','Rồng đầu đất:'][i])),pair('first','Mạng đầu'),pair('third','3 mạng đầu'),pair('five','5 mạng đầu'),pair('ten','10 mạng đầu'),pair('win','Win')]:[])];return <div key={g.game_no}><strong>{bo?'BO x':`Game ${g.game_no}`}</strong>{groups.map((chips,i)=>chips.filter(Boolean).length?<div className="market-chips" key={i}>{chips.filter(Boolean).map((c,j)=><span key={j}>{c}</span>)}</div>:null)}</div>;}))}</div>;
-
+ const bo=Number(current.game_no)===6,unit=bo?'game':'kill';
+ const lines:[string,string][]=[['ou_line','Tài '+unit],['hc_line','Chấp '+unit+' · '+home]];
+ if(!bo){
+   lines.push(['minute_line','Tài phút'],['dragon_ou_line','Tài rồng'],['dragon_hc_line','Chấp rồng · '+home]);
+   for(const [key,title] of [['first_dragon','Rồng đầu'],['first','Mạng đầu'],['third','3 mạng đầu'],['five','5 mạng đầu'],['ten','10 mạng đầu'],['win','Thắng']]){
+     lines.push([key+'_home_win',title+' · '+home],[key+'_way_win',title+' · '+away]);
+   }
+   ['tech','chemtech','wind','water','fire','earth'].forEach((key,i)=>lines.push(['first_dragon_'+key+'_win','Rồng đầu '+['công nghệ','hóa kỹ','gió','nước','lửa','đất'][i]]));
+ }
+ for(const [key,title] of [['ou','Tổng '+unit],['hc','Chấp '+unit],['minute','Phút'],['dragon_ou','Tổng rồng'],['dragon_hc','Chấp rồng']]){
+   const handicap=key.endsWith('hc');
+   lines.push([key+(handicap?'_home_win':'_over_win'),title+' · '+(handicap?home:'Tài')],
+     [key+(handicap?'_way_win':'_under_win'),title+' · '+(handicap?away:'Xỉu')]);
+ }
+ const rounds=available.map(g=>Number(g.game_no)).filter(n=>n<6);
+ const count=rounds.length;
+ const contiguous=rounds.every((n,i)=>n===i+1);
+ return <div className="series">
+   <div className="series-picker" role="group" aria-label="Chọn Game">
+     {count>0&&contiguous&&<strong>BO{count}</strong>}
+     {available.map(g=><button key={g.game_no} aria-pressed={current===g} onClick={()=>setSelected(Number(g.game_no))}>
+       {Number(g.game_no)===6?'BO x':`Game ${g.game_no}`}
+     </button>)}
+   </div>
+   <dl>{lines.filter(([key])=>current[key]!=null&&current[key]!=='').map(([key,title])=>
+     <div key={key}><dt>{title}</dt><dd>{key.endsWith('hc_line')&&Number(current[key])>0?'+':''}{decimalText(current[key])}</dd></div>)}</dl>
+ </div>;
 }
 
 function Field({name,title,type='text',...props}:{name:string;title?:string;type?:string}&React.InputHTMLAttributes<HTMLInputElement>){const Input=type==='number'?NumericInput:'input';return <label className="field"><span>{title||label(name)}</span><Input name={name} type={type} {...props}/></label>;}

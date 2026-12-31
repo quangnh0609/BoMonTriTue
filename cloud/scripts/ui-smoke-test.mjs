@@ -35,7 +35,7 @@ try{
  await page.screenshot({path:'test-results/iis-parity-home-desktop.png'});
  for(const section of ['Trận đấu','Kèo chung cuộc','Esport','Vé cược','Chép bài','Phép thuật','Đội','Mùa giải','Cài đặt']){
   await page.locator('aside').getByRole('button',{name:section,exact:true}).click();
-  await page.locator('.page-title').filter({hasText:section}).waitFor();
+  await expect(page.locator('main')).toHaveAttribute('aria-label',section);
   await page.locator('main.content[aria-busy=false]').waitFor();
   assert.equal(await page.locator('.content>.error').count(),0,`${section}: ${await page.locator('.content').innerText()}`);
   if(section==='Trận đấu'){

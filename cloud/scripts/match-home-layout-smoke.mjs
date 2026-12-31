@@ -27,24 +27,20 @@ try{
  for(const width of [320,375,768,1440]){
   await page.setViewportSize({width,height:900});
   await page.goto('http://127.0.0.1:3001/matches.aspx');
-  await expect(page.locator('.football-period')).toHaveCount(2);
-  await expect(page.locator('.football-odd')).toHaveCount(9);
-  await checkMarketColumns(page);
-  const buttons=await page.locator('.match-card>.actions button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {y:r.y,width:r.width,overflow:el.scrollWidth>el.clientWidth};}));
-  assert.equal(buttons.length,6);
+  const matrix=page.locator('.odds-matrix');
+  await expect(matrix.locator('thead th')).toHaveText(['Kèo','Hiệp 1','Cả trận']);
+  await expect(matrix.locator('td').filter({hasNotText:'—'})).toHaveCount(9);
+  await expect(matrix.locator('tbody tr').first().locator('td')).toHaveText(['1.25','2.75']);
   await expect(page.locator('.match-card>.actions .bet')).toHaveText('Cược');
-  assert.ok(buttons.every(button=>Math.abs(button.y-buttons[0].y)<1&&Math.abs(button.width-buttons[0].width)<1&&!button.overflow));
-  assert.ok(await page.locator('.match-card').evaluate(el=>el.querySelector('.actions').getBoundingClientRect().bottom<=el.querySelector('.football-info').getBoundingClientRect().top));
-  const colors=await page.locator('.football-info').evaluate(el=>{const selectors=['.football-season','.football-time','.football-teams h3','.football-period h4','.football-market h5','.football-odd dd'];return [getComputedStyle(el).color,...selectors.map(selector=>getComputedStyle(el.querySelector(selector)).color)];});
-  assert.ok(colors.every(color=>color===colors[0]));
+  await page.locator('.match-more summary').click();
+  await expect(page.locator('.match-more button')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('.match-card').evaluate(el=>el.querySelector('.actions').getBoundingClientRect().top>=el.querySelector('.football-info').getBoundingClientRect().bottom-1));
   await expect(page.locator('.football-host')).toHaveText('Cái: TEST');
-  const markets=await page.locator('.football-market dl').evaluateAll(els=>els.map(el=>[...el.children].map(child=>{const box=child.getBoundingClientRect();return {y:box.y,width:box.width};})));
-  assert.deepEqual(markets.map(items=>items.length),[2,1,1,2,3]);
-  assert.ok(markets.every(items=>items.every(item=>Math.abs(item.y-items[0].y)<1&&Math.abs(item.width-items[0].width)<1)));
   const badgeLayout=await page.locator('.football-badges').evaluate(el=>{const status=el.querySelector('.football-status').getBoundingClientRect(),host=el.querySelector('.football-host').getBoundingClientRect();return host.top>=status.bottom&&Math.abs(host.right-status.right)<1;});
   assert.ok(badgeLayout);
   assert.equal(await page.locator('.football-info').evaluate(el=>el.scrollWidth>el.clientWidth),false);
-  await expect(page.locator('.football-odd dd').filter({hasText:'2.75'})).toHaveCount(1);
+
   await page.screenshot({path:`test-results/layout/matches-${width}.png`,fullPage:true});
   await page.goto('http://127.0.0.1:3001/home.aspx');
   await expect(page.locator('.bet-item .football-periods')).toHaveCount(12);

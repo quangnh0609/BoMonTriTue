@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Trận đấu, Esport và Vé cược
+
+Cloud bỏ tiêu đề ba trang. app/workspace.tsx hiển thị bảng kèo theo hiệp và chọn Game hoặc BO x, gom thao tác phụ vào dấu ba chấm. app/legacy-panels.tsx và app/styles.css giữ bảng vé gọn, đánh dấu kết quả và loại vé. Kiểm tra bằng tests/sports.spec.ts với API giả lập. Không đổi API hoặc schema. Build, TypeScript, 40 kiểm thử và 7 bài Chromium (sports, navigation) đạt.
+
 ## Điều hướng không dùng header
 
 Cloud đã chuyển tài khoản, giao diện và đăng xuất vào sidebar PC hoặc menu Thêm trên mobile. Trang chủ dùng toàn bộ chiều cao, các trang khác có tiêu đề trong nội dung. Sửa app/workspace.tsx, app/styles.css, tests/navigation.spec.ts và các script smoke. Không thay đổi API hoặc cơ sở dữ liệu. Build, TypeScript, 40 kiểm thử, 6 bài Chromium và theme-refresh-smoke với API giả lập đều đạt.

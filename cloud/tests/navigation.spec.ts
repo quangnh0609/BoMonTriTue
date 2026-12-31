@@ -47,7 +47,8 @@ for(const width of [320,390,768,1280]){
       await expect(aside).toBeHidden();
       await dock.getByText('Esport').click();
       await expect(page).toHaveURL(/esports\.aspx/);
-      await expect(page.locator('.page-title')).toHaveText('Esport');
+      await expect(page.locator('.page-title')).toHaveCount(0);
+      await expect(page.locator('main')).toHaveAttribute('aria-label','Esport');
       await dock.getByText('Trang chủ').click();
       await page.locator('.home-tickets').scrollIntoViewIfNeeded();
       await expect(dock).toBeInViewport();

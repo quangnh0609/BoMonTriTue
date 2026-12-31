@@ -2198,3 +2198,115 @@ tbody tr:hover {
   .shell .logout {margin-top:8px}
   .page-title {font-size:18px;margin:12px}
 }
+
+/* Match and ledger screens share the home palette. */
+.content:is(.section-matches,.section-esports,.section-tickets) {
+  --gutter:clamp(8px,1.3vw,18px);
+  --gain:#047347;--loss:#b8213d;--wait:#925700;
+  background:transparent;
+  [data-theme=dark] & {
+    --gain:#54edb3;--loss:#ff869a;--wait:#ffcf69;
+    --surface:#102247;--soft:#142c54;--border:#314b74;
+    --text:#f2f6ff;--muted:#bcd0f4;color:var(--text)
+  }
+  > .filter,.match-card,.list-content>.panel,.match-group-heading {
+    background:var(--glass-pane);border:1px solid var(--glass-line);border-radius:15px;
+    box-shadow:inset 0 1px #ffffff20,0 4px 16px #00143712;color:inherit
+  }
+  > .filter {margin:var(--gutter) var(--gutter) 0;backdrop-filter:blur(18px);z-index:2}
+  .filter-toggle {background:transparent;padding:13px 16px;color:inherit;align-items:center}
+  .filter-toggle>i {display:none}
+  .filter-toggle::after {content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .filter-toggle[aria-expanded=true]::after {transform:rotate(225deg)}
+  .filter-footer button,.list-heading>button {background:var(--accent);border:0}
+  .filter-options label:has(:checked) {color:var(--blue-text,#1557c4);font-weight:700}
+  .list-content {padding:var(--gutter)}
+  .list-heading {margin-bottom:10px}
+  .match-grid {gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .match-card {display:flex;flex-direction:column;padding:0;overflow:clip}
+  .match-group-heading {padding:10px 15px;gap:6px}
+  .match-group-heading i {display:none}
+  .match-group-heading::before {content:'▾';width:16px}
+  .match-group-heading[aria-expanded=false]::before {content:'▸'}
+  .match-card>.actions {
+    order:2;position:relative;display:flex;gap:6px;padding:10px;margin:0;
+    background:transparent;border:0;border-top:1px solid var(--border,#dae5fa)
+  }
+  .match-card>.actions button,.match-more summary,.series-picker button {
+    display:flex;flex-direction:row;justify-content:center;align-items:center;gap:5px;
+    flex:1;min-height:38px;font-size:13px;font-weight:600;white-space:nowrap;
+    color:inherit;background:var(--surface,#fff);border:1px solid var(--glass-line);border-radius:9px;padding:6px
+  }
+  .match-card>.actions .bet,.series-picker button[aria-pressed=true] {background:var(--accent);color:white;border-color:transparent}
+  .match-card>.actions .danger {color:var(--loss)}
+  .match-more summary {list-style:none;cursor:pointer;min-width:40px}
+  .match-more summary::-webkit-details-marker {display:none}
+  .match-more>div {position:absolute;bottom:100%;right:8px;display:flex;gap:5px;padding:6px;background:var(--surface,white);box-shadow:0 5px 22px #0004;border-radius:12px}
+  .match-more>div button {padding-inline:12px}
+  .match-card>.actions button:hover,.match-more summary:hover,.series-picker button:hover {border-color:#529aff}
+  .football-info {padding:14px}
+  .football-teams {padding:16px 0}
+  .football-teams h3 {font-size:clamp(16px,1.5vw,22px);overflow-wrap:anywhere}
+  .football-time,.card-line {font-size:13px;color:var(--muted,#455979)}
+  .football-status,.card-line:first-of-type span:last-child {background:var(--soft,#eff5ff);border-radius:8px;padding:5px 8px;color:var(--wait)}
+  .status-2 :is(.football-status,.card-line:first-of-type span:last-child) {color:var(--gain)}
+  .status-1 :is(.football-status,.card-line:first-of-type span:last-child) {color:var(--loss)}
+  .odds-matrix {width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--border,#dae5fa);border-radius:11px}
+  .odds-matrix :is(th,td) {padding:9px 4px;text-align:center;font-size:14px;white-space:normal;color:inherit;line-height:1.3;font-variant-numeric:tabular-nums}
+  .odds-matrix th:first-child {width:37%;text-align:left;padding-left:9px;overflow-wrap:anywhere}
+  .odds-matrix thead th {background:var(--soft,#e8f0ff)}
+  .odds-matrix tbody th {background:transparent;font-weight:500}
+  .odds-matrix small {color:var(--muted,#536784)}
+  .card-line {margin:12px 14px 0}
+  .match-title {margin:14px;font-size:20px;overflow-wrap:anywhere}
+  .series,.esport-games {margin:0 14px 12px}
+  .series-picker {display:flex;gap:6px;overflow:auto;align-items:center}
+  .series-picker strong {color:var(--blue-text,#244fcc);margin-right:4px}
+  .series dl {margin:10px 0 0}
+  .series dl div {display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border,#dbe4f4);padding:8px 4px;font-size:14px}
+  .series dt {font-weight:500;overflow-wrap:anywhere}
+  .series dd {margin:0;font-variant-numeric:tabular-nums}
+  @media(max-width:1023px) {.match-grid {grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:520px) {
+    .football-info {padding:10px}
+    .match-card>.actions {gap:4px;padding:7px}
+    .match-card>.actions button {font-size:12px}
+    .match-card>.actions i {display:none}
+    .odds-matrix :is(th,td) {font-size:12px;padding:7px 2px}
+    .match-title {font-size:17px}
+  }
+}
+.shell .section-tickets .ticket-ledger {
+  overflow:auto;min-height:0;
+  thead th {background:var(--soft,#eaf1ff);color:inherit}
+  tbody tr:not(.ledger-total) {background:transparent!important;color:inherit!important}
+  tbody tr[data-cleared=yes]:not(.ledger-total) {background:#eab30812!important}
+  .ledger-total {background:var(--blue-strong,#164298)!important;color:white!important}
+  td.number {text-align:right;font-variant-numeric:tabular-nums}
+  tr:not(.ledger-total) {
+    --outcome:currentColor;
+    &[data-outcome=profit] {--outcome:var(--gain)}
+    &[data-outcome=loss] {--outcome:var(--loss)}
+    &[data-outcome=pending] {--outcome:var(--wait)}
+    td[data-label="Lãi/Lỗ"] {color:var(--outcome);font-weight:700}
+    .ticket-mobile-fee {color:var(--muted,#52617a)}
+  }
+  td {padding-block:7px;line-height:1.35}
+  @media(max-width:767px) {td {padding-block:5px;line-height:1.3}}
+}
+.section-matches .toggle-groups {display:grid;place-items:center;padding:9px}
+.section-matches .odds-matrix tbody tr:nth-child(even) {background:#789ff315}
+.section-esports .match-card .match-title {
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px;align-items:center
+}
+.section-esports .match-title span:nth-child(2) {
+  padding:6px 9px;background:var(--soft,#eff4ff);font-size:12px;border-radius:8px
+}
+.section-tickets .ticket-ledger {
+  tr[data-market=Lavender] .ticket-description {box-shadow:inset 3px 0 #a78bfa}
+  tr[data-market=LightYellow] .ticket-description {box-shadow:inset 3px 0 #f6c34d}
+  tr[data-market=LightSkyBlue] .ticket-description {box-shadow:inset 3px 0 #38bdf8}
+  .ticket-description {padding-left:9px}
+}
+.shell .section-tickets .ticket-ledger .ledger-total {background:#224f9b!important}
