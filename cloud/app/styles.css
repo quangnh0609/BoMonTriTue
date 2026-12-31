@@ -2144,3 +2144,110 @@ tbody tr:hover {
     z-index: 1;
   }
 }
+
+/* Sports Premium */
+.shell {
+  --glass-line:#c9d8f1;
+  --glass-pane:#ffffffdc;
+  --accent:linear-gradient(115deg,#086de3,#6339e7);
+  background:linear-gradient(125deg,#e2edff,#f5f7ff);
+}
+[data-theme=dark] .shell {
+  --glass-line:#486aab;
+  --glass-pane:linear-gradient(140deg,#183566d9,#081733ed 55%,#102551df);
+  background:
+    radial-gradient(ellipse 76% 85% at 74% 96%,transparent 79%,#1274ff70 80%,#51baff 80.2%,#035cff60 80.5%,transparent 84%),
+    radial-gradient(ellipse 76% 85% at 20% 0%,transparent 78%,#006aff77 80%,#66ceff 80.2%,#1454ef55 80.5%,transparent 85%),
+    #030c22;
+}
+[data-theme=dark] .section-home {
+  --surface:#101f41;
+  --soft:#14274e;
+  --soft-gray:#182e56;
+  --border:#2b456f;
+  --text:#f5f8ff;
+  --muted:#c7dafa;
+  color:var(--text);
+}
+.shell :is(.topbar,aside,.section-home .panel,.mobile-dock) {
+  background:var(--glass-pane);
+  border:1px solid var(--glass-line);
+  box-shadow:inset 0 1px #ffffff25,0 6px 22px #00174318;
+  backdrop-filter:blur(16px);
+}
+.shell .section-home {background:transparent}
+.shell .topbar {border-radius:0 0 14px 14px}
+.shell .breadcrumb {font-size:clamp(16px,2vw,22px);color:inherit}
+.shell .logout {background:transparent;color:inherit;border:1px solid var(--glass-line);border-radius:9px}
+.shell .logout:hover {background:#bf2845;color:white}
+.shell aside nav {padding:12px;gap:5px}
+.shell aside nav button {border:0;border-radius:11px;padding-inline:12px}
+.shell aside nav button i {color:inherit}
+.shell aside nav button.active,.mobile-dock button.active,.section-home .bet {
+  background:var(--accent);color:white;box-shadow:inset 0 1px #ffffff60,0 4px 14px #304cff33
+}
+.section-home .panel {border-radius:16px}
+.section-home .home-grid h2,.section-home .home-tickets h2 {
+  font-size:clamp(17px,1.6vw,22px);text-align:left;text-transform:none;color:inherit;padding:16px 14px
+}
+.section-home h2 i {margin-right:5px}
+.section-home h2 svg {width:1.1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:4px}
+.section-home .ranking h2 svg {color:#ffbe32}
+.section-home .home-scroll .bet-item {
+  background:linear-gradient(130deg,#6796ef20,#678fff08);
+  border-color:var(--glass-line);color:inherit
+}
+.section-home .bet-item .football-info {padding:12px 14px}
+.section-home .bet-item .football-teams {padding-top:10px}
+.section-home .bet-item :is(.football-season,.football-time,.football-teams>span) {color:var(--muted,#425b83)}
+.section-home .bet {min-height:36px;border-radius:9px;padding-inline:14px}
+.section-home .bet:hover {filter:brightness(1.15)}
+.ranking-heading button {background:var(--accent)}
+.ranking-legend button {border-color:var(--glass-line)}
+.ranking-legend i,.ranking-bar {border-radius:4px}
+.ranking .balance {background:linear-gradient(#cbabff,#884cee)}
+[data-theme=dark] .ranking .money_win {background:linear-gradient(#85faff,#19c9e7)}
+.section-home .ranking-chart-person {font-size:14px;padding-block:11px}
+.ranking-chart-person>strong {font-size:15px}
+.mobile-dock {display:none}
+@media(min-width:1024px) {
+  .shell aside {margin:12px 0 12px 12px;width:clamp(206px,17vw,252px);border-radius:16px}
+  .section-home .home-grid {grid-template: minmax(0,1fr) / repeat(2,minmax(0,1fr))}
+  .section-home .home-right>.ranking {height:100%}
+  .section-home .ranking :is(.ranking-chart,.table-scroll) {flex:1;min-height:0;max-height:none}
+}
+@media screen and (max-width:1023px) {
+  .shell {--dock-height:calc(74px + env(safe-area-inset-bottom))}
+  .shell .mobile-dock {
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;
+    height:var(--dock-height);padding:6px 5px calc(6px + env(safe-area-inset-bottom));
+    border-radius:16px 16px 0 0;z-index:45
+  }
+  .mobile-dock button {
+    display:grid;justify-items:center;align-content:center;gap:5px;
+    font-size:clamp(11px,3.1vw,14px);padding:0;background:transparent;color:inherit;border-radius:12px
+  }
+  .mobile-dock svg {width:23px;height:23px}
+  .shell aside {
+    top:auto;bottom:var(--dock-height);width:min(100%,540px);left:50%;
+    max-height:calc(100dvh - 70px - var(--dock-height));border-radius:20px 20px 0 0;
+    transform:translate(-50%,100%);visibility:hidden
+  }
+  .shell aside.open {visibility:visible;transform:translate(-50%,0)}
+  .shell aside nav {min-height:auto}
+  .shell aside nav button.primary {display:none}
+  .shell .sidebar-shade {background:#01061aaa}
+  .section-home .home-grid {height:auto;grid-template: auto auto / minmax(0,1fr)}
+  .section-home .home-grid>.upcoming {height:clamp(300px,54dvh,450px)}
+  .section-home .home-grid h2 {padding:12px}
+  .section-home .home-scroll {padding:8px;gap:9px}
+  .section-home .ranking-chart-person {font-size:12px}
+  .ranking-chart-person>strong {font-size:13px}
+}
+@media(max-width:480px) {
+  .shell .account>span {max-width:17vw}
+  .shell .theme-toggle span {display:none}
+  .section-home .bet-item .football-info {padding:10px}
+  .section-home .bet-item .football-teams h3 {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.shell aside{transition:none}}

@@ -53,14 +53,13 @@ try{
   }
  }
  await page.setViewportSize({width:390,height:844});
- await page.getByRole('button',{name:'Mở menu',exact:true}).click();
- await page.locator('aside').getByRole('button',{name:'Trận đấu',exact:true}).click();
- await expect.poll(()=>page.locator('aside').evaluate(el=>el.getBoundingClientRect().right<=0.5)).toBe(true);
+ await page.locator('.mobile-dock').getByRole('button',{name:'Trận đấu',exact:true}).click();
+ await expect(page.locator('aside')).toBeHidden();
  await page.locator('main.content[aria-busy=false]').waitFor();
  await page.locator('.match-card').first().waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal page overflow on mobile');
  await page.screenshot({path:'test-results/iis-parity-matches-mobile.png'});
- await page.getByRole('button',{name:'Mở menu',exact:true}).click();
+ await page.getByRole('button',{name:'Thêm',exact:true}).click();
  await page.screenshot({path:'test-results/iis-parity-menu-mobile.png'});
  assert.deepEqual(errors,[]);
  console.log('Read-only UI checks passed: login, home, nine sections, filter, match editor, mobile menu and overflow. No business data modified.');

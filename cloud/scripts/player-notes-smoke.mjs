@@ -63,7 +63,7 @@ try{
  await expect(page.locator('.notes-panel .empty')).toBeVisible();
  await expect(button(page,'Thêm yêu cầu')).toHaveCount(0);
  await page.setViewportSize({width:375,height:820});
- await button(page,'Mở menu').click();
+ await button(page,'Thêm').click();
  await checkRequestMenu();
  await page.setViewportSize({width:1366,height:900});
  user=admin;
@@ -85,7 +85,7 @@ try{
  await mkdir('test-results/player-notes',{recursive:true});
  await page.screenshot({path:'test-results/player-notes/request-author.png'});
  await page.setViewportSize({width:375,height:820});
- await button(page,'Mở menu').click();
+ await button(page,'Thêm').click();
  await checkRequestMenu();
  await button(nav,'Yêu cầu').click();
  await page.setViewportSize({width:1366,height:900});
@@ -112,12 +112,12 @@ try{
  await page.locator('.note-progress summary').click();
  await expect(page.locator('.note-progress li')).toHaveCount(3);
  await page.setViewportSize({width:375,height:820});
- await expect.poll(async()=>(await page.locator('aside').boundingBox()).x).toBeLessThan(-220);
- await button(page,'Mở menu').click();
+ await expect(page.locator('aside')).toBeHidden();
+ await button(page,'Thêm').click();
  await checkRequestMenu();
  await page.screenshot({path:'test-results/player-notes/request-menu.png'});
  await button(nav,'Yêu cầu').click();
- await expect.poll(async()=>(await page.locator('aside').boundingBox()).x).toBeLessThan(-220);
+ await expect(page.locator('aside')).toBeHidden();
  await page.screenshot({path:'test-results/player-notes/notes.png'});
  await button(page,'Chuyển sang giao diện tối').click();
  await page.screenshot({path:'test-results/player-notes/notes-dark.png'});

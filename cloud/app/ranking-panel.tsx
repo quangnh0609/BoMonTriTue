@@ -21,7 +21,7 @@ export default function RankingPanel({userId,rows,children}:{userId:number;rows:
  const visible=metrics.filter(([key])=>!selected||selected===key);
  const limit=Math.max(1,...rows.flatMap(row=>visible.map(([key])=>Math.abs(amount(row[key])))));
  return <section className="panel ranking">
-  <div className="ranking-heading"><h2>Bảng xếp hạng</h2><button type="button" className="small" aria-pressed={chart} aria-label={chart?'Chuyển sang bảng xếp hạng':'Chuyển sang biểu đồ xếp hạng'} onClick={toggleChart}><i aria-hidden="true" className={`fa-solid fa-${chart?'table':'chart-bar'}`}/> {chart?'Bảng':'Biểu đồ'}</button></div>
+  <div className="ranking-heading"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/></svg> Bảng xếp hạng</h2><button type="button" className="small" aria-pressed={chart} aria-label={chart?'Chuyển sang bảng xếp hạng':'Chuyển sang biểu đồ xếp hạng'} onClick={toggleChart}><i aria-hidden="true" className={`fa-solid fa-${chart?'table':'chart-bar'}`}/> {chart?'Bảng':'Biểu đồ'}</button></div>
   {chart?<div className="ranking-chart" aria-label={`Biểu đồ ${visible.map(([,label])=>label).join(' và ')} từng người`}>
    <div className="ranking-legend">
     {metrics.map(([key,label])=><button key={key} type="button"

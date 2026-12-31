@@ -1,5 +1,7 @@
 # Quyết định và lý do
 
+- Trang chủ dùng hai cột từ 1024 px để so sánh trận và xếp hạng. Dưới ngưỡng này dùng thanh điều hướng dưới để dễ thao tác bằng một tay, gom các mục còn lại vào Thêm theo quyền.
+
 - Skill bmt-notes gộp quyền triển khai vào lần chốt phương án để tránh hỏi hai lần cho cùng phạm vi. Phải nêu đích triển khai trước khi chốt.
 
 - **Bàn giao qua Git.** Lưu trạng thái công việc cùng mã để phiên mới trên thiết bị khác tiếp tục được mà không cần lịch sử chat. Dùng đường dẫn tương đối để hỗ trợ cả Windows và Linux.

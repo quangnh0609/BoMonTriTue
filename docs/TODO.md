@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Đối chiếu khoảng trống dưới thanh điều hướng trên iPhone có vùng an toàn và bàn phím Android khi nhập vé.
+
 - [ ] Khi phát hành Dark Glass, kiểm tra bàn phím ảo trên điện thoại thật và đăng nhập thành công trên PC.
 
 - [x] #10 Kiểm thử lọc từng chỉ tiêu, đổi trực tiếp, bỏ lọc và tải lại. Khi phát hành, chạy lại ranking.spec.ts trên Production với API giả lập.

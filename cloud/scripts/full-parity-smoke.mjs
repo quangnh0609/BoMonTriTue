@@ -20,7 +20,17 @@ try{
  if(/(?:-save|-result|-clear|-delete|password|web-create|web-result-import)$/.test(b.action))writes.push(b);return route.fulfill({json:{data}});});
  const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.goto(origin);await mkdir('test-results/parity',{recursive:true});
  const dialog=()=>page.getByRole('dialog');const close=async()=>{const cancel=dialog().getByRole('button',{name:'Hủy bỏ',exact:true});if(await cancel.count())await cancel.click();else await dialog().getByRole('button',{name:'Đóng',exact:true}).first().click();};
- async function nav(name){if(await page.getByRole('button',{name:'Mở menu',exact:true}).isVisible())await page.getByRole('button',{name:'Mở menu',exact:true}).click();await page.locator('aside').getByRole('button',{name,exact:true}).click();await page.locator('main[aria-busy=false]').waitFor();if(await page.getByRole('button',{name:'Mở menu',exact:true}).isVisible())await expect.poll(()=>page.locator('aside').evaluate(el=>el.getBoundingClientRect().right<=.5)).toBe(true);}
+ async function nav(name){
+  const dock=page.locator('.mobile-dock');
+  const item=dock.getByRole('button',{name,exact:true});
+  if(await item.isVisible())await item.click();
+  else{
+   if(await dock.isVisible())await dock.getByText('Thêm').click();
+   await page.locator('aside').getByRole('button',{name,exact:true}).click();
+  }
+  await page.locator('main[aria-busy=false]').waitFor();
+  if(await dock.isVisible())await expect(page.locator('aside')).toBeHidden();
+ }
  async function snap(name){await page.screenshot({path:`test-results/parity/${name}.png`});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' page overflow');}
  await page.getByRole('heading',{name:'Trận đấu sắp tới',exact:true}).waitFor();await page.locator('main[aria-busy=false]').waitFor();await snap('home-desktop');
  await expect(page.locator('.upcoming .print-odds,.upcoming .esport-games')).toHaveCount(0);assert.equal(await page.locator('.home-scroll').evaluate(el=>el.scrollHeight>el.clientHeight),true,'upcoming content must scroll');assert.ok(await page.locator('.upcoming').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'upcoming panel exceeds viewport');await page.getByRole('button',{name:'Cược',exact:true}).first().click();await dialog().getByRole('button',{name:'Tăng tiền 23.O',exact:true}).click();await expect(dialog().locator('input[name="money:23.O"]')).toHaveValue('50 000');await dialog().getByRole('button',{name:'Tăng tiền 23.U',exact:true}).click();await expect(dialog().locator('input[name="money:23.O"]')).toHaveValue('0');await expect(dialog().getByText('H1. Alpha +0.50 bàn',{exact:true})).toBeVisible();assert.equal(await dialog().locator('tr').filter({has:page.locator('input[name="money:23.O"]')}).evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 224)');const footer=dialog().locator('.dialog-footer');assert.ok(await footer.evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0;}),'popup footer must be visible without scrolling');await dialog().locator('.popup-fields').evaluate(el=>el.scrollTop=el.scrollHeight);assert.ok(await footer.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'footer moved after content scroll');await snap('ticket-entry-desktop');await dialog().getByRole('button',{name:'✓ Lưu lại',exact:true}).click();assert.deepEqual(writes.find(r=>r.action==='ticket-save').details,[{code:'23.U',money:'50000'}]);

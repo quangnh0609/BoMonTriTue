@@ -16,6 +16,7 @@ try{
  await page.addInitScript(()=>{
   if(!localStorage.getItem('theme:user:7')){
    localStorage.setItem('theme:user:7','dark');
+   localStorage.setItem('theme:user:8','light');
    localStorage.setItem('theme:active-user','7');
   }
   window.themeFrames=[];

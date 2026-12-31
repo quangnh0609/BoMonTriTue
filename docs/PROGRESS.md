@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Trang chủ Sports Premium
+
+Cloud cập nhật app/workspace.tsx, ranking-panel.tsx, layout.tsx và styles.css. PC giữ sidebar, trận và xếp hạng chia hai cột. Mobile xếp dọc, thanh dưới có bốn lối tắt và menu Thêm theo quyền. Vé nằm phía dưới. Giữ giao diện sáng đã chọn, mặc định tối cho tài khoản chưa chọn. Build và 40/40 kiểm thử đạt. Chromium đạt 6/6 bài điều hướng và xếp hạng với API giả lập ở 320, 390, 768 và 1280 px. Không cần migration.
+
 ## Đăng nhập Dark Glass
 
 Cloud cập nhật app/workspace.tsx, app/styles.css và tên truy cập trong hai script smoke. Typecheck sau next typegen và Chromium 320, 390, 1440 px với API giả lập đạt, gồm hiện mật khẩu, lưu và xóa thông tin, báo lỗi. Build Production và 40/40 kiểm thử đạt. Phát hành qua cloud/vercel-neon.

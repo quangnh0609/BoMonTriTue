@@ -58,14 +58,13 @@ try{
   await expect(page.locator('.bet-item .football-host').first()).toHaveText('Cái: TEST');
   await expect(page.locator('.bet-item .football-teams h3').first()).toHaveText('Manchester United');
   await expect(page.locator('.bet-item button').first()).toHaveText('Cược');
+  if(await page.locator('.ranking-chart').count())await page.locator('.ranking-heading button').click();
   await expect(page.locator('.ranking tbody tr')).toHaveCount(10);
   await expect(page.locator('.ranking tbody td').first()).toHaveCSS('font-size','16px');
   await expect(page.locator('.ranking th').first()).toHaveCSS('font-size','16px');
   const layout=await page.evaluate(()=>{const q=s=>document.querySelector(s),r=q('.ranking').getBoundingClientRect(),u=q('.upcoming').getBoundingClientRect(),scroll=q('.ranking .table-scroll'),rows=[...q('.ranking tbody').children];return {rankingBottom:r.bottom,upcomingBottom:u.bottom,rankingTop:r.top,height:innerHeight,scrollHeight:scroll.clientHeight,firstRowHeight:rows[0].getBoundingClientRect().height,head:q('.ranking thead').getBoundingClientRect().height,overflow:q('.home-grid').scrollWidth>q('.home-grid').clientWidth};});
   assert.equal(layout.overflow,false);
-  assert.ok(layout.rankingBottom<=layout.height+1,JSON.stringify(layout));
-  assert.ok(layout.rankingTop>=layout.upcomingBottom,JSON.stringify(layout));
-  assert.ok(Math.abs(layout.scrollHeight-(layout.head+6*layout.firstRowHeight))<=2,JSON.stringify(layout));
+  if(width>=1024){assert.ok(layout.rankingBottom<=layout.height+1);assert.ok(layout.rankingTop<layout.upcomingBottom);}else{assert.ok(layout.rankingTop>=layout.upcomingBottom);assert.ok(Math.abs(layout.scrollHeight-(layout.head+6*layout.firstRowHeight))<=2);}
   await page.screenshot({path:`test-results/layout/home-${width}.png`,fullPage:true});
   const tickets=page.locator('.home-tickets');
   assert.ok((await tickets.boundingBox()).y>=layout.rankingBottom);
@@ -88,5 +87,5 @@ try{
   await expect(ledger).toHaveCount(30);
   await expect(tickets.getByRole('button',{name:'← Trước'})).toBeDisabled();
  }
- console.log('PASS: grouped match details and bottom ranking with six visible rows at 375, 768 and 1440px.');
+ console.log('PASS: grouped match details and responsive ranking at 375, 768 and 1440px.');
 }finally{await browser.close();}
