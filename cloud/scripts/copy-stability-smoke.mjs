@@ -27,7 +27,7 @@ try{
   const button=page.getByRole('button',{name:'Tăng tiền vé 2',exact:true});
   for(let i=0;i<5;i++)await button.click();
   await page.getByRole('checkbox',{name:'Chọn vé 2',exact:true}).check();
-  await page.getByRole('button',{name:'Lưu',exact:true}).click();
+  await page.locator('.copy-summary').getByRole('button',{name:'Chép bài',exact:true}).click();
   await expect(source).toHaveValue('');
   await expect(page.locator('.copy-list tbody tr')).toHaveCount(1);
  }

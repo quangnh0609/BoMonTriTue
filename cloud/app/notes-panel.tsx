@@ -27,6 +27,17 @@ function NoteProgress({note}:{note:Note}){
   </details>;
 }
 
+function NoteContent({content}:{content:string}){
+  const [expanded,setExpanded]=useState(false);
+  const long=content.length>240||content.split('\n').length>4;
+  return <>
+    <p className="note-content" data-short={long&&!expanded}>{content}</p>
+    {long&&<button type="button" className="note-expand" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+      {expanded?'Thu gọn':'Xem đầy đủ'}
+    </button>}
+  </>;
+}
+
 export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
   const [notes,setNotes]=useState<Note[]>([]);
   const [draft,setDraft]=useState('');
@@ -115,7 +126,6 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
   const visible=notes.filter(note=>!filter||note.status===filter);
   return <section className="notes-panel">
     {user.admin&&<form className="panel note-composer" onSubmit={e=>{e.preventDefault();void change('note-create');}}>
-      <h1>Yêu cầu</h1>
       <textarea required aria-label="Nội dung yêu cầu" maxLength={4000} rows={3} value={draft}
         onChange={e=>setDraft(e.target.value)} placeholder="Mô tả lỗi hoặc tính năng bạn muốn bổ sung…"/>
       <div className="note-tools">
@@ -157,7 +167,7 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
             <button disabled={busy||!edit.content.trim()}>Lưu</button>
           </div>
         </form>:<>
-          <p className="note-content">{note.content}</p>
+          <NoteContent key={note.revision} content={note.content}/>
           <NoteProgress note={note}/>
           {(canEdit||user.admin)&&<div className="note-actions">
             {user.admin&&<button className="ghost" onClick={()=>void copy(note)}>Sao chép prompt</button>}

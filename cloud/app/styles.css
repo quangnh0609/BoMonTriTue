@@ -1778,11 +1778,11 @@ tbody tr:hover {
 /* Football fixtures: grouped markets instead of a comparison table. */
 .section-matches .match-grid{margin-top:20px;gap:20px}
 .section-matches .match-card{display:flex;flex-direction:column;padding:0;overflow:clip;border:1px solid var(--border-card,#dce5ef);box-shadow:0 3px 14px #0f172a08}
-:is(.section-matches,.section-esports) .match-card>.actions{position:sticky;top:0;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
-:is(.section-matches,.section-esports) .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
+:is(.section-matches,.section-esports,.section-champions) .match-card>.actions{position:sticky;top:0;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);order:0;margin:0;padding:10px;border-bottom:1px solid var(--border-slate,#e2e8f0);background:var(--action-surface,#fafbfd);gap:5px}
+:is(.section-matches,.section-esports,.section-champions) .match-card>.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 2px;border-radius:7px;font-size:10px;font-weight:600;white-space:nowrap}
 @media(max-width:360px) {
-  :is(.section-matches,.section-esports) .match-card>.actions {padding:6px 3px;gap:2px}
-  :is(.section-matches,.section-esports) .match-card>.actions button {font-size:9px;padding-inline:0}
+  :is(.section-matches,.section-esports,.section-champions) .match-card>.actions {padding:6px 3px;gap:2px}
+  :is(.section-matches,.section-esports,.section-champions) .match-card>.actions button {font-size:9px;padding-inline:0}
 }
 .football-info{padding:18px}
 .football-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px}
@@ -2183,7 +2183,6 @@ tbody tr:hover {
   color:var(--red-text,#b91c1c);background:#ef444410;border:1px solid #f871714d;border-radius:11px;font-size:14px
 }
 .shell .logout:hover {color:white;background:#b91c38}
-.page-title {font-size:21px;margin:16px 16px 10px;line-height:1.25}
 @media screen and (max-width:1023px) {
   .side-brand {display:none}
   .sheet-handle {
@@ -2195,11 +2194,10 @@ tbody tr:hover {
   .shell aside nav {flex:0 1 auto}
   .shell aside nav button {flex:none}
   .shell .logout {margin-top:8px}
-  .page-title {font-size:18px;margin:12px}
 }
 
 /* Match and ledger screens share the home palette. */
-.content:is(.section-matches,.section-esports,.section-tickets) {
+.content:is(.section-matches,.section-esports,.section-tickets,.section-champions) {
   --gutter:clamp(8px,1.3vw,18px);
   --gain:#047347;--loss:#b8213d;--wait:#925700;
   background:transparent;
@@ -2321,4 +2319,145 @@ tbody tr:hover {
 @media(max-width:355px) {
   .content .filter .fixture-tools button {font-size:11px}
   .filter .fixture-tools .filter-toggle::after {width:6px;height:6px}
+}
+
+/* Shared menu surfaces and compact controls */
+@media screen {
+  .shell .content:is(.section-copy,.section-payments,.section-teams,.section-seasons,.section-notes,.section-settings) {
+    --space:clamp(8px,1.3vw,18px);
+    padding:0;background:transparent;
+    --muted-line:#c9d7ec;
+    [data-theme=dark] & {
+      --surface:#102142;--soft:#14294f;--soft-gray:#12274b;
+      --border:#314c78;--muted-line:#334f7c;--muted:#bdceef;
+      --text:#f3f7ff;color:var(--text)
+    }
+    .list-content,.notes-panel {padding:var(--space)}
+    .panel,.resource-tools,.note-filters,.copy-selectors,.copy-summary {
+      background:var(--glass-pane);border:1px solid var(--glass-line);border-radius:15px;
+      box-shadow:inset 0 1px #ffffff21,0 6px 20px #00174614
+    }
+    :is(.resource-tools,.note-composer,.copy-summary,.cutoff-form)>button:not(.refresh),
+    .settings-tabs button[aria-pressed=true] {background:var(--accent);color:white}
+    :is(input:not([type=checkbox]),select,textarea) {border-radius:9px;min-width:0}
+    :is(th,td) {border-color:var(--muted-line)}
+  }
+  .resource-tools,.copy-summary {
+    display:flex;align-items:center;gap:8px;padding:9px;flex:none
+  }
+  .resource-tools {margin-bottom:var(--space)}
+  .resource-tools input {flex:1;min-width:0;height:40px;font-size:16px}
+  .resource-tools button {flex:none;font-size:14px;min-height:40px;border-radius:10px}
+  .resource-tools .refresh {display:grid;place-items:center;background:var(--surface,#fff);border:1px solid var(--glass-line);color:inherit;width:40px;padding:0}
+  .resource-tools button:hover,.copy-summary button:hover {filter:brightness(1.1)}
+  .section-champions .match-card {overflow:clip}
+  .section-champions .cup-toggle {
+    display:flex;gap:8px;align-items:center;text-align:left;background:transparent;
+    color:inherit;padding:15px 12px 8px;font-size:17px
+  }
+  .cup-toggle strong {flex:1;overflow-wrap:anywhere}
+  .cup-toggle span {padding:5px 9px;border-radius:16px;background:var(--soft,#eef2ff);font-size:12px}
+  .cup-toggle::after {content:'▾'}
+  .cup-toggle[aria-expanded=false]::after {content:'▸'}
+  .section-champions .match-card.status-1 {color:var(--gain)}
+  .section-champions .match-card.status-2 {color:var(--wait)}
+  .cup-meta {display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 12px 14px;color:var(--muted,#415a80);font-size:13px}
+  .cup-meta span:last-child {font-variant-numeric:tabular-nums}
+  .section-champions .match-card table {color:var(--text,#162a47)}
+  .section-champions .match-card :is(th,td) {padding:9px 5px;text-align:center;font-size:14px}
+  .section-champions .match-card :is(th,td):first-child {width:42%;text-align:left;padding-left:12px;white-space:normal}
+  .section-champions .match-card th {background:var(--soft,#edf3ff)}
+  .section-champions .match-card tr:nth-child(even) {background:#819ce714}
+  .section-champions input[type=checkbox] {width:17px;height:17px;accent-color:#119765}
+  .section-champions td:last-child input {accent-color:#dc354d}
+  .section-copy .copy-sheet {gap:var(--space);padding:var(--space)}
+  .section-copy .copy-selectors {grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:10px}
+  .section-copy .copy-selectors .field {min-width:0;max-width:none;gap:6px}
+  .section-copy .copy-selectors select {width:100%;padding:8px 5px;height:40px}
+  .section-copy .copy-list {padding:0}
+  .section-copy .copy-list th {background:var(--soft,#edf4ff);color:inherit}
+  .copy-summary {justify-content:space-between;font-size:14px}
+  .copy-summary output {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .copy-summary strong {font-size:17px}
+  .copy-summary button {min-height:42px;white-space:nowrap}
+  .copy-list .money-stepper button {min-width:32px;min-height:34px}
+  .copy-list input[type=checkbox] {accent-color:#3859dc;width:18px;height:18px}
+  .copy-list .copy-selected td:first-child {box-shadow:inset 4px 0 #425aff}
+  .copy-list tr[data-edited=true] .money-stepper input {outline:2px solid #5677ff}
+  .copy-list .copy-total .money-stepper button {visibility:hidden}
+  .copy-list .money-stepper input {font-variant-numeric:tabular-nums;background:#ffffffef}
+  .copy-list tr[style*="background"] td:nth-child(2) {font-weight:700}
+  .section-payments .payment-date td {background:linear-gradient(100deg,#513ba0,#234c9e);color:white;text-align:left;padding:8px 12px}
+  .payment-history .payment-row.is-cleared {background:var(--green-soft,#e4f7ef)}
+  .payment-history .settlement {display:block;font-size:11px;margin-top:4px;color:var(--orange-text,#934516)}
+  .payment-history .is-cleared .settlement {color:var(--green-text,#086648)}
+  .payment-history .payment-row td.number {text-align:right;font-variant-numeric:tabular-nums}
+  .payment-history .actions .ghost,.catalog-table .actions .small {display:grid;place-items:center;min-height:34px;border-color:var(--muted-line)}
+  .payment-history .actions .bet {color:var(--green-text,#047857)}
+  .catalog-table td {padding:10px 12px;vertical-align:middle}
+  .catalog-table tr:nth-child(even) {background:var(--soft,#f2f6ff)}
+  .catalog-table .catalog-code,.catalog-table .catalog-name {display:inline-block;vertical-align:middle;margin:0 8px 4px 0}
+  .catalog-table .catalog-code {padding:4px 7px;background:var(--blue-soft,#e4efff);color:var(--blue-strong,#244bb3);font-size:12px;border-radius:6px}
+  .catalog-table .catalog-name {font-weight:700}
+  .catalog-table .catalog-state {font-size:11px;padding:4px 6px;margin:1px 5px 1px 0}
+  .catalog-state[data-active=true] {background:var(--green-soft,#dcfce7);color:var(--green-text,#166534)}
+  .catalog-state[data-active=false] {background:var(--hover,#e5e7eb);color:var(--muted,#52627a)}
+  .catalog-table .catalog-toggle {color:var(--orange-text,#884010)}
+  .catalog-table .danger {color:var(--red-text,#bf173e)}
+  .note-filters {padding:10px;gap:6px}
+  .note-filters select {flex:1}
+  .note-byline strong {font-size:16px;color:var(--blue-strong,#1e40af)}
+  .note-content[data-short=true] {display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .note-expand {background:transparent;padding:4px 0;color:var(--blue-text,#244bbb);font-size:14px}
+  .note-progress ol {margin-left:6px;border-left:2px solid var(--glass-line)}
+  .note-progress li {position:relative;border:0;padding:8px 0 8px 14px}
+  .note-progress li::before {content:'';position:absolute;left:-5px;top:13px;border-radius:50%;width:8px;height:8px;background:#608bff}
+  .note-progress li:last-child::before {background:#1bb48a}
+  .notes-panel .note-status[data-state="Hủy"] {color:var(--red-text,#a61434);background:var(--red-soft,#ffe4e9)}
+  .section-settings .settings-panel {margin:var(--space);padding:12px;min-height:0}
+  .settings-tabs {padding:4px;background:var(--soft,#eaf1ff);border-radius:13px}
+  .settings-tabs button {border-radius:10px;min-height:42px;font-size:14px}
+  .settings-panel .password-key {background:var(--soft,#edf2ff);color:var(--blue-text,#2749bf)}
+  .settings-panel .password-key:hover {color:white;background:#3653d8}
+  .settings-panel .cutoff-settings {padding:12px 2px;border:0}
+  .cutoff-settings h2 {color:inherit}
+  .cutoff-settings .cutoff-form {background:var(--soft,#f0f5ff);padding:12px;border-radius:12px;border-left:3px solid #eeac42}
+  .cutoff-form .field {min-width:0}
+  .settings-panel table {width:100%;min-width:0;table-layout:fixed}
+  .settings-panel :is(th,td) {overflow-wrap:anywhere;white-space:normal;padding:10px 8px}
+  .settings-panel th {background:var(--soft,#eaf1ff);color:inherit}
+  .settings-panel>.table-scroll th:first-child {width:12%}
+  .settings-panel>.table-scroll th:last-child {width:16%}
+  .shell .overlay {background:#020b20ab;backdrop-filter:blur(6px)}
+  .shell .dialog {border:1px solid var(--glass-line);border-radius:16px;box-shadow:0 24px 80px #0006;background:var(--glass-pane);backdrop-filter:blur(22px)}
+  .shell .dialog .dialog-head {background:linear-gradient(108deg,#1747a7,#4937b4);color:white;padding:15px 18px}
+  .shell .dialog .dialog-head h2 {color:inherit;font-size:17px}
+  .shell .dialog .dialog-footer {flex:none;background:var(--surface,#fff);border-top:1px solid var(--border,#dce5f5)}
+  .shell .dialog .dialog-footer button:not(.cancel,.danger,.ghost) {background:var(--accent);color:white}
+  .shell .dialog .dialog-footer button.cancel {background:transparent;color:var(--text,#253959);border:1px solid var(--glass-line)}
+  .shell .dialog[data-delete=true] .dialog-footer button:last-child {background:#c42444;color:white}
+  .shell :is(.content,.dialog) :is(select,input,textarea,button):focus-visible {outline:2px solid #479bff;outline-offset:1px}
+}
+@media screen and (max-width:767px) {
+  .resource-tools {gap:5px;padding:6px}
+  .resource-tools button {font-size:12px;padding:8px}
+  .resource-tools input {font-size:14px;padding:7px}
+  .section-copy .copy-selectors .field>span {font-size:12px}
+  .section-copy .copy-selectors select {font-size:13px}
+  .section-copy .copy-list th:last-child {width:49%}
+  .section-copy .copy-list td {padding:6px 3px}
+  .section-copy .copy-list .money-stepper button {min-width:27px}
+  .section-copy .copy-list .money-stepper input {font-size:13px;padding:4px 1px}
+  .section-champions .match-card :is(th,td) {font-size:12px}
+  .section-payments .payment-history :is(th,td) {padding:7px 3px;font-size:12px}
+  .shell:not(:has(.section-settings)) .catalog-table td:first-child {width:115px}
+  .catalog-table .actions .small {padding:4px;min-width:29px;font-size:11px}
+  .catalog-table td {padding:7px 4px}
+  .section-settings .settings-panel {padding:6px}
+  .settings-panel :is(th,td),.cutoff-settings table :is(th,td) {font-size:12px;padding:9px 3px}
+  .settings-panel .password-key {padding:7px}
+  .shell .overlay {padding:7px}
+  .shell .dialog {max-height:calc(100dvh - 14px)}
+  .shell .dialog .dialog-head {padding:12px}
+  .shell .dialog .dialog-head h2 {font-size:15px}
 }

@@ -23,7 +23,7 @@ try{
  await expect(page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true})).toHaveValue('');
  await expect(page.locator('.copy-empty')).toHaveText('Chưa có dữ liệu');
  await page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true}).selectOption('8');
- await expect(page.getByRole('status')).toHaveText('Đang tải vé cược… Vui lòng chờ.');
+ await expect(page.locator('.copy-loading')).toHaveText('Đang tải vé cược… Vui lòng chờ.');
  await expect(page.locator('.copy-loading .import-spinner')).toBeVisible();
  await expect(page.locator('.copy-sheet')).toHaveAttribute('inert','');
  assert.ok(await page.locator('.copy-loading').evaluate(el=>{const r=el.getBoundingClientRect();return r.left===0&&r.top===0&&r.width===innerWidth&&r.height===innerHeight&&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)';}));
@@ -42,14 +42,14 @@ try{
  // Switching source must also show loading when old detail rows are visible.
  finishCopy=undefined;
  await page.getByRole('combobox',{name:'Chọn học sinh giỏi',exact:true}).selectOption('7');
- await expect(page.getByRole('status')).toHaveText('Đang tải vé cược… Vui lòng chờ.');
- await expect(page.getByRole('button',{name:'Lưu',exact:true})).toBeDisabled();
+ await expect(page.locator('.copy-loading')).toHaveText('Đang tải vé cược… Vui lòng chờ.');
+ await expect(page.locator('.copy-summary button')).toBeDisabled();
  await expect(page.getByRole('textbox',{name:'Tiền vé 2',exact:true})).toBeDisabled();
  await expect.poll(()=>typeof finishCopy).toBe('function');
  finishCopy();finishCopy=undefined;
  await expect(page.locator('.copy-loading')).toHaveCount(0);
  await page.getByRole('checkbox',{name:'Chọn vé 2',exact:true}).check();
- await page.getByRole('button',{name:'Lưu',exact:true}).click();
+ await page.locator('.copy-summary').getByRole('button',{name:'Chép bài',exact:true}).click();
  await expect.poll(()=>writes.length).toBe(1);
  await expect(page.locator('.copy-loading')).toHaveText('Đang lưu vé cược… Vui lòng chờ.');
  await expect.poll(()=>typeof finishSave).toBe('function');
@@ -62,8 +62,8 @@ try{
  await mkdir('test-results/copy',{recursive:true});
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   await page.setViewportSize(viewport);
-  if(viewport.width<1024)await expect.poll(()=>page.locator('aside').evaluate(el=>el.getBoundingClientRect().right<=.5)).toBe(true);
-  await expect(page.getByRole('button',{name:'Lưu',exact:true})).toBeInViewport();
+  if(viewport.width<1024)await expect.poll(()=>page.locator('aside').isHidden()).toBe(true);
+  await expect(page.locator('.copy-summary').getByRole('button',{name:'Chép bài',exact:true})).toBeInViewport();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.ok(await page.locator('.copy-list table').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.screenshot({path:`test-results/copy/${viewport.width}.png`});

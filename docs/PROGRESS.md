@@ -1,5 +1,11 @@
 # Bàn giao hiện tại
 
+## Bảy menu và hộp thoại
+
+Đồng bộ Kèo chung cuộc, Chép bài, Phép thuật, Đội, Mùa giải, Yêu cầu và Cài đặt với Trang chủ. Giữ quyền, API và dữ liệu. Chép bài hiện tổng vé chọn trên thanh cố định. Kèo chung cuộc hỗ trợ thu gọn.
+
+Build, TypeScript, 40 kiểm thử và tests/menus.spec.ts trên Chromium 320, 390 và 1280 px với API mô phỏng đạt. Phát hành qua cloud/vercel-neon.
+
 ## Trận đấu, Esport và Vé cược
 
 Cloud đã gom thanh công cụ một hàng, khôi phục thẻ kèo và màu trạng thái, hiển thị sáu nút theo quyền trong app/workspace.tsx và app/styles.css. Esport thu gọn theo nhóm riêng. app/legacy-panels.tsx phân biệt dòng người chơi tím và dòng trận xanh trên trang Vé cược. Bỏ Phế riêng trên trang này. Không đổi API, công thức tính hay schema.
