@@ -12,7 +12,7 @@ for(const width of [320,390,1280]){
    esports:[{match_id:'E1',home:'T1',way:'Gen.G',season:'LCK',status:2,match_time:fixture.time,host_name:'Minh Anh'}],
    'esport-detail':[{game_no:1,ou_line:26.5,hc_line:-3.5,minute_line:31},{game_no:2,ou_line:null,ou_over_win:0.9,hc_line:' ',hc_way_win:0.9},
     {game_no:3,ou_line:25,ou_under_win:0.85,hc_line:0,hc_home_win:0.95,minute_over_win:0.9,dragon_hc_way_win:0.9,first_home_win:1.1},
-    {game_no:4,dragon_ou_line:'',dragon_ou_under_win:0.9},{game_no:6,ou_line:2.5,minute_line:33,minute_under_win:0.9,win_home_win:1.2}],
+    {game_no:4,dragon_ou_line:'',dragon_ou_under_win:0.9},{game_no:6,ou_line:-0.75,hc_line:0.5,ou_over_win:0.9,ou_under_win:0.9,hc_home_win:0.9,hc_way_win:0.9,minute_line:33,minute_under_win:0.9,win_home_win:1.2}],
    tickets:[{rowBold:'1',match:'',ticket_name:'Minh Anh',money:100,money_win:95,rowColor:'#FF3333'},
      {rowBold:'1',match:'M1',ticket_name:'Arsenal vs Chelsea',money:100,money_win:95,rowColor:'#0099FF'},
      ...Array.from({length:28},(_,i)=>({match:'M1',code:'11',ticket:String(i),ticket_name:'Arsenal vs Chelsea · Tài '+i,money:100,fee:5,money_win:[95,-100,0][i%3],result_name:['Thắng','Thua',''][i%3]}))]
@@ -71,7 +71,8 @@ for(const width of [320,390,1280]){
   const cards=page.locator('.esport-games .football-period');
   await expect(cards.nth(1).locator('dt')).toHaveText(['Tài kill','Chấp kill · T1','Mạng đầu · T1','Tổng kill · Xỉu','Chấp kill · T1']);
   await expect(cards.nth(1).locator('dd')).toHaveText(['25','0','1.1','0.85','0.95']);
-  await expect(cards.last().locator('dt')).toHaveText(['Tài game']);
+  await expect(cards.last().locator('dt')).toHaveText(['Tài game','Chấp game · T1']);
+  await expect(cards.last().locator('dd')).toHaveText(['-0.75','+0.5']);
   await check('esport');
   await checkTools(3);
   await nav.getByText('Vé cược',{exact:true}).click();

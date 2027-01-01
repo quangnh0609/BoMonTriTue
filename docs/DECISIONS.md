@@ -1,5 +1,6 @@
 # Quyết định và lý do
 
+- Danh sách Esport chỉ hiện mốc BO x, ẩn tỷ lệ Tài, Xỉu và hai đội để tránh nhầm tỷ lệ với kèo riêng.
 - Chép bài xếp hai vé có sẵn trong cùng trận cạnh nhau để giảm cuộn trên mobile. Vé lẻ chiếm cả hàng, không tạo thêm cửa đối diện.
 - Popup Cược dùng hai cột để so sánh hai cửa cùng kèo. Với 1X2 đặt Hòa ở hàng riêng để đủ ba lựa chọn.
 - Chép bài chỉ cộng các vé đã chọn vào tổng ở chân màn hình để người dùng đối chiếu trước khi gửi. Giữ tiêu đề hộp thoại và bỏ tiêu đề trang trùng với điều hướng.

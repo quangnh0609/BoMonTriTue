@@ -657,16 +657,15 @@ function esportListLines(row:Row,current:Row){
  const home=clean(row.home_name||row.home),away=clean(row.way_name||row.way);
  const bo=Number(current.game_no)===6,unit=bo?'game':'kill';
  const lines:[string,string][]=[['ou_line','Tài '+unit],['hc_line','Chấp '+unit+' · '+home]];
- if(!bo){
-   lines.push(['minute_line','Tài phút'],['dragon_ou_line','Tài rồng'],['dragon_hc_line','Chấp rồng · '+home]);
-   for(const [key,title] of [['first_dragon','Rồng đầu'],['first','Mạng đầu'],['third','3 mạng đầu'],['five','5 mạng đầu'],['ten','10 mạng đầu'],['win','Thắng']]){
-     lines.push([key+'_home_win',title+' · '+home],[key+'_way_win',title+' · '+away]);
-   }
-   ['tech','chemtech','wind','water','fire','earth'].forEach((key,i)=>lines.push(['first_dragon_'+key+'_win','Rồng đầu '+['công nghệ','hóa kỹ','gió','nước','lửa','đất'][i]]));
+ if(bo)return lines.filter(([key])=>present(key));
+ lines.push(['minute_line','Tài phút'],['dragon_ou_line','Tài rồng'],['dragon_hc_line','Chấp rồng · '+home]);
+ for(const [key,title] of [['first_dragon','Rồng đầu'],['first','Mạng đầu'],['third','3 mạng đầu'],['five','5 mạng đầu'],['ten','10 mạng đầu'],['win','Thắng']]){
+   lines.push([key+'_home_win',title+' · '+home],[key+'_way_win',title+' · '+away]);
  }
+ ['tech','chemtech','wind','water','fire','earth'].forEach((key,i)=>lines.push(['first_dragon_'+key+'_win','Rồng đầu '+['công nghệ','hóa kỹ','gió','nước','lửa','đất'][i]]));
  for(const [key,title] of [['ou','Tổng '+unit],['hc','Chấp '+unit],['minute','Phút'],['dragon_ou','Tổng rồng'],['dragon_hc','Chấp rồng']]){
    // Stored default prices do not open a market without its line.
-   if(!present(key+'_line')||(bo&&key!=='ou'&&key!=='hc'))continue;
+   if(!present(key+'_line'))continue;
    const handicap=key.endsWith('hc');
    lines.push([key+(handicap?'_home_win':'_over_win'),title+' · '+(handicap?home:'Tài')],
      [key+(handicap?'_way_win':'_under_win'),title+' · '+(handicap?away:'Xỉu')]);

@@ -1,5 +1,6 @@
 # Việc tiếp theo
 
+- [ ] Đối chiếu thẻ BO x trên điện thoại thật với hai mốc đã nhập.
 - [ ] Kiểm tra bàn phím thiết bị thật với popup Cược, đặc biệt khi nhập số dài trên mobile.
 - [ ] Trên điện thoại thật, kiểm tra chọn cả trận và bàn phím khi nhập số dài ở Chép bài và phần chân hộp thoại khi sửa dữ liệu.
 - [ ] Khi phát hành, kiểm tra thanh công cụ và sáu nút trên điện thoại thật, màu dòng người chơi và dòng trận cùng việc ẩn Phế trên trang Vé cược.

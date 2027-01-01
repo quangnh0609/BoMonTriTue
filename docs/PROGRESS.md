@@ -2,6 +2,8 @@
 
 ## Danh sách kèo Esport
 
+BO x chỉ hiển thị hai mốc Tài game và Chấp game. tests/sports.spec.ts kiểm tra mốc -0,75 và +0,5 khi có đủ bốn tỷ lệ 0,9. Không đổi Game 1 hoặc Rồng đầu.
+
 app/workspace.tsx lọc tỷ lệ theo mốc của từng kèo trước khi dựng thẻ game. Giữ chấp 0, các cửa độc lập và giới hạn BO x ở tổng game và chấp game. Không thay đổi API, dữ liệu hay cách tính. tests/sports.spec.ts có dữ liệu mô phỏng tỷ lệ mặc định khi thiếu mốc. Build và kiểm tra Chromium 320, 390, 1280 px đạt.
 
 ## Chép bài hai cột
