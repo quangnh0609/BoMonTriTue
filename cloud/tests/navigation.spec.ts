@@ -66,3 +66,21 @@ for(const width of [320,390,768,1280]){
     await expect(page.locator('.login-card')).toBeVisible();
   });
 }
+
+test('Home Screen keeps the launch URL across menu changes and Back',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
+  await page.route('**/api/auth',r=>r.fulfill({json:{id:1,name:'Demo',admin:true}}));
+  await page.route('**/api/data',r=>r.fulfill({json:{data:r.request().postDataJSON().action==='catalog'?{teams:[],seasons:[],users:[],allUsers:[]}:[]}}));
+  const url=(process.env.BMT_TEST_URL||'http://127.0.0.1:3042')+'/home.aspx';
+  await page.goto(url);
+  const buttons=page.locator('.mobile-dock button');
+  await buttons.nth(1).click();
+  await expect(buttons.nth(1)).toHaveAttribute('aria-current','page');
+  await expect(page).toHaveURL(url);
+  await buttons.nth(2).click();
+  await expect(buttons.nth(2)).toHaveAttribute('aria-current','page');
+  await expect(page).toHaveURL(url);
+  await page.goBack();
+  await expect(buttons.nth(1)).toHaveAttribute('aria-current','page');
+});

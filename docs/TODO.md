@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Sau triển khai, thêm lại web vào màn hình chính iPhone, thử chuyển menu nhanh, menu Thêm và quay lại, kiểm tra thanh URL vẫn ẩn.
+
 - [ ] So sánh kèo Esport ở Trang chủ và danh sách trên điện thoại thật khi trận có nhiều game.
 - [ ] Đối chiếu thẻ BO x trên điện thoại thật với hai mốc đã nhập.
 - [ ] Kiểm tra bàn phím thiết bị thật với popup Cược, đặc biệt khi nhập số dài trên mobile.

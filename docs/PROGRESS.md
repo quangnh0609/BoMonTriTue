@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Màn hình chính iOS
+
+Cloud bổ sung app/manifest.ts, metadata trong app/layout.tsx và giữ URL khi đổi menu trong app/workspace.tsx. TypeScript và hai ca Chromium 390 px trong tests/navigation.spec.ts đạt. 15/17 tệp kiểm thử đạt trong sandbox, hai tệp note-cloud và note-prompt đạt khi chạy lại ngoài sandbox. Triển khai qua nhánh cloud/vercel-neon. Cần thử trên iPhone thật.
+
 ## Kèo Esport trên Trang chủ và nút Cược
 
 app/workspace.tsx dùng chung EsportDetails, app/styles.css dùng chung lưới game. Mở Cược cho trận Esport sắp tới (status 2). Giữ điều kiện quản lý với trận quá giờ. Không đổi API hoặc quyền lưu. tests/sports.spec.ts mô phỏng thành viên gửi vé từ cả hai màn hình. Build, TypeScript và 6 kiểm thử Chromium trên 320, 390, 1280 px đạt.

@@ -18,6 +18,10 @@ type Catalog = {teams:Row[];seasons:Row[];users:Row[];allUsers:Row[]};
 type Modal = {type:string; values:Row};
 const sections=[['home','Trang chủ'],['matches','Trận đấu'],['champions','Kèo chung cuộc'],['esports','Esport'],['tickets','Vé cược'],['copy','Chép bài'],['payments','Phép thuật'],['teams','Đội'],['seasons','Mùa giải'],['notes','Yêu cầu'],['settings','Cài đặt']];
 const pagePaths:Record<string,string>={home:'home',matches:'matches',champions:'champions',esports:'esports',tickets:'tickets',copy:'copybetting',payments:'magic',teams:'teams',seasons:'seasons',notes:'notes',settings:'settings'};
+function isStandalone(){
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true
+    || window.matchMedia('(display-mode: standalone)').matches;
+}
 const sectionFromPath=(path:string)=>Object.keys(pagePaths).find(key=>path.toLowerCase()===`/${pagePaths[key]}.aspx`)||'home';
 const dockItems=['home','matches','esports','tickets'];
 const dockPaths:Record<string,string>={
@@ -115,7 +119,8 @@ export default function Workspace(){
   const [showPassword,setShowPassword]=useState(false);
   const loginForm=useRef<HTMLFormElement>(null);
   const loadId=useRef(0);
-  useEffect(()=>{const update=()=>{++loadId.current;setRows([]);setSection(sectionFromPath(window.location.pathname));setMenuOpen(false);};update();window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
+  useEffect(()=>{const update=()=>{++loadId.current;setRows([]);const saved=isStandalone() && window.history.state?.bmtSection;
+    setSection(saved && Object.hasOwn(pagePaths,saved) ? saved : sectionFromPath(window.location.pathname));setMenuOpen(false);};update();window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
   const [user,setUser]=useState<User|null>(null),[checking,setChecking]=useState(true);
   useEffect(()=>{
     // Keep the pre-paint theme while the session request is pending.
@@ -341,7 +346,15 @@ export default function Workspace(){
   const columns=section==='payments'?['host_name','user_name','money','datetime','clear']:section==='tickets'?['ticket_name','money','money_win',...(user.showFee?['fee']:[])]:section==='copy'?['match','code_name','money']:section==='teams'?['team','team_name','is_active']:section==='seasons'?['season','season_name','is_active']:['name','money_win','balance','fee'];
   const title=sections.find(s=>s[0]===section)?.[1];
   const isMatch=['matches','esports','champions'].includes(section);
-  function navigate(id:string){if(window.location.pathname!==`/${pagePaths[id]}.aspx`)window.history.pushState({},'',`/${pagePaths[id]}.aspx`);++loadId.current;setRows([]);setSection(id);setSearch('');setSeason('');setTeam('');setDateFrom('');setDateTo('');setNotice('');setMenuOpen(false);setPage(0);}
+  function navigate(id:string){
+    // Keep the launch URL stable in Home Screen apps while preserving Back navigation.
+    const path=`/${pagePaths[id]}.aspx`;
+    if(isStandalone()){
+      window.history.pushState({bmtSection:id},'');
+    }else if(window.location.pathname!==path){
+      window.history.pushState({},'',path);
+    }
+    ++loadId.current;setRows([]);setSection(id);setSearch('');setSeason('');setTeam('');setDateFrom('');setDateTo('');setNotice('');setMenuOpen(false);setPage(0);}
   function rowActions(row:Row){
     const kind=section==='esports'?'esport':section==='champions'?'champion':'football';
     const canManage=user!.admin||Number(row.user_host??row.created_by)===user!.id;
