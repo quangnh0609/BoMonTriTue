@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Biểu tượng màn hình chính
+
+Đã thêm cloud/app/apple-icon.png cho iOS và cloud/public/bmt-{192,512}.png qua app/manifest.ts cho Android. Build đạt. Triển khai qua cloud/vercel-neon, cần kiểm tra trên thiết bị thật.
+
 ## Màn hình chính iOS
 
 Cloud bổ sung app/manifest.ts, metadata trong app/layout.tsx và giữ URL khi đổi menu trong app/workspace.tsx. TypeScript và hai ca Chromium 390 px trong tests/navigation.spec.ts đạt. 15/17 tệp kiểm thử đạt trong sandbox, hai tệp note-cloud và note-prompt đạt khi chạy lại ngoài sandbox. Triển khai qua nhánh cloud/vercel-neon. Cần thử trên iPhone thật.

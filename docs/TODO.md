@@ -1,5 +1,6 @@
 # Việc tiếp theo
 
+- [ ] Khi triển khai biểu tượng, kiểm tra hình bộ não và bóng sau khi thêm lại trên iOS và Android.
 - [ ] Sau triển khai, thêm lại web vào màn hình chính iPhone, thử chuyển menu nhanh, menu Thêm và quay lại, kiểm tra thanh URL vẫn ẩn.
 
 - [ ] So sánh kèo Esport ở Trang chủ và danh sách trên điện thoại thật khi trận có nhiều game.
