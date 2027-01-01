@@ -1,5 +1,6 @@
 # Việc tiếp theo
 
+- [ ] So sánh kèo Esport ở Trang chủ và danh sách trên điện thoại thật khi trận có nhiều game.
 - [ ] Đối chiếu thẻ BO x trên điện thoại thật với hai mốc đã nhập.
 - [ ] Kiểm tra bàn phím thiết bị thật với popup Cược, đặc biệt khi nhập số dài trên mobile.
 - [ ] Trên điện thoại thật, kiểm tra chọn cả trận và bàn phím khi nhập số dài ở Chép bài và phần chân hộp thoại khi sửa dữ liệu.

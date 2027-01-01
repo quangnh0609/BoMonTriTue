@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Kèo Esport trên Trang chủ và nút Cược
+
+app/workspace.tsx dùng chung EsportDetails, app/styles.css dùng chung lưới game. Mở Cược cho trận Esport sắp tới (status 2). Giữ điều kiện quản lý với trận quá giờ. Không đổi API hoặc quyền lưu. tests/sports.spec.ts mô phỏng thành viên gửi vé từ cả hai màn hình. Build, TypeScript và 6 kiểm thử Chromium trên 320, 390, 1280 px đạt.
+
 ## Danh sách kèo Esport
 
 BO x chỉ hiển thị hai mốc Tài game và Chấp game. tests/sports.spec.ts kiểm tra mốc -0,75 và +0,5 khi có đủ bốn tỷ lệ 0,9. Không đổi Game 1 hoặc Rồng đầu.

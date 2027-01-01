@@ -96,3 +96,41 @@ for(const width of [320,390,1280]){
   expect(new Set(await colors()).size).toBe(2);
  });
 }
+
+for(const width of [320,390,1280])test('Esport home and entry '+width,async({page})=>{
+ const user={id:7,name:'Member',fullName:'Member',admin:false};
+ const match={match_id:'E1',home:'T1',way:'Gen.G',season:'LCK',match_time:'2099-01-01T18:30:00',created_by:8,status:2};
+ const data:Record<string,unknown>={
+  catalog:{teams:[],seasons:[],users:[user],allUsers:[user]},
+  home:[{...match,bet_print_type:'esport',match:'E1',time:match.match_time}],
+  esports:[match,{...match,match_id:'E2',status:1}],
+  'esport-detail':[{game_no:1,ou_line:26.5,minute_under_win:0.9},{game_no:6,ou_line:2.5,hc_line:0.5,ou_over_win:0.9,hc_home_win:0.9}],
+  'ticket-codes':[{code:'G1.OU.O',code_name:'Game 1. Tài 26.5',money:0}],
+  'ticket-save':[{msg:'Đã lưu'}]
+ };
+ const writes:unknown[]=[];
+ await page.route('**/api/**',route=>{
+  if(route.request().url().endsWith('/auth'))return route.fulfill({json:user});
+  const body=route.request().postDataJSON();
+  if(body.action==='ticket-save')writes.push(body);
+  return route.fulfill({json:{data:data[body.action]??[]}});
+ });
+ await page.setViewportSize({width,height:840});
+ const base=process.env.BMT_TEST_URL||'http://127.0.0.1:3072';
+ for(const [path,selector] of [['home','.upcoming .bet-item'],['esports','.status-2.match-card']]){
+  await page.goto(base+'/'+path+'.aspx');
+  const card=page.locator(selector);
+  await expect(card.locator('.esport-games h4')).toHaveText(['Game 1','BO x']);
+  await expect(card.locator('.esport-games dd')).toHaveText(['26.5','2.5','+0.5']);
+  expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await page.screenshot({path:test.info().outputPath(path+'-odds.png')});
+  if(path==='esports')await expect(page.locator('.status-1.match-card .bet')).toBeDisabled();
+  await card.getByRole('button',{name:'Cược',exact:true}).click();
+  const dialog=page.locator('.dialog.ticket');
+  await dialog.getByLabel('Tăng tiền G1.OU.O').click();
+  await dialog.locator('button[type=submit],.dialog-footer button:last-child').last().click();
+  await expect(dialog).toBeHidden();
+  expect(writes.at(-1)).toMatchObject({kind:'esport',match:'E1',user_id:7,late:false,details:[{code:'G1.OU.O',money:'50000'}]});
+ }
+ expect(writes).toHaveLength(2);
+});

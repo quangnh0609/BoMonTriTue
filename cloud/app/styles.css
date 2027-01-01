@@ -964,8 +964,6 @@ tbody tr:hover {
   margin-top:6px;
   padding-top:6px;
   border-top:1px solid var(--border-slate,#e2e8f0);
-  max-height:220px;
-  overflow:auto
 }
 .section-teams,.section-seasons,.section-payments {
   padding:24px
@@ -1080,7 +1078,7 @@ tbody tr:hover {
   }
 }
 @media(max-width:640px) {
-  .print-odds,.bet-item .esport-games {
+  .print-odds {
     max-height:180px
   }
   .bet-item .market-chips span {
@@ -2295,26 +2293,26 @@ tbody tr:hover {
 .fixture-tools button:hover {filter:brightness(1.12)}
 .fixture-tools button[aria-expanded=true] {background:var(--soft,#edf4ff)}
 .match-card>.actions button:disabled {cursor:not-allowed;opacity:.56}
-.section-esports .esport-games {
+:is(.section-esports,.upcoming) .esport-games {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
   gap:10px;padding:0 12px 12px
 }
-.section-esports .esport-bo {grid-column:1/-1;margin:0;font-size:14px}
-.section-esports .football-period h4 {color:inherit;margin-bottom:8px}
-.section-esports .football-period dl {display:grid;gap:5px;margin:0}
-.section-esports .football-period dl div {
+.esport-games .esport-bo {grid-column:1/-1;margin:0;font-size:14px}
+.esport-games .football-period h4 {color:inherit;margin-bottom:8px}
+.esport-games .football-period dl {display:grid;gap:5px;margin:0}
+.esport-games .football-period dl div {
   display:flex;justify-content:space-between;align-items:center;gap:5px;
   font-size:12px;border-radius:6px;background:var(--surface,#fff);
   border:1px solid var(--border-odd,#e8edf3);padding:7px
 }
-.section-esports .football-period dt {font-weight:500;overflow-wrap:anywhere}
-.section-esports .football-period dd {font-variant-numeric:tabular-nums;margin:0}
+.esport-games .football-period dt {font-weight:500;overflow-wrap:anywhere}
+.esport-games .football-period dd {font-variant-numeric:tabular-nums;margin:0}
 @media(max-width:520px) {
   .content .filter .fixture-tools button {flex:1;gap:6px;padding-inline:4px}
   .content .filter .fixture-tools .toggle-groups {flex:0 0 36px}
-  .section-esports .esport-games {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:8px;gap:6px}
-  .section-esports .football-period {padding:6px}
-  .section-esports .football-period dl div {padding:5px}
+  :is(.section-esports,.upcoming) .esport-games {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:8px;gap:6px}
+  .esport-games .football-period {padding:6px}
+  .esport-games .football-period dl div {padding:5px}
 }
 @media(max-width:355px) {
   .content .filter .fixture-tools button {font-size:11px}
