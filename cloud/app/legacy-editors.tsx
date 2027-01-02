@@ -64,7 +64,7 @@ export function TicketEntryFields({values:v,codes,users,busy,onUser}:{values:Row
   </div>;
  }
  return <div className="ticket-entry">
-  <div className="form-grid"><label className="field"><span>Người cược *</span>{users.length===1?<input readOnly value={users[0].fullName||users[0].name}/>:<SearchSelect title="Người cược" value={String(v.user_id)} onChange={id=>{if(id)void onUser(Number(id));}} required options={users.map(u=>({value:String(u.id),label:u.fullName||u.name}))}/>}</label></div>
+  {v.canChooseBettor&&<div className="form-grid"><label className="field"><span>Người cược *</span>{users.length===1?<input readOnly value={users[0].fullName||users[0].name}/>:<SearchSelect title="Người cược" value={String(v.user_id)} onChange={id=>{if(id)void onUser(Number(id));}} required options={users.map(u=>({value:String(u.id),label:u.fullName||u.name}))}/>}</label></div>}
   {v.late&&<small className="late-wager">Đã qua giờ nhận cược</small>}
   <div className="ticket-options">
    {Array.from(groups,([part,markets])=>{

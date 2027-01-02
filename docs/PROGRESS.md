@@ -4,6 +4,10 @@
 
 Đã nối PullToRefresh với Workspace, NotesPanel và SettingsPanel trên 11 màn hình. TypeScript, build và 40 kiểm thử đạt. Chromium giả lập cảm ứng với API mô phỏng xác nhận kéo 45px bỏ qua, 100px tải đúng API. Phát hành qua cloud/vercel-neon.
 
+## Phân quyền giao diện Cloud
+
+Trong cloud/app/legacy-editors.tsx và workspace.tsx, ẩn trường Người cược và nút Sửa, Xóa theo quyền hiện có. Typecheck đạt sau khi tạo lại kiểu route. Cả 17 tệp kiểm thử đạt, gồm hai tệp Notes chạy lại ngoài sandbox. Chưa kiểm tra trực tiếp trên trình duyệt.
+
 ## Biểu tượng màn hình chính
 
 Đã thêm cloud/app/apple-icon.png cho iOS và cloud/public/bmt-{192,512}.png qua app/manifest.ts cho Android. Build đạt. Triển khai qua cloud/vercel-neon, cần kiểm tra trên thiết bị thật.
