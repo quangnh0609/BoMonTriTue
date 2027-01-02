@@ -2,6 +2,8 @@
 
 ## Kéo xuống làm mới trên mobile
 
+Đã sửa kéo giãn danh sách bằng overscroll-behavior-y trên các vùng cuộn con và giữ nhận diện khi touchmove không thể hủy. Build, typecheck, 40 test và 11 màn hình Chromium giả lập đạt. Đã kiểm tra danh sách 50 đội ở đầu, giữa và sự kiện không thể hủy.
+
 Đã nối PullToRefresh với Workspace, NotesPanel và SettingsPanel trên 11 màn hình. TypeScript, build và 40 kiểm thử đạt. Chromium giả lập cảm ứng với API mô phỏng xác nhận kéo 45px bỏ qua, 100px tải đúng API. Phát hành qua cloud/vercel-neon.
 
 ## Phân quyền giao diện Cloud

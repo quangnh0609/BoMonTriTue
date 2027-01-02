@@ -2507,8 +2507,12 @@ tbody tr:hover {
 }
 
 .pull-indicator{display:none}
-@media(max-width:1023px) and (pointer:coarse){
-  html:has(.pull-indicator),main:has(.pull-indicator){overscroll-behavior-y:contain}
+@media(max-width:1023px){
+  html:has(.pull-indicator),body:has(.pull-indicator),
+  .shell main.content:has(.pull-indicator),
+  .shell main.content:has(.pull-indicator) :is(.match-grid,.table-scroll,.ticket-ledger,.home-scroll,.ranking-chart,.copy-matches){
+    overscroll-behavior-y:none
+  }
   .pull-indicator{
     display:grid;place-items:center;position:fixed;z-index:110;pointer-events:none;
     left:50%;top:calc(env(safe-area-inset-top,0px) - 40px);

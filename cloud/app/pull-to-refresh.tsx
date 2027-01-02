@@ -10,8 +10,8 @@ export default function PullToRefresh({refresh,disabled}:{refresh:()=>Promise<bo
   const blocked=useEffectEvent(()=>disabled);
   useEffect(()=>{
     const main=indicator.current!.closest('main')!;
-    const mobile=matchMedia('(max-width:1023px) and (pointer:coarse)');
-    let start:Touch|undefined, pulled=0, locked=false, disposed=false;
+    const mobile=matchMedia('(max-width:1023px)');
+    let start:{x:number;y:number}|undefined, pulled=0, locked=false, disposed=false;
     let timer:number|undefined;
     function cancel(){
       start=undefined;
@@ -20,21 +20,29 @@ export default function PullToRefresh({refresh,disabled}:{refresh:()=>Promise<bo
     }
     function allowed(){
       return !blocked()&&mobile.matches&&!main.closest('.shell')?.querySelector('.sidebar-shade,[role="dialog"],dialog[open]') &&
-        !main.matches('[aria-busy=true]')&&window.scrollY<=0;
+        !main.matches('[aria-busy=true]')&&window.scrollY<=1;
     }
     function begin(e:TouchEvent){
       cancel();
       const target=e.target;
       if(locked||e.touches.length!==1||!allowed()||!(target instanceof Element)||
         target.closest('input,textarea,select,[contenteditable=true],[draggable=true],[role=slider],[role=listbox]'))return;
-      for(let el:Element|null=target;el;el=el.parentElement)if(el.scrollTop>0)return;
-      start=e.touches[0];
+      for(let el:Element|null=target;el;el=el.parentElement)if(el.scrollTop>1)return;
+      const touch=e.touches[0];
+      start={x:touch.clientX,y:touch.clientY};
     }
     function move(e:TouchEvent){
       if(!start)return;
-      const touch=e.touches[0],dy=touch.clientY-start.clientY;
-      if(e.touches.length!==1||dy<0||Math.abs(touch.clientX-start.clientX)>dy||!e.cancelable)return cancel();
-      e.preventDefault();
+      if(e.touches.length!==1)return cancel();
+      const touch=e.touches[0],dy=touch.clientY-start.y;
+      const dx=Math.abs(touch.clientX-start.x);
+      if(!pulled){
+        if(Math.max(dx,Math.abs(dy))<4)return;
+        if(dy<=dx)return cancel();
+      }
+      // Safari can deliver non-cancelable moves once native scrolling starts.
+      if(e.cancelable)e.preventDefault();
+      if(dy<=0)return cancel();
       if(pulled<threshold&&dy>=threshold)navigator.vibrate?.(12);
       pulled=dy;
       setDistance(Math.min(90,dy));
@@ -51,14 +59,14 @@ export default function PullToRefresh({refresh,disabled}:{refresh:()=>Promise<bo
       timer=window.setTimeout(()=>{locked=false;setStatus('');},ok?550:1200);
     }
     main.addEventListener('touchstart',begin,{passive:true});
-    main.addEventListener('touchmove',move,{passive:false});
+    main.addEventListener('touchmove',move,{passive:false,capture:true});
     main.addEventListener('touchend',end);
     main.addEventListener('touchcancel',cancel);
     return ()=>{
       disposed=true;
       clearTimeout(timer);
       main.removeEventListener('touchstart',begin);
-      main.removeEventListener('touchmove',move);
+      main.removeEventListener('touchmove',move,true);
       main.removeEventListener('touchend',end);
       main.removeEventListener('touchcancel',cancel);
     };
