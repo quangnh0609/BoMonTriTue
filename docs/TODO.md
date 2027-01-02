@@ -1,5 +1,7 @@
 # Việc tiếp theo
 
+- [ ] Kiểm tra đổi cửa trên Chép bài và tổng tiền ở điện thoại thật sau triển khai.
+- [ ] Kiểm tra vị trí Xỉu và Tài trong popup nhập vé bóng đá và Esport trên điện thoại.
 - [ ] Kiểm tra form Cược và nút Sửa, Xóa trên Trận đấu và Esport với thành viên thường, chủ trận và quản trị viên.
 - [ ] Xác minh hết kéo giãn ở đầu danh sách và vẫn cuộn được ở giữa, khi mở popup và mất mạng trên iOS và Android thật, cả trình duyệt và PWA.
 - [ ] Khi triển khai biểu tượng, kiểm tra hình bộ não và bóng sau khi thêm lại trên iOS và Android.

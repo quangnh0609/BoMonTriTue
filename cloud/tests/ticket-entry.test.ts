@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ticketEntryLabel,updateTicketAmounts} from '../lib/ticket-entry.ts';
+import {ticketOptionOrder,ticketEntryLabel,updateTicketAmounts} from '../lib/ticket-entry.ts';
 import {ticketXml} from '../lib/validation.ts';
 
 test('serve labels show the team and action without the repeated market prefix',()=>{
@@ -29,4 +29,12 @@ test('two-way markets still clear the opposite side and hide the price',()=>{
   assert.deepEqual(updateTicketAmounts({[a]:'50000','43.D':'10000'},'football',b,'20000'),{[a]:'0',[b]:'20000','43.D':'10000'});
   assert.equal(ticketEntryLabel('football',a,'A (tỷ lệ 0.90)'),'A');
  }
+});
+
+test('under precedes over in football and esports while draws stay last',()=>{
+ for(const market of ['23','G1.OU','G2.MIN','G3.DOU','G6.OU']){
+  assert.ok(ticketOptionOrder(market+'.U')<ticketOptionOrder(market+'.O'));
+ }
+ assert.equal(ticketOptionOrder('43.H'),ticketOptionOrder('43.W'));
+ assert.ok(ticketOptionOrder('43.D')>ticketOptionOrder('43.W'));
 });

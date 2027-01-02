@@ -1,5 +1,13 @@
 # Bàn giao hiện tại
 
+## Chép bài và phát hành
+
+cloud/lib/copy-betting.ts và cloud/app/workspace.tsx hiển thị thêm cửa đối ứng đang mở. Chọn tất cả chỉ chép vé gốc, đổi cửa lấy số tiền gốc nếu chưa nhập. Build, tests/copy-betting.test.ts với bóng đá và Esport, scripts/copy-pair-smoke.mjs trên Chromium với API giả lập đạt. Phát hành cùng thay đổi popup qua cloud/vercel-neon.
+
+## Popup nhập vé
+
+Đã đặt Xỉu bên trái, Tài bên phải trong cloud/app/legacy-editors.tsx và cloud/lib/ticket-entry.ts. Typecheck và cloud/tests/ticket-entry.test.ts đạt.
+
 ## Kéo xuống làm mới trên mobile
 
 Đã sửa kéo giãn danh sách bằng overscroll-behavior-y trên các vùng cuộn con và giữ nhận diện khi touchmove không thể hủy. Build, typecheck, 40 test và 11 màn hình Chromium giả lập đạt. Đã kiểm tra danh sách 50 đội ở đầu, giữa và sự kiện không thể hủy.

@@ -1,7 +1,7 @@
 'use client';
 import {useState,useRef} from 'react';
 import {betRowStyle,betLabel} from '@/lib/bet-presentation';
-import {ticketEntryLabel,updateTicketAmounts} from '@/lib/ticket-entry';
+import {ticketOptionOrder,ticketEntryLabel,updateTicketAmounts} from '@/lib/ticket-entry';
 import {gameOdds} from '@/lib/domain';
 import {SearchSelect,LinePicker,NumericInput} from './input-controls';
 import {cleanText,moneyText} from './legacy-panels';
@@ -73,7 +73,7 @@ export function TicketEntryFields({values:v,codes,users,busy,onUser}:{values:Row
      <h3 style={{background:betRowStyle(first.code).background||'Lavender'}}>{part}</h3>
      {Array.from(markets,([key,items])=>
       <div className="wager-pair" key={key}>
-       {items.slice().sort((a,b)=>Number(String(a.code).endsWith('.D'))-Number(String(b.code).endsWith('.D'))).map(c=>option(c,part))}
+       {items.slice().sort((a,b)=>ticketOptionOrder(String(a.code))-ticketOptionOrder(String(b.code))).map(c=>option(c,part))}
       </div>)}
     </section>;
    })}

@@ -25,3 +25,7 @@ export function updateTicketAmounts(current:Record<string,string>,kind:string,co
  }
  return next;
 }
+
+export function ticketOptionOrder(code:string){
+ return code.endsWith('.U')?-1:code.endsWith('.D')?1:0;
+}

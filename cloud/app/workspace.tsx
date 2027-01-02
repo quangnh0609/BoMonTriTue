@@ -1,4 +1,5 @@
 'use client';
+import {ticketOptionOrder} from '../lib/ticket-entry';
 import PullToRefresh from './pull-to-refresh';
 import ActionIcon from './action-icon';
 import { Fragment, useEffect, useState, useRef, useMemo, type FormEvent } from 'react';
@@ -608,10 +609,21 @@ function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows
  const details=rows.filter(r=>clean(r.code));
  const selected=(r:Row)=>!!clean(r.code)&&chosen[key(r)]===true;
  const amount=(r:Row)=>amounts[key(r)]??String(r.money??0);
+ const originals=details.filter(r=>!r.source_code);
  const selectedRows=details.filter(selected);
+ const allOriginals=selectedRows.length===originals.length&&originals.every(selected);
+ function chooseTicket(r:Row,checked:boolean){
+  const other=details.find(t=>t.match===r.match&&(t.code===r.source_code||t.source_code===r.code));
+  const next={...chosen,[key(r)]:checked};
+  if(checked&&other){
+   next[key(other)]=false;
+   if(r.source_code&&!Number(amount(r)))change(r,amount(other));
+  }
+  setChosen(next);
+ }
  const count=selectedRows.length;
  const selectedTotal=selectedRows.reduce((sum,r)=>sum+Number(amount(r)||0),0);
- useEffect(()=>{if(all.current)all.current.indeterminate=count>0&&count<details.length;},[count,details.length]);
+ useEffect(()=>{if(all.current)all.current.indeterminate=count>0&&!allOriginals;},[count,allOriginals]);
  function change(r:Row,value:string){setAmounts(current=>({...current,[key(r)]:value}));}
  const grouped=useMemo(()=>{
   const groups=new Map<string,Row[]>();
@@ -621,35 +633,45 @@ function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows
  let position=0;
  const matches=Array.from(grouped,([match,items])=>{
   const tickets=items.filter(r=>clean(r.code));
+  const originalCount=tickets.filter(r=>!r.source_code).length;
+  const sides=new Map(tickets.filter(r=>r.source_code).map(r=>[r.source_code,r]));
+  const ordered=tickets.filter(r=>!r.source_code).flatMap(r=>{
+   const other=sides.get(r.code);
+   if(!other)return [r];
+   return [r,other].sort((a,b)=>ticketOptionOrder(a.code)-ticketOptionOrder(b.code)||a.code.localeCompare(b.code));
+  });
   const title=items.find(r=>!clean(r.code))?.code_name||items[0]?.match_name||clean(items[0]?.code_name).split(' · ')[0];
   const start=position+2;
   position+=tickets.length+1;
-  return {match,title,start,tickets,total:tickets.reduce((sum,r)=>sum+Number(amount(r)||0),0)};
+  return {match,title,start,tickets:ordered,originalCount,total:tickets.filter(r=>r.source_code?selected(r):!selected(sides.get(r.code)??{})).reduce((sum,r)=>sum+Number(amount(r)||0),0)};
  });
  function chooseMatch(tickets:Row[],checked:boolean){
-  setChosen(current=>({...current,...Object.fromEntries(tickets.map(r=>[key(r),checked]))}));
+  setChosen(current=>({...current,...Object.fromEntries(tickets.map(r=>[key(r),checked&&!r.source_code]))}));
  }
  function submit(e:FormEvent){e.preventDefault();if(busy||!count)return;void onSave('copy-save',{user_id:target,details:selectedRows.map(r=>({match:r.match,code:r.code,money:amount(r)}))});}
  const dragonIcons:Record<string,[string,string]>={FDT:['microchip','#0284c7'],FDCHEM:['flask-vial','#4d7c0f'],FDWIND:['wind','#0f766e'],FDWATER:['droplet','#2563eb'],FDFIRE:['fire-flame-curved','#ea580c'],FDEARTH:['mountain','#92400e']};
  return <><form className="copy-sheet" inert={busy} onSubmit={submit}><div className="copy-selectors"><label className="field"><span>Người cược</span><select aria-label="Người cược" value={target} onChange={e=>setTarget(e.target.value)}>{(user.admin?catalog.allUsers:catalog.users.filter(u=>u.id===user.id)).map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label><label className="field"><span>Chọn học sinh giỏi</span><select aria-label="Chọn học sinh giỏi" value={source} onChange={e=>onSource(e.target.value)}><option value="">Chọn học sinh giỏi</option>{catalog.allUsers.map(u=><option key={u.id} value={u.id}>{u.fullName||u.name}</option>)}</select></label></div><div className="copy-list"><section className="panel">
- <label className="copy-all"><input ref={all} aria-label="Chọn tất cả vé" type="checkbox" disabled={busy||!details.length} checked={details.length>0&&count===details.length} onChange={e=>setChosen(Object.fromEntries(details.map(r=>[key(r),e.target.checked])))}/> Chọn tất cả vé <span>{count}/{details.length}</span></label>
+ <label className="copy-all"><input ref={all} aria-label="Chọn tất cả vé" type="checkbox" disabled={busy||!details.length} checked={originals.length>0&&allOriginals} onChange={e=>chooseMatch(details,e.target.checked)}/> Chọn tất cả vé <span>{count}/{originals.length}</span></label>
  <div className="table-scroll copy-matches" aria-busy={loading}>
- {matches.map(({match,title,start,tickets,total})=>{
+ {matches.map(({match,title,start,tickets,total,originalCount})=>{
   const picked=tickets.filter(selected).length;
+  const full=picked===originalCount&&tickets.every(r=>selected(r)===!r.source_code);
   return <section className="copy-match" key={match}>
    <label className="copy-match-head">
     <input type="checkbox" aria-label={`Chọn cả trận ${title}`} disabled={busy||!tickets.length}
-     checked={picked>0&&picked===tickets.length} ref={el=>{if(el)el.indeterminate=picked>0&&picked<tickets.length;}}
+     checked={picked>0&&full} ref={el=>{if(el)el.indeterminate=picked>0&&!full;}}
      onChange={e=>chooseMatch(tickets,e.target.checked)}/>
     <strong>{title}</strong><span aria-label={`Tổng tiền trận ${match}`}>{money(total)}</span>
    </label>
    <div className="wager-pair">{tickets.map((r,index)=>{
     const number=start+index,dragon=dragonIcons[String(r.code).split('.')[1]];
     const style=betRowStyle(r.code);
-    return <div key={key(r)} className="wager-cell" data-active={selected(r)} data-edited={amounts[key(r)]!==undefined}>
+    const next=tickets[index+1];
+    const startsPair=next&&(r.source_code===next.code||next.source_code===r.code);
+    return <div key={key(r)} style={startsPair?{gridColumn:1}:undefined} className="wager-cell"  data-active={selected(r)} data-edited={amounts[key(r)]!==undefined}>
      <label style={{background:style.background||'Lavender'}}>
-      <input type="checkbox" aria-label={`Chọn vé ${number}`} disabled={busy} checked={selected(r)} onChange={e=>setChosen({...chosen,[key(r)]:e.target.checked})}/>
-      <span>{dragon&&<span style={{color:dragon[1]}}><Icon name={dragon[0]}/> </span>}{betLabel(clean(r.code_name))}</span>
+      <input type="checkbox" aria-label={`Chọn vé ${number}`} disabled={busy} checked={selected(r)} onChange={e=>chooseTicket(r,e.target.checked)}/>
+      <span>{r.source_code&&<small>Đối ứng · </small>}{dragon&&<span style={{color:dragon[1]}}><Icon name={dragon[0]}/> </span>}{betLabel(clean(r.code_name))}</span>
      </label>
      <div className="money-stepper"><button type="button" className="danger" aria-label={`Giảm tiền vé ${number}`} disabled={busy} onClick={()=>change(r,String(Math.max(0,Number(amount(r)||0)-50000)))}>−</button><input aria-label={`Tiền vé ${number}`} inputMode="numeric" autoComplete="off" disabled={busy} value={money(amount(r))} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} onChange={e=>{const raw=e.target.value.replace(/\s/g,'');if(/^\d{0,12}$/.test(raw))change(r,raw);}}/><button type="button" className="bet" aria-label={`Tăng tiền vé ${number}`} disabled={busy} onClick={()=>change(r,String(Math.min(999999999999,Number(amount(r)||0)+50000)))}>+</button></div>
     </div>;
