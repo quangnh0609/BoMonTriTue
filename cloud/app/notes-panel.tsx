@@ -1,4 +1,5 @@
 'use client';
+import PullToRefresh from './pull-to-refresh';
 import {notePrompt} from "../lib/note-prompt";
 
 import {useEffect,useState} from 'react';
@@ -124,7 +125,15 @@ export default function NotesPanel({user}:{user:{id:number;admin:boolean}}){
   }
 
   const visible=notes.filter(note=>!filter||note.status===filter);
+  async function pull(){
+    setBusy(true);
+    setError('');
+    try{setNotes(await legacyApi('notes'));return true;}
+    catch(e){setError((e as Error).message);return false;}
+    finally{setBusy(false);}
+  }
   return <section className="notes-panel">
+    <PullToRefresh disabled={busy||!!edit} refresh={pull}/>
     {user.admin&&<form className="panel note-composer" onSubmit={e=>{e.preventDefault();void change('note-create');}}>
       <textarea required aria-label="Nội dung yêu cầu" maxLength={4000} rows={3} value={draft}
         onChange={e=>setDraft(e.target.value)} placeholder="Mô tả lỗi hoặc tính năng bạn muốn bổ sung…"/>

@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Kéo xuống làm mới trên mobile
+
+Đã nối PullToRefresh với Workspace, NotesPanel và SettingsPanel trên 11 màn hình. TypeScript, build và 40 kiểm thử đạt. Chromium giả lập cảm ứng với API mô phỏng xác nhận kéo 45px bỏ qua, 100px tải đúng API. Phát hành qua cloud/vercel-neon.
+
 ## Biểu tượng màn hình chính
 
 Đã thêm cloud/app/apple-icon.png cho iOS và cloud/public/bmt-{192,512}.png qua app/manifest.ts cho Android. Build đạt. Triển khai qua cloud/vercel-neon, cần kiểm tra trên thiết bị thật.

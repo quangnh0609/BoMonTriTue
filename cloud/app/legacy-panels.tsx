@@ -1,4 +1,5 @@
 'use client';
+import PullToRefresh from './pull-to-refresh';
 import ActionIcon from './action-icon';
 import {ticketPermissions} from '@/lib/ticket-permissions';
 import {betLabel,betRowStyle} from '@/lib/bet-presentation';
@@ -18,9 +19,17 @@ export function SettingsPanel({user}:{user:{id:number;name:string;admin:boolean}
   setNotice('');
  }
  const [data,setData]=useState<{accounts:Row[];cutoffs:Row[]}>({accounts:[],cutoffs:[]}),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[account,setAccount]=useState<Row|null>(null),[historyPage,setHistoryPage]=useState(0);
- const load=()=>legacyApi('settings').then(setData).catch(e=>setError(e.message));useEffect(()=>{void load();},[]);
+ const [loading,setLoading]=useState(true);
+ async function load(){
+   setLoading(true);setError('');
+   try{setData(await legacyApi('settings'));return true;}
+   catch(e){setError((e as Error).message);return false;}
+   finally{setLoading(false);}
+ }
+ useEffect(()=>{void load();},[]);
  async function submit(e:FormEvent<HTMLFormElement>,action:string){e.preventDefault();setBusy(true);setError('');const values=Object.fromEntries(new FormData(e.currentTarget));try{await legacyApi(action,{...values,...(account?{user_id:account.id}:{})});setNotice(action==='cutoff-save'?'Đã khai báo mốc mới. Lịch sử trước đó được giữ nguyên.':'Cập nhật mật khẩu thành công.');setAccount(null);await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  return <section className="panel settings-panel">
+  <PullToRefresh disabled={loading||busy||!!account} refresh={load}/>
   {user.admin&&<div className="settings-tabs" role="group" aria-label="Cài đặt">
    <button type="button" disabled={busy} aria-pressed={!showCutoffs} onClick={()=>selectPanel(false)}>Danh sách user</button>
    <button type="button" disabled={busy} aria-pressed={showCutoffs} onClick={()=>selectPanel(true)}>Cấu hình mốc</button>

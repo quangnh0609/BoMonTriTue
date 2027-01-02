@@ -1,5 +1,7 @@
 # Kiến trúc
 
+Cloud dùng app/pull-to-refresh.tsx bắt thao tác cảm ứng trên main ở đầu vùng cuộn. Workspace tải dữ liệu nền và chờ vé Trang chủ nếu đã hiển thị. Yêu cầu và Cài đặt dùng API riêng.
+
 Bảng xếp hạng Cloud dùng cloud/lib/standings.ts đọc vbet_ticket_settled từ tracking_cutoff(), cộng khoản Làm phép chưa thanh toán vào Số dư người chơi và ghi số đối ứng cho nhà cái. Lãi/Lỗ chỉ tính vé cược. Báo cáo vé vẫn dùng bet_ticket_result.
 
 - **Cloud** dùng Next.js, React và TypeScript trên Vercel. Bắt đầu từ giao diện trong `cloud/app/`, lần theo route trong `cloud/app/api/`, logic trong `cloud/lib/` và các thay đổi SQL trong `cloud/migration/neon/`. Cơ sở dữ liệu là Neon PostgreSQL, schema mặc định `bmt`. Production dùng `bmt_production`.

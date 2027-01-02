@@ -1,5 +1,6 @@
 # Việc tiếp theo
 
+- [ ] Thử kéo ở đầu và giữa danh sách, khi mở popup và mất mạng trên iOS và Android thật, cả trình duyệt và PWA.
 - [ ] Khi triển khai biểu tượng, kiểm tra hình bộ não và bóng sau khi thêm lại trên iOS và Android.
 - [ ] Sau triển khai, thêm lại web vào màn hình chính iPhone, thử chuyển menu nhanh, menu Thêm và quay lại, kiểm tra thanh URL vẫn ẩn.
 

@@ -1,4 +1,5 @@
 'use client';
+import PullToRefresh from './pull-to-refresh';
 import ActionIcon from './action-icon';
 import { Fragment, useEffect, useState, useRef, useMemo, type FormEvent } from 'react';
 import {reconcileRows,listRowKey} from '../lib/list-updates';
@@ -49,7 +50,8 @@ async function api(action:string,values:Row={}) {
   if(!response.ok) throw new Error(body.error||'Không thực hiện được thao tác.');
   return body.data;
 }
-function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]}){
+type TicketRefresh=React.RefObject<null|(()=>Promise<boolean>)>;
+function HomeTickets({user,users,refreshRef}:{user:User;users:Row[];refreshRef:TicketRefresh}){
   const panel=useRef<HTMLElement>(null);
   const [visible,setVisible]=useState(false);
   const [target,setTarget]=useState(String(user.id));
@@ -82,11 +84,18 @@ function HomeTickets({user,users,ranking}:{user:User;users:Row[];ranking:Row[]})
     setTickets(null);
     setPage(0);
     setError('');
-    api('tickets',{user_id:target,type:'0',clear,result})
-      .then(rows=>{if(active)setTickets(rows);})
-      .catch(e=>{if(active)setError(e.message);});
-    return ()=>{active=false;};
-  },[visible,target,clear,result,ranking]);
+    let pending:Promise<boolean>|undefined;
+    function reload(){
+      setError('');
+      return pending??=api('tickets',{user_id:target,type:'0',clear,result})
+        .then(rows=>{if(active){setTickets(rows);setPage(p=>Math.min(p,Math.max(0,Math.ceil(rows.length/pageSize)-1)));}return true;})
+        .catch(e=>{if(active)setError(e.message);return false;})
+        .finally(()=>{pending=undefined;});
+    }
+    refreshRef.current=reload;
+    void reload();
+    return ()=>{active=false;refreshRef.current=null;};
+  },[visible,target,clear,result,refreshRef]);
   return <section ref={panel} className="panel home-tickets">
     <h2>Danh sách vé cược</h2>
     <div className="ticket-filters">
@@ -162,6 +171,7 @@ export default function Workspace(){
   const collapsed=section==='esports'?esportCollapsed:footballCollapsed;
   const setCollapsed=section==='esports'?setEsportCollapsed:setFootballCollapsed;
   const [statuses,setStatuses]=useState([1,2,3,4]);
+  const homeRefresh=useRef<TicketRefresh["current"]>(null);
   const [ranking,setRanking]=useState<Row[]>([]);
   const [reportMatches,setReportMatches]=useState<Row[]>([]),[reportMatch,setReportMatch]=useState('');
   const [reportType,setReportType]=useState('0'),[reportClear,setReportClear]=useState('0'),[reportResult,setReportResult]=useState('2'),[reportUser,setReportUser]=useState('-1');
@@ -184,19 +194,25 @@ export default function Workspace(){
   },[checking,user]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),4000);return()=>clearTimeout(timer);},[notice]);
   useEffect(()=>{fetch('/api/auth',{cache:'no-store'}).then(async r=>{if(r.ok){setUser(await r.json());if(window.location.pathname==='/login.aspx')window.history.replaceState({},'','/home.aspx');}else if(r.status!==401)setError('Chưa kết nối được database. Kiểm tra cấu hình kết nối.');}).catch(()=>setError('Không kết nối được ứng dụng.')).finally(()=>setChecking(false));},[]);
-  async function load(next=section,background=false){
+  async function load(next=section,background=false,pull=false){
     const requestId=++loadId.current;if(!background)setLoading(true);setError('');
     try {
-      const [cat,data,home]=await Promise.all([
+      const [cat,data,home,matches]=await Promise.all([
         api('catalog'),
         ['teams','seasons','settings'].includes(next)||next==='copy'&&!copySource?Promise.resolve([]):api(next,{season,team,...(next==='tickets'?{player_actions:true,user_id:reportUser,match:reportMatch,type:reportType,clear:reportClear,result:reportResult}:{}),datefrom:dateFrom?dateFrom+'T00:00:00':'',dateto:dateTo?dateTo+'T23:59:59':'',...(next==='copy'?{user_id:copySource||user!.id}:{})}),
         next==='home'?api('standings'):Promise.resolve(null),
+        pull&&next==='tickets'?api('report-matches'):null,
       ]);
-      if(requestId!==loadId.current)return;setCatalog(cat);
+      if(requestId!==loadId.current)return false;setCatalog(cat);
       const result=next==='teams'?cat.teams:next==='seasons'?cat.seasons:data;
-      if(requestId!==loadId.current)return;setRows(current=>background?reconcileRows(current,Array.isArray(result)?result:[],row=>listRowKey(next,row)):Array.isArray(result)?result:[]);if(!background)setPage(0);
-      if(home)setRanking(home);
-    }catch(e){if(requestId===loadId.current)setError((e as Error).message);}finally{if(requestId===loadId.current)setLoading(false);}
+      setRows(current=>background&&!pull?reconcileRows(current,Array.isArray(result)?result:[],row=>listRowKey(next,row)):Array.isArray(result)?result:[]);if(!background)setPage(0);
+      if(home){
+        setRanking(home);
+        if(homeRefresh.current)return await homeRefresh.current();
+      }
+      if(matches)setReportMatches(matches);
+      return true;
+    }catch(e){if(requestId===loadId.current)setError((e as Error).message);return false;}finally{if(requestId===loadId.current)setLoading(false);}
   }
   useEffect(()=>{if(user&&section==='tickets')api('report-matches').then(setReportMatches).catch(e=>setError(e.message));},[user,section]);
   useEffect(()=>{
@@ -433,8 +449,9 @@ export default function Workspace(){
       </button>
     </aside>
     <main aria-label={title} className={`content section-${section}`} aria-busy={loading}>
+    {section!=='settings'&&section!=='notes'&&<PullToRefresh key={section} disabled={loading||busy||!!modal||!!webImport||menuOpen||filterOpen} refresh={()=>load(section,true,true)}/>}
     {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
-    {section==='home'?<><div className="home-grid"><section className="panel upcoming"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg> Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={row.bet_print_type+":"+(row.match_id||row.match||i)}><MatchInfo row={row} showMarkets={row.bet_print_type==='match'} action={<button className="small bet" disabled={busy} onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/>{row.bet_print_type==='esport'&&<EsportDetails row={row}/>}</article>)}</div></section><div className="home-right"><RankingPanel key={user.id} userId={user.id} rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div><HomeTickets key={user.id} user={user} users={catalog.allUsers} ranking={ranking}/></>:
+    {section==='home'?<><div className="home-grid"><section className="panel upcoming"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg> Trận đấu sắp tới</h2><div className="home-scroll">{loading?<div className="empty">Đang tải...</div>:!rows.length?<div className="empty"><Icon name="calendar-xmark"/><p>Chưa có trận đấu nào</p></div>:rows.map((row,i)=><article className="bet-item" key={row.bet_print_type+":"+(row.match_id||row.match||i)}><MatchInfo row={row} showMarkets={row.bet_print_type==='match'} action={<button className="small bet" disabled={busy} onClick={()=>openTicket(row,row.bet_print_type==='esport'?'esport':row.bet_print_type==='champion'?'champion':'football')}><Icon name="ticket"/> Cược</button>}/>{row.bet_print_type==='esport'&&<EsportDetails row={row}/>}</article>)}</div></section><div className="home-right"><RankingPanel key={user.id} userId={user.id} rows={ranking}>{renderTable(ranking,['name','money_win','balance',...(user.showFee?['fee']:[])])}</RankingPanel></div></div><HomeTickets key={user.id} user={user} users={catalog.allUsers} refreshRef={homeRefresh}/></>:
     section==='notes'?<NotesPanel user={user}/>:
     section==='copy'?<CopySheet rows={rows} catalog={catalog} user={user} source={copySource} onSource={value=>{setLoading(true);setCopySource(value);}} loading={loading} busy={busy||loading} onSave={save}/>:section==='settings'?<SettingsPanel user={user}/>:<>
     {(isMatch||section==='tickets')&&<section className="filter"><div className={isMatch?'fixture-tools':undefined}>
@@ -586,7 +603,7 @@ function MatchInfo({row,showMarkets=true,action}:{row:Row;showMarkets?:boolean;a
 function CopySheet({rows,catalog,user,source,onSource,loading,busy,onSave}:{rows:Row[];catalog:Catalog;user:User;source:string;onSource:(value:string)=>void;loading:boolean;busy:boolean;onSave:(action:string,values:Row)=>Promise<void>}){
  const [chosen,setChosen]=useState<Record<string,boolean>>({}),[amounts,setAmounts]=useState<Record<string,string>>({}),[target,setTarget]=useState(String(user.id));
  const all=useRef<HTMLInputElement>(null);
- useEffect(()=>{setChosen({});setAmounts({});},[rows]);
+ useEffect(()=>{setChosen({});setAmounts({});},[source,loading]);
  const key=(r:Row)=>`${r.match}:${r.code}`;
  const details=rows.filter(r=>clean(r.code));
  const selected=(r:Row)=>!!clean(r.code)&&chosen[key(r)]===true;

@@ -1,5 +1,6 @@
 # Quyết định và lý do
 
+- Kéo xuống 70px trên mobile gọi API của màn hình hiện tại để giữ bộ lọc và dữ liệu khi lỗi kết nối.
 - Dùng chung EsportDetails giữa Trang chủ và danh sách để cùng lọc kèo. Nút Cược Esport theo trạng thái như bóng đá, máy chủ tiếp tục xác thực quyền lưu.
 - Danh sách Esport chỉ hiện mốc BO x, ẩn tỷ lệ Tài, Xỉu và hai đội để tránh nhầm tỷ lệ với kèo riêng.
 - Chép bài xếp hai vé có sẵn trong cùng trận cạnh nhau để giảm cuộn trên mobile. Vé lẻ chiếm cả hàng, không tạo thêm cửa đối diện.

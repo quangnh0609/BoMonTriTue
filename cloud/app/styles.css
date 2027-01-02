@@ -2505,3 +2505,17 @@ tbody tr:hover {
  .copy-match .wager-cell .money-stepper {grid-template-columns:30px minmax(0,1fr) 30px;gap:1px}
  .copy-match-head {padding:8px;font-size:13px}
 }
+
+.pull-indicator{display:none}
+@media(max-width:1023px) and (pointer:coarse){
+  html:has(.pull-indicator),main:has(.pull-indicator){overscroll-behavior-y:contain}
+  .pull-indicator{
+    display:grid;place-items:center;position:fixed;z-index:110;pointer-events:none;
+    left:50%;top:calc(env(safe-area-inset-top,0px) - 40px);
+    width:40px;height:40px;border-radius:50%;background:var(--surface,white);
+    color:var(--primary,#2563eb);box-shadow:0 3px 14px #0003;font:bold 24px Arial;
+    transition:transform .15s,opacity .15s
+  }
+  .pull-spinner{width:21px;height:21px;border:3px solid;border-top-color:transparent;border-radius:50%;animation:pull-spin .7s linear infinite}
+}
+@keyframes pull-spin{to{transform:rotate(360deg)}}
