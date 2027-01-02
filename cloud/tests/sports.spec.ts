@@ -134,3 +134,26 @@ for(const width of [320,390,1280])test('Esport home and entry '+width,async({pag
  }
  expect(writes).toHaveLength(2);
 });
+
+test('Xóa nhiều vé chỉ gửi các vé được phép sau xác nhận',async({page})=>{
+ const writes:unknown[]=[];
+ const tickets=['A','B','C','D'].map((ticket,i)=>({ticket,match:'M1',code:i===3?'00':'11',user_id:i===2?8:7,own_delete:true,ticket_name:ticket}));
+ await page.setViewportSize({width:320,height:720});
+ await page.route('**/api/**',r=>{
+  if(r.request().url().endsWith('/auth'))return r.fulfill({json:{id:7,name:'Demo',admin:false}});
+  const body=r.request().postDataJSON();
+  if(body.action==='ticket-delete-many')writes.push(body.tickets);
+  return r.fulfill({json:{data:body.action==='tickets'?tickets:body.action==='catalog'?{teams:[],users:[],seasons:[],allUsers:[]}:[]}});
+ });
+ await page.goto((process.env.BMT_TEST_URL||'http://127.0.0.1:3072')+'/tickets.aspx');
+ await page.getByText('Chọn vé để xóa').click();
+ await expect(page.locator('.ledger-actions input')).toHaveCount(2);
+ await page.getByText('Chọn tất cả',{exact:true}).click();
+ const remove=page.getByText('Xóa (2)',{exact:true});
+ page.once('dialog',d=>d.dismiss());
+ await remove.click();
+ expect(writes).toHaveLength(0);
+ page.once('dialog',d=>d.accept());
+ await remove.click();
+ await expect.poll(()=>writes).toEqual([['A','B'].map(ticket=>({match:'M1',code:'11',user_id:7,ticket}))]);
+});

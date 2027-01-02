@@ -1,5 +1,9 @@
 # Bàn giao hiện tại
 
+## Xóa nhiều vé
+
+Đã thêm chọn vé tại báo cáo và cửa sổ từng trận trong cloud/app/legacy-panels.tsx, workspace.tsx, styles.css và cloud/lib/operations.ts. TypeScript và ca Playwright mới trong tests/sports.spec.ts đạt với API giả lập. Chưa thử Neon hoặc triển khai.
+
 ## Chép bài và phát hành
 
 cloud/lib/copy-betting.ts và cloud/app/workspace.tsx hiển thị thêm cửa đối ứng đang mở. Chọn tất cả chỉ chép vé gốc, đổi cửa lấy số tiền gốc nếu chưa nhập. Build, tests/copy-betting.test.ts với bóng đá và Esport, scripts/copy-pair-smoke.mjs trên Chromium với API giả lập đạt. Phát hành cùng thay đổi popup qua cloud/vercel-neon.

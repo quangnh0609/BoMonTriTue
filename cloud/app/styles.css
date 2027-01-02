@@ -2523,3 +2523,9 @@ tbody tr:hover {
   .pull-spinner{width:21px;height:21px;border:3px solid;border-top-color:transparent;border-radius:50%;animation:pull-spin .7s linear infinite}
 }
 @keyframes pull-spin{to{transform:rotate(360deg)}}
+
+.ticket-selection{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+.ticket-selection button{font-size:13px;padding:6px 10px}
+.ticket-selection button:nth-last-child(2){background:#b91c1c;color:white}
+.ticket-ledger .ledger-actions input[type=checkbox]{width:20px;height:20px;cursor:pointer}
+@media print{.ticket-selection{display:none}}

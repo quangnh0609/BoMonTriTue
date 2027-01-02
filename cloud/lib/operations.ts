@@ -161,6 +161,16 @@ export async function operate(action:string,b:Body,user:User):Promise<unknown>{
    if(kind==='champion'){required(b,'season');checkedDate(b,'time');}else required(b,'match');
    return(await query('SELECT bmt.delete_match(@kind,@p::jsonb,@actor::integer) data',{kind,p:JSON.stringify(b),actor:user.id})).map(r=>r.data);
   }
+  case 'ticket-delete-many':{
+   const tickets=array(b,'tickets').map(row=>{
+    if(!row||typeof row!=='object')throw new HttpError(400,'Vé không hợp lệ.');
+    const code=required(row,'code');
+    if(code==='00')throw new HttpError(400,'Không thể xóa khoản thanh toán cùng vé cược.');
+    return {match:required(row,'match'),code,user_id:id(row.user_id),ticket:str(row,'ticket')};
+   });
+   // One statement rolls back all deletions if any permission check fails.
+   return (await query("SELECT bmt.ticket_command('delete',item,@actor::integer) data FROM jsonb_array_elements(@tickets::jsonb) AS t(item)",{tickets:JSON.stringify(tickets),actor:user.id})).map(r=>r.data);
+  }
   case 'ticket-delete':case 'ticket-clear':required(b,'match');required(b,'code');return(await query('SELECT bmt.ticket_command(@action,@p::jsonb,@actor::integer) data',{action:action==='ticket-delete'?'delete':'clear',p:JSON.stringify(b),actor:user.id})).map(r=>r.data);
   case 'password':text(b.currentPass,256);text(b.newPass,256);return [await command('change_password',b,user.id)];
   case 'catalog-save':{

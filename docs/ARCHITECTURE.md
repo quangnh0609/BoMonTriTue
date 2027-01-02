@@ -1,5 +1,7 @@
 # Kiến trúc
 
+Cloud gửi tối đa 200 vé qua ticket-delete-many. Một câu SQL gọi bmt.ticket_command cho từng vé để kiểm tra quyền và hoàn tác cả nhóm khi có lỗi. Giao diện loại khoản thanh toán và chỉ chọn trong trang hiện tại.
+
 Cloud dùng app/pull-to-refresh.tsx bắt thao tác cảm ứng trên main ở đầu vùng cuộn. Workspace tải dữ liệu nền và chờ vé Trang chủ nếu đã hiển thị. Yêu cầu và Cài đặt dùng API riêng.
 
 Bảng xếp hạng Cloud dùng cloud/lib/standings.ts đọc vbet_ticket_settled từ tracking_cutoff(), cộng khoản Làm phép chưa thanh toán vào Số dư người chơi và ghi số đối ứng cho nhà cái. Lãi/Lỗ chỉ tính vé cược. Báo cáo vé vẫn dùng bet_ticket_result.

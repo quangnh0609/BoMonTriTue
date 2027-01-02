@@ -1,5 +1,6 @@
 # Việc tiếp theo
 
+- [ ] Thử xóa nhiều vé trên Neon thử nghiệm, kiểm tra hoàn tác khi một vé đã khóa và tổng tiền trong cửa sổ trận.
 - [ ] Kiểm tra đổi cửa trên Chép bài và tổng tiền ở điện thoại thật sau triển khai.
 - [ ] Kiểm tra vị trí Xỉu và Tài trong popup nhập vé bóng đá và Esport trên điện thoại.
 - [ ] Kiểm tra form Cược và nút Sửa, Xóa trên Trận đấu và Esport với thành viên thường, chủ trận và quản trị viên.
